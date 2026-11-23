@@ -15,7 +15,7 @@
 
   const S = { tab: "wind", date: null, idx: "ndx", h: "4", range: "3y", calOpen: false, calMonth: null, aidx: "spx", analysis: null, notes: {},
     series: null, corr: null, latest: null, wind: null, windIdx: null, boards: {}, comments: {}, hist: null,
-    t40: { k: "mcap", dir: -1 }, wrange: "1y", brange: "1y" };
+    t40: { k: "mcap", dir: -1 }, wrange: "1y", brange: "1y", dbcat: null, dbc: {}, dbr: "1y", dblv: false };
   const charts = {};
   const $ = (s, el = document) => el.querySelector(s);
   const esc = (t) => String(t ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -570,8 +570,8 @@
       const good = chg === 0 ? null : (goodUp ? chg > 0 : chg < 0), cc = good == null ? "flat" : good ? "up" : "down";
       const ct = isY ? sgn(chg, 0, "bp") : sgn(chg, 2, "%");
       const fmt = (x) => n2(x, dec) + unit;
-      if (big) return `<div class="card click" data-info="board:index"><div class="idx"><span class="nm">${nm}</span><span class="pct num ${cc}">${ct}</span></div><div class="cl num">${fmt(last)}</div>${idxChart(p, goodUp, fmt)}</div>`;
-      return `<div class="card mini click" data-info="board:index"><span class="nm">${nm}</span><span class="v num">${fmt(last)} <small class="${cc}">${ct}</small></span>${idxChart(p, goodUp, fmt)}</div>`;
+      if (big) return `<div class="card click" data-info="board:index" data-db="${k}"><div class="idx"><span class="nm">${nm}</span><span class="pct num ${cc}">${ct}</span></div><div class="cl num">${fmt(last)}</div>${idxChart(p, goodUp, fmt)}</div>`;
+      return `<div class="card mini click" data-info="board:index" data-db="${k}"><span class="nm">${nm}</span><span class="v num">${fmt(last)} <small class="${cc}">${ct}</small></span>${idxChart(p, goodUp, fmt)}</div>`;
     };
     return `<div class="grid g3">${mk("spx", "S&P500", true, 2, true)}${mk("ixic", "나스닥 종합", true, 2, true)}${mk("dji", "다우존스", true, 2, true)}</div>
       <div class="grid g5 sec">${mk("ndx", "나스닥100", true, 2)}${mk("kospi", "코스피", true, 2)}${mk("vix", "VIX 공포지수", false, 2)}${mk("dxy", "달러인덱스", false, 2)}${mk("us10y", "미 10년물 금리", false, 2, false, "%")}</div>`;
@@ -582,10 +582,10 @@
       const now = br[k], was = pv ? pv[k] : null, ch = was == null || now == null ? null : now - was;
       const fmt = (v) => v == null ? "—" : pct ? n2(v, 1) + "%" : Number(v).toLocaleString();
       const chs = ch == null ? "—" : (pct ? sgn(ch, 1, "%p") : (ch > 0 ? "+" : ch < 0 ? "−" : "") + Math.abs(ch).toLocaleString());
-      return `<tr class="click" data-info="board:${k}"><td>${nm}</td><td class="num">${fmt(was)}</td><td class="num now">${fmt(now)}</td><td class="num ${ch == null ? "flat" : ch * good > 0 ? "up" : ch * good < 0 ? "down" : "flat"}">${chs}</td></tr>`;
+      return `<tr class="click" data-info="board:${k}" data-db="${k}"><td>${nm}</td><td class="num">${fmt(was)}</td><td class="num now">${fmt(now)}</td><td class="num ${ch == null ? "flat" : ch * good > 0 ? "up" : ch * good < 0 ? "down" : "flat"}">${chs}</td></tr>`;
     }).join("");
     return `<div class="card"><h3>시장 체력 (Breadth)</h3>
-      <div class="cap"><b>기준</b> 미국 상장 주식 ${br.universe.toLocaleString()}종목(ETF 제외)과 S&P500 503종목 · ${short(b.date)} 종가 · 항목을 누르면 설명</div>
+      <div class="cap"><b>기준</b> 미국 상장 주식 ${br.universe.toLocaleString()}종목(ETF 제외)과 S&P500 503종목 · ${short(b.date)} 종가 · 항목을 누르면 지난 값 차트와 설명</div>
       <table class="bt"><tr><th>항목</th><th>${pv ? short(pv.date) : "전날"}</th><th>${short(b.date)}</th><th>변화</th></tr>
         ${grp(`미국 전체 ${br.universe.toLocaleString()}종목`, [["adv", "오른 종목", 0, 1], ["dec", "내린 종목", 0, -1], ["nh", "52주 신고가", 0, 1], ["nl", "52주 신저가", 0, -1], ["above50", "50일선 위", 1, 1], ["above200", "200일선 위", 1, 1]])}
         ${grp("S&P500 503종목", [["sp500_above50", "50일선 위", 1, 1], ["sp500_above200", "200일선 위", 1, 1]])}</table>
@@ -648,7 +648,7 @@
     html += marketBlock(b, cm, i);
     const sp = b.sector_perf || [], gn = b.gainers || [];
     html += `<div class="grid g2 sec">${breadthCard(b)}
-      <div class="card click" data-info="board:sectors"><h3>섹터 강도</h3><div class="cap">11개 섹터의 시가총액 가중 등락률 · 괄호 = 오른 종목 비율</div>
+      <div class="card click" data-info="board:sectors" data-db="sectors"><h3>섹터 강도</h3><div class="cap">11개 섹터의 시가총액 가중 등락률 · 괄호 = 오른 종목 비율 · 누르면 기간 누적 차트</div>
         <div class="chartbox" style="height:${Math.max(240, sp.length * 28)}px"><canvas id="secbar"></canvas></div></div></div>
       <div class="card sec"><div class="mh"><h3>200일선 · 50일선 위 종목 비율</h3><button class="lnk" data-info="board:bchart">읽는 법</button></div>
         <div class="cap">주가가 이동평균선 위에 있는 종목의 비율 · <b>S&P500 200일선·50일선</b>은 2017년부터(구성종목 일봉으로 직접 계산), <b>미국 전체</b>는 2026-11-13부터 매일 쌓임 · 참고: barchart의 미국 전체 50일선 비율(<a href="https://www.barchart.com/stocks/quotes/$MMFI/technical-chart" target="_blank" rel="noopener">$MMFI</a>)·200일선 비율(<a href="https://www.barchart.com/stocks/quotes/$MMTH/technical-chart" target="_blank" rel="noopener">$MMTH</a>)은 대상 종목 범위가 달라 값이 다릅니다</div>
@@ -722,7 +722,7 @@
       const s = at(p + m.key, i), s0 = at(p + m.key, j);
       const arrow = s == null || s0 == null ? "" : s > s0 ? `<span class="up">▲${s - s0}</span>` : s < s0 ? `<span class="down">▼${s0 - s}</span>` : `<span class="flat">-</span>`;
       const ob = obsFor(kind, m.key, i), obTxt = ob && ob !== D()[i] ? `<span class="ob">${short(ob)} 기준</span>` : "";
-      return `<div class="tile ${s == null ? "stale" : ""}" data-info="${kind}:${m.key}"><div class="n">${m.name}</div><div class="v num">${rawFmt(kind, m, i)}${obTxt}</div>
+      return `<div class="tile ${s == null ? "stale" : ""}" data-info="${kind}:${m.key}" data-db="${kind}_${m.key}"><div class="n">${m.name}</div><div class="v num">${rawFmt(kind, m, i)}${obTxt}</div>
         <div class="f">${s ? `<span class="pill" style="background:${col(s)}">${s} ${L[s]}</span>` : pill(null)}<span>${kind === "lq" ? `<span class="w">${fmtW(wOf("lq", m.key, i))}% · </span>` : ""}1주 전 ${arrow || "—"}</span></div></div>`;
     }).join("");
   }
@@ -739,8 +739,8 @@
     const pos = v == null ? null : Math.max(0, Math.min(100, (v - 1) / 4 * 100));
     const cov = kind === "tc" ? `9개 중 ${at("tc_n", i) ?? 0}개 지표로 계산` : `가중치 ${n2(at("lq_w", i), 1)}% 반영`;
     const op = (cm && (kind === "tc" ? cm.tc_summary : cm.lq_summary)) || autoOpinion(kind, i);
-    return `<div class="card"><h3 class="${kind}h click" data-info="${kind}:_comp">${kind === "tc" ? "트렌드캐치" : "유동성"} 종합 · ${short(D()[i])}</h3>
-      <div class="click" data-info="${kind}:_comp"><div style="display:flex;align-items:center;gap:12px;margin-top:8px"><span class="big num" style="color:${col}">${v ?? "—"}</span>
+    return `<div class="card"><h3 class="${kind}h click" data-info="${kind}:_comp" data-db="${kind}">${kind === "tc" ? "트렌드캐치" : "유동성"} 종합 · ${short(D()[i])}</h3>
+      <div class="click" data-info="${kind}:_comp" data-db="${kind}"><div style="display:flex;align-items:center;gap:12px;margin-top:8px"><span class="big num" style="color:${col}">${v ?? "—"}</span>
         <div>${pill(lab, col)}<div style="margin-top:4px;font-size:15px">${act ? (kind === "tc" ? "매매 판단: " : "주식에: ") + `<b>${act}</b>` : ""}</div></div></div>
       <div class="scale">${CC.map((c) => `<div style="background:${c}"></div>`).join("")}</div>
       <div class="marker">${pos == null ? "" : `<i style="left:${pos}%"></i>`}</div>
@@ -838,7 +838,7 @@
     const i = idxOf(S.date), cm = (await comments(D()[i])) || {};
     $("#view").innerHTML = `<div class="grid g2">${compositeCard("tc", i, cm)}${quadrant(i, cm)}</div>
       ${pointsBlock("트렌드캐치 코멘트", asPoints(cm.tc_points, cm.tc), "tc")}
-      <div class="card sec"><h3 class="tch">${M.tc.length}개 지표</h3><div class="cap">타일을 누르면 계산 방법과 의미가 나옵니다 · 점수 5 = 광기, 1 = 공포</div>
+      <div class="card sec"><h3 class="tch">${M.tc.length}개 지표</h3><div class="cap">타일을 누르면 지난 값 차트와 계산 방법·의미가 나옵니다 · 점수 5 = 광기, 1 = 공포</div>
         <div class="grid tg" style="margin-top:8px">${tiles("tc", M.tc, i)}</div></div>
       <div class="sec">${heatmap("tc", M.tc, i)}</div>${corrBlock("tc")}${analysisBlock("tc")}`;
     bindInfo(); bindQuad(i, cm); bindHeat(); bindCorr("tc", i); drawMini("tc", i); bindAnalysis("tc");
@@ -864,7 +864,7 @@
     $("#view").innerHTML = `<div class="grid g2">${compositeCard("lq", i, cm)}${catCards(i)}</div>
       ${pointsBlock("유동성 코멘트", asPoints(cm.lq_points, cm.lq), "lq")}
       <div class="note" style="margin:8px 2px 0">심리 × 유동성 사분면은 <button class="lnk" data-go="tc">트렌드캐치 탭</button>과 <button class="lnk" data-go="wind">풍향계 탭</button>에 있습니다.</div>
-      <div class="card sec"><h3 class="lqh">${M.lq.length}개 지표</h3><div class="cap">타일을 누르면 계산 방법과 의미가 나옵니다 · 점수 5 = 풍부, 1 = 경색 · 타일의 % = 가중치</div>${byCat}</div>
+      <div class="card sec"><h3 class="lqh">${M.lq.length}개 지표</h3><div class="cap">타일을 누르면 지난 값 차트와 계산 방법·의미가 나옵니다 · 점수 5 = 풍부, 1 = 경색 · 타일의 % = 가중치</div>${byCat}</div>
       <div class="sec">${heatmap("lq", M.lq, i)}</div>${corrBlock("lq")}${analysisBlock("lq")}`;
     bindInfo(); bindGo(); bindHeat(); bindCorr("lq", i); drawMini("lq", i); bindAnalysis("lq");
   }
@@ -992,8 +992,8 @@
   }
 
   // ---------------------------------------------------------------- 설명 모달
-  function bindInfo() { $("#view").querySelectorAll("[data-info]").forEach((el) => el.onclick = (e) => { e.stopPropagation(); openInfo(el.dataset.info); }); }
-  function openInfo(spec) {
+  function bindInfo() { $("#view").querySelectorAll("[data-info]").forEach((el) => el.onclick = (e) => { e.stopPropagation(); openInfo(el.dataset.info, el.dataset.db); }); }
+  function openInfo(spec, db) {
     const [kind, key] = spec.split(":"), i = idxOf(S.date), d = D()[i];
     let h = "";
     if (kind === "wind") {
@@ -1022,12 +1022,126 @@
     } else {
       const m = M.board[key] || M.board.index;
       const b = S.boards[d], val = b && b.breadth && b.breadth[key] != null ? b.breadth[key] : null;
-      h = `<h2>${m.name}</h2>${val != null ? `<div class="cur"><span class="v num">${typeof val === "number" && !Number.isInteger(val) ? n2(val, 1) + "%" : Number(val).toLocaleString()}</span><span class="muted">${short(d)} 기준</span></div>` : ""}
+      if (IDX_LABEL[db]) { const ik = db, v = at(ik, i);
+        h = `<h2>${IDX_LABEL[ik]}</h2><div class="cur"><span class="v num">${v == null ? "—" : n2(v, 2) + (ik === "us10y" ? "%" : "")}</span><span class="muted">${short(d)} 종가</span></div>
+          <h4>무엇인가요</h4><p>${m.desc}</p><h4>계산 방법</h4><p>${m.formula}</p>`;
+      } else h = `<h2>${m.name}</h2>${val != null ? `<div class="cur"><span class="v num">${typeof val === "number" && !Number.isInteger(val) ? n2(val, 1) + "%" : Number(val).toLocaleString()}</span><span class="muted">${short(d)} 기준</span></div>` : ""}
         <h4>무엇인가요</h4><p>${m.desc}</p><h4>계산 방법</h4><p>${m.formula}</p>`;
     }
+    if (db) {   // 차트 DB(data/db)에 있는 지표면 지난 값 차트를 현재 값 바로 아래에
+      const blk = `<div class="dbw" id="dbw"><div class="ctl"><div class="seg" id="segDB">${DB_RANGES.map(([k, t]) => `<button data-v="${k}" class="${S.dbr === k ? "on" : ""}">${t}</button>`).join("")}</div>${DB_LV[db] ? `<div class="seg" id="segLV"><button data-v="0" class="${S.dblv ? "" : "on"}">${DB_LV[db][3]}</button><button data-v="1" class="${S.dblv ? "on" : ""}">${DB_LV[db][0]}</button></div>` : ""}</div>
+        <div class="chartbox"><canvas id="dbc"></canvas></div><div class="dbs" id="dbs">차트 불러오는 중…</div></div>`;
+      const ci = h.indexOf('<div class="cur">'), at2 = ci >= 0 ? h.indexOf("</div>", ci) + 6 : h.indexOf("</h2>") + 5;
+      h = h.slice(0, at2) + blk + h.slice(at2);
+    }
     $("#mbox").innerHTML = `<button class="x" aria-label="닫기">×</button>${h}`;
+    $("#mbox").classList.toggle("wide", !!db);
     $("#modal").classList.add("on");
     $("#mbox .x").onclick = closeInfo;
+    if (db) {
+      $("#segDB").querySelectorAll("button").forEach((x) => x.onclick = (e) => { e.stopPropagation(); S.dbr = x.dataset.v; $("#segDB").querySelectorAll("button").forEach((y) => y.classList.toggle("on", y === x)); drawDB(db); });
+      if ($("#segLV")) $("#segLV").querySelectorAll("button").forEach((x) => x.onclick = (e) => { e.stopPropagation(); S.dblv = x.dataset.v === "1"; $("#segLV").querySelectorAll("button").forEach((y) => y.classList.toggle("on", y === x)); drawDB(db); });
+      drawDB(db);
+    }
+  }
+
+  // ---------------------------------------------------------------- 지표 차트 (차트 DB: data/db — 한 번 쌓고 매일 새 값만 붙임)
+  const IDX_LABEL = { spx: "S&P500", ixic: "나스닥 종합", dji: "다우존스", ndx: "나스닥100", kospi: "코스피", vix: "VIX 공포지수", dxy: "달러인덱스", us10y: "미 10년물 금리" };
+  const DB_RANGES = [["3m", "3개월"], ["6m", "6개월"], ["1y", "1년"], ["3y", "3년"], ["all", "전체"]];
+  const DB_DAYS = { "3m": 92, "6m": 183, "1y": 366, "3y": 1096 };
+  const DB_LV = { lq_nl: ["수준", "십억$", 0, "3개월 변화"], lq_effr: ["수준", "%", 2, "3개월 변화"] };   // 덧붙인 '수준' 값: [버튼, 단위, 소수, 기본 버튼]
+  async function dbGet(key) {
+    if (!S.dbcat) S.dbcat = await getJSON("data/db/catalog.json").catch(() => ({ series: {} }));
+    const e = S.dbcat.series && S.dbcat.series[key]; if (!e) return null;
+    if (!S.dbc[key]) S.dbc[key] = await getJSON(e.file);
+    return { e, o: S.dbc[key] };
+  }
+  function dbMeta(key) {
+    if (IDX_LABEL[key]) return { name: IDX_LABEL[key], unit: key === "us10y" ? "%" : "", dec: 2, kind: "idx" };
+    if (key === "tc" || key === "lq") return { name: key === "tc" ? "트렌드캐치 종합" : "유동성 종합", unit: "", dec: 1, kind: key };
+    if (key === "sectors") return { name: "섹터 강도", unit: "%", dec: 2, kind: "sec" };
+    if (/^(tc|lq)_/.test(key)) { const kind = key.slice(0, 2), k = key.slice(3), m = (kind === "tc" ? M.tc : M.lq).find((x) => x.key === k) || {}; return { name: m.name || k, unit: k === "y10" ? "%" : (m.unit || ""), dec: m.dec ?? 2, kind }; }
+    const m = M.board[key] || {}, pct = /above/.test(key);
+    return { name: m.name || key, unit: pct ? "%" : "", dec: pct ? 1 : 0, kind: "br", pct };
+  }
+  function valueBands(cuts, CC, LB) {   // 점수 구간을 값 축의 색 띠로: 이 값이면 몇 점인지
+    return { id: "vbands", beforeDatasetsDraw(ch) { const { ctx, chartArea: a, scales: { y } } = ch; if (!a) return;
+      const hi = cuts.dir === "hi", ed = [hi ? Infinity : -Infinity, ...cuts.at, hi ? -Infinity : Infinity];
+      const px = (v) => v === Infinity ? a.top : v === -Infinity ? a.bottom : y.getPixelForValue(v);
+      ctx.save(); ctx.font = "11px sans-serif"; ctx.textAlign = "right";
+      for (let j = 0; j < 5; j++) { const sc = 5 - j, p = px(ed[j]), q = px(ed[j + 1]);
+        const t = Math.max(a.top, Math.min(p, q)), b = Math.min(a.bottom, Math.max(p, q)); if (b - t < 1) continue;
+        ctx.fillStyle = CC[sc - 1] + "26"; ctx.fillRect(a.left, t, a.right - a.left, b - t);
+        if (b - t > 14) { ctx.fillStyle = CC[sc - 1]; ctx.fillText(`${sc}점 ${LB[sc]}`, a.right - 4, t + 12); } }
+      ctx.restore(); } };
+  }
+  function dateLine(ix) {
+    return { id: "dline", afterDatasetsDraw(ch) { if (ix < 0) return; const { ctx, chartArea: a, scales: { x } } = ch, p = x.getPixelForValue(ix); if (p < a.left || p > a.right) return;
+      ctx.save(); ctx.strokeStyle = "#ffd58a"; ctx.setLineDash([3, 3]); ctx.beginPath(); ctx.moveTo(p, a.top); ctx.lineTo(p, a.bottom); ctx.stroke(); ctx.restore(); } };
+  }
+  async function drawDB(key) {
+    let r; try { r = await dbGet(key); } catch (e) { r = null; }
+    const out = $("#dbs"); if (!out) return;
+    killChart("dbc"); const el = $("#dbc");
+    if (!r || !el) { if (out) out.innerHTML = `<span class="muted">이 지표의 차트 자료가 아직 없습니다.</span>`; return; }
+    const { e, o } = r, mt = dbMeta(key), last = o.d[o.d.length - 1], days = DB_DAYS[S.dbr];
+    const sd = days ? new Date(new Date(last + "T00:00:00").getTime() - days * 864e5).toISOString().slice(0, 10) : "0000";
+    let st = o.d.findIndex((d) => d >= sd); if (st < 0) st = 0;
+    const L = o.d.slice(st), few = L.length < 40, selIx = S.date === last ? -1 : L.indexOf(S.date);
+    const dd = (x) => x.slice(0, 4) === last.slice(0, 4) ? short(x) : `${x.slice(2, 4)}.${+x.slice(5, 7)}.${+x.slice(8, 10)}`;   // 다른 해면 연도까지
+    const grid = { color: "#3a589066" }, tcol = "#98acd0";
+    const building = e.n < 130 ? `<br><span class="muted">${short(e.first)}부터 쌓는 중 — 매일 새 값이 하나씩 더해집니다.</span>` : "";
+    const srcNote = `<span class="muted">저장된 차트 자료 ${e.first} ~ ${e.last} · ${e.n.toLocaleString()}개${selIx >= 0 ? ` · 노란 점선 = 보고 있는 날(${dd(S.date)})` : ""}</span>`;
+    if (e.multi) {   // 섹터: 기간 누적 등락
+      const names = Object.keys(o.cols), cum = {};
+      const dsets = names.map((nm) => { let acc = 1; const data = o.cols[nm].slice(st).map((x) => { if (x == null) return null; acc *= 1 + x / 100; return +((acc - 1) * 100).toFixed(2); }); cum[nm] = data.filter((x) => x != null).pop();
+        const c = SECTOR_COL[nm] || "#94a3b8"; return { label: nm, data, borderColor: c, backgroundColor: c, borderWidth: 2, pointRadius: few ? 3 : 0, spanGaps: true }; });
+      charts.dbc = new Chart(el, { type: "line", plugins: [hlinePlugin([[0, "", "#8ea3cc"]]), dateLine(selIx)], data: { labels: L, datasets: dsets },
+        options: { maintainAspectRatio: false, interaction: { mode: "index", intersect: false },
+          plugins: { legend: { labels: { color: "#dfe7f7", boxWidth: 10, font: { size: 11 } } }, tooltip: { itemSort: (a, b) => (b.raw ?? -1e9) - (a.raw ?? -1e9), callbacks: { label: (c) => c.raw == null ? null : ` ${c.dataset.label} ${sgn(c.raw, 2, "%")}` } } },
+          scales: { x: axisX(6), y: { ticks: { color: tcol, callback: (v) => v + "%" }, grid } } } });
+      const rk = names.filter((n) => cum[n] != null).sort((a, b) => cum[b] - cum[a]);
+      out.innerHTML = `<b>${dd(L[0])} ~ ${short(last)} 누적</b> · 강한 쪽 ${rk.slice(0, 3).map((n) => `${n} <span class="${cls(cum[n])}">${sgn(cum[n], 1, "%")}</span>`).join(", ")} · 약한 쪽 ${rk.slice(-3).reverse().map((n) => `${n} <span class="${cls(cum[n])}">${sgn(cum[n], 1, "%")}</span>`).join(", ")}${building}<br>${srcNote}`;
+      return;
+    }
+    const lv = S.dblv && DB_LV[key] && o.x && o.x.lv;
+    const unit = lv ? DB_LV[key][1] : mt.unit, dec = lv ? DB_LV[key][2] : mt.dec;
+    const fmt = (x) => x == null ? "—" : n2(x, dec) + (unit === "십억$" ? " " + unit : unit);
+    const v = (lv ? o.x.lv : o.v).slice(st), s = o.s ? o.s.slice(st) : null;
+    const LB = mt.kind === "lq" ? M.LQ_LABELS : M.TC_LABELS, CC = mt.kind === "lq" ? LQC : TCC;
+    const dsets = [{ label: lv ? `${mt.name} · 수준` : mt.name, data: v, borderColor: "#7dd3fc", backgroundColor: "#7dd3fc", borderWidth: 2, pointRadius: few ? 3 : 0, spanGaps: true, yAxisID: "y" }];
+    if (mt.kind === "idx" && !["vix", "us10y", "dxy"].includes(key)) {   // 200일 평균선(전체 자료로 계산)
+      const ma = []; let sum = 0;
+      o.v.forEach((x, j) => { sum += x; if (j >= 200) sum -= o.v[j - 200]; ma.push(j >= 199 ? +(sum / 200).toFixed(2) : null); });
+      dsets.push({ label: "200일 평균", data: ma.slice(st), borderColor: "#f5cf6a", borderDash: [5, 4], borderWidth: 1.5, pointRadius: 0, spanGaps: true, yAxisID: "y" });
+    }
+    const plugins = [dateLine(selIx)];
+    const bandOn = !lv && e.cuts && (mt.kind === "tc" || mt.kind === "lq");
+    if (bandOn) plugins.unshift(valueBands(e.cuts, CC, LB));
+    if (mt.pct) plugins.unshift(hlinePlugin([[80, "80% 과열권", "#f59e6b"], [50, "50%", "#8ea3cc"], [20, "20% 바닥권", "#5fd3b0"]]));
+    const scoreAxis = s && !bandOn && !lv;   // 구간표가 없는 점수(10년물·새 팩터)는 오른쪽 축에 계단선으로
+    if (scoreAxis) dsets.push({ label: "점수(오른쪽)", data: s, borderColor: "#f5cf6a99", backgroundColor: "#f5cf6a", borderWidth: 1.5, stepped: true, pointRadius: 0, spanGaps: true, yAxisID: "y2" });
+    const scales = { x: axisX(6), y: { ticks: { color: tcol, callback: (t) => n2(t, Math.min(dec, Math.abs(t) >= 100 ? 0 : dec)) + (unit === "%" ? "%" : "") }, grid } };
+    if (mt.pct) { scales.y.min = 0; scales.y.max = 100; }
+    if (scoreAxis) scales.y2 = { position: "right", min: 0.5, max: 5.5, afterBuildTicks: (ax) => { ax.ticks = [1, 2, 3, 4, 5].map((value) => ({ value })); }, ticks: { color: "#f5cf6a", callback: (t) => t + "점" }, grid: { display: false } };
+    charts.dbc = new Chart(el, { type: "line", plugins, data: { labels: L, datasets: dsets },
+      options: { maintainAspectRatio: false, interaction: { mode: "index", intersect: false },
+        plugins: { legend: { display: dsets.length > 1, labels: { color: "#dfe7f7", boxWidth: 12, font: { size: 11 } } },
+          tooltip: { callbacks: { label: (c) => c.raw == null ? null : c.dataset.yAxisID === "y2" ? ` 점수 ${c.raw}점 · ${LB[c.raw]}` : ` ${c.dataset.label} ${fmt(c.raw)}`,
+            afterBody: (it) => { const j = it[0].dataIndex + st, x = [];
+              if (o.s && o.s[j] != null && !scoreAxis) x.push(`점수 ${o.s[j]}점 · ${LB[o.s[j]]}`);
+              if (o.x && o.x.chg && o.x.chg[j] != null) x.push(`13주 변화 ${sgn(o.x.chg[j], 0, "bp")}`);
+              if (o.x && o.x.lv && o.x.lv[j] != null && !lv && DB_LV[key]) x.push(`수준 ${n2(o.x.lv[j], DB_LV[key][2])}${DB_LV[key][1] === "%" ? "%" : " " + DB_LV[key][1]}`);
+              return x; } } } },
+        scales } });
+    // 요약: 지금 값 · 기간 최고·최저 · 기간 처음 대비
+    const pairs = v.map((x, j) => [x, L[j]]).filter((p) => p[0] != null); if (!pairs.length) { out.innerHTML = srcNote; return; }
+    const hiP = pairs.reduce((a, p) => p[0] > a[0] ? p : a), loP = pairs.reduce((a, p) => p[0] < a[0] ? p : a), f0 = pairs[0][0], fl = pairs[pairs.length - 1][0];
+    const isPx = mt.kind === "idx" && key !== "us10y";
+    const chg = isPx ? sgn((fl / f0 - 1) * 100, 1, "%") : key === "us10y" ? sgn((fl - f0) * 100, 0, "bp") : sgn(fl - f0, dec, unit === "%" || mt.pct ? "%p" : unit === "십억$" ? " " + unit : unit);
+    const sNow = o.s && !lv ? o.s[o.s.length - 1] : null;
+    out.innerHTML = `<b>${short(last)} ${fmt(fl)}</b>${sNow != null ? ` <span class="pill" style="background:${CC[sNow - 1]}">${sNow}점 · ${LB[sNow]}</span>` : ""} · 이 기간 최고 ${fmt(hiP[0])}(${dd(hiP[1])}) · 최저 ${fmt(loP[0])}(${dd(loP[1])}) · ${dd(pairs[0][1])}보다 <span class="${cls(fl - f0)}">${chg}</span>
+      ${bandOn ? `<br><span class="muted">색 띠 = 이 값이면 몇 점인지(점수 구간)</span>` : ""}${building}<br>${srcNote}`;
   }
   function compInfo(kind, i) {
     const v = at(kind, i);

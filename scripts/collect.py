@@ -600,6 +600,12 @@ def main():
     jsave(os.path.join(DATA, "latest.json"), {
         "date": f"{last:%Y-%m-%d}", "boards": boards, "asof": asof_map,
         "generated": dt.datetime.now(dt.timezone(dt.timedelta(hours=9))).strftime("%Y-%m-%d %H:%M KST")})
+    # 차트 데이터베이스(data/db/): 새 날짜 값만 붙인다(인터넷에서 다시 받지 않음) — scripts/chartdb.py
+    try:
+        import chartdb
+        chartdb.update()
+    except Exception as ex:  # noqa: BLE001  (차트 DB가 실패해도 수집 결과는 그대로)
+        print(f"! 차트 DB 갱신 실패: {ex}")
     r = df.iloc[-1]
     print(json.dumps({"date": f"{last:%Y-%m-%d}", "tc": rnd(r["tc"], 1), "tc_n": int(r["tc_n"]),
                       "lq": rnd(r["lq"], 1), "lq_w": rnd(r["lq_w"], 1), "board": bool(made_board)}, ensure_ascii=False))

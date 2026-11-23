@@ -39,12 +39,13 @@ git add -A && git commit -qm "<일>" && git -c push.negotiate=true push -q
 ## 2. 수집 (2~3분) — Opus가 GitHub 작업에 맡김 · **3단계를 마친 뒤에**
 - 3단계에서 바꾼 `data/manual.json`을 같은 커밋에 넣어, 위 '맡기는 법'대로 `echo "run $(date -u +%FT%TZ)" > .github/triggers/collect` 를 푸시한다. GitHub 작업이 비밀값으로 `scripts/collect.py`와 이어서 `scripts/analyze.py`(지표 예측력 분석)를 돌리고 `data/`를 커밋한다.
 - 끝나면 `git pull` 후 `data/runs/collect_last.json`을 본다: `result.date`가 오늘 미국 날짜이고 `result.board: true`면 정상. `log_tail`에 진행 기록이 있다.
+- **차트 데이터베이스(`data/db/`)는 collect.py가 끝에서 새 날짜 값만 자동으로 붙인다**(`scripts/chartdb.py update`, `log_tail`의 `차트DB_새값`). 따로 할 일이 없고, 지난 값을 다시 받거나 검색하지 않는다. 같은 날 다시 수집하면(웹 지표를 늦게 채운 경우) 그날 값만 고쳐진다. DB가 망가졌을 때만 `python3 scripts/chartdb.py build`로 다시 쌓고 `check`로 확인한다.
 - `finviz 날짜와 지수 날짜가 달라 현황판 생략`이면 5분 기다렸다 `echo "--force-board $(date -u +%FT%TZ)"`로 한 번만 다시 맡긴다.
 - `result.date`가 `us_date`보다 이르면(휴장 목록에 없는 임시 휴장 등) 더 커밋하지 말고 "오늘은 미국 휴장" 한 줄로 끝낸다.
 
 ## 3. 웹 지표 보충 (3분) — Opus → `data/manual.json`
 원칙: **매일 나오지 않는 값은 나온 날 반영하고, 그 전까지는 가장 최근 발표값을 그대로 쓴다** (화면에 기준일이 자동 표시됨).
-**오늘 채울 값** = 1단계 `usday.py`의 `missing`(지표별 `due` 기준일보다 오래된 것). `missing`이 비어 있으면 3단계는 건너뛴다(장중 값을 마감 값으로 바꾸는 일만 할 수 있으면 한다).
+**오늘 채울 값** = 1단계 `usday.py`의 `missing`(지표별 `due` 기준일보다 오래된 것). `missing`이 비어 있으면 3단계는 건너뛴다(장중 값을 마감 값으로 바꾸는 일만 할 수 있으면 한다). **이미 `manual.json`·차트 DB에 있는 지난 값은 다시 검색하지 않는다**(선생님 지시 2026-11-23: "매번 검색하지 말고").
 순서 (선생님 지시 2026-11-21): **1) 자체 조사**로 찾고 → 공포탐욕·풋콜·신용융자 중 못 찾은 것은 **2) 구글 드라이브 '수치 조사_gemini'** 시트 → 그래도 없는 값은 **3) 조사 범위를 넓혀 다시** 찾고 → 정말 못 찾을 때만 **4) 선생님께 알리고 발간을 멈춘다.**
 
 **1) 자체 조사 — 값이 빠지지 않게 지표마다 출처를 여러 곳 둔다.** 아래 순서대로 시도하고, 한 곳이 안 열리면 같은 주소를 다시 열지 말고 바로 다음 출처로 넘어간다. 검색은 한 번에 병렬로.

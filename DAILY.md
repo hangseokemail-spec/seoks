@@ -125,17 +125,22 @@ Agent(subagent_type: "general-purpose", model: "fable", description: "Seoks 해�
       prompt: "당신은 Seoks 증시현황판의 해석·편집 담당입니다. /home/claude/seoks/FABLE.md 를 읽고 그대로 따르세요.
                날짜: <YYYY-MM-DD>. 자료 묶음: /home/claude/seoks/data/raw/brief_<YYYY-MM-DD>.json.
                할 일: data/comments/<YYYY-MM-DD>.json 작성·편집(총평·행동 가이드·시나리오 포함, 카드 4~8장), data/notes/companies.json 회사 설명 추가, check_comments.py 자체 검사.
+               문단 모양·문장 가독성(FABLE.md 5-1절)을 지키고, 자체 검사의 readability(가독성) 목록을 모두 고치세요.
                독자는 초보입니다. 좋다/나쁘다, 사기/기다리기/줄이기, 조심할 것을 숫자 기준과 함께 분명하게 쓰세요.
                웹검색은 하지 말고 자료 묶음의 사실·숫자만 쓰세요. 끝나면 FABLE.md 6절 형식으로 짧게 보고하세요.")
 ```
 - 결과 파일: `data/comments/<날짜>.json`, `data/notes/companies.json` (추가분).
 - Fable을 쓸 수 없으면(모델 오류 등) Opus가 `FABLE.md`대로 직접 쓰고, 마지막 메시지에 "Fable 사용 불가 → Opus 작성" 한 줄을 붙인다.
 
-## 7. 검사 (1분) — Opus
+## 7. 검사 (1분) — Opus · **문장 가독성 확인 후 발간** (선생님 지시 2026-11-24)
 ```
-python3 scripts/check_comments.py <날짜>
+python3 scripts/check_comments.py <날짜> --tidy
 ```
-- `errors`가 있거나 `unverified_numbers`가 남아 있으면 **SendMessage로 같은 Fable 에이전트에** 검사 결과를 보내 고치게 한다 (한 번만).
+- `--tidy`는 빈칸 모양만 고친다(앞뒤 빈칸·줄바꿈·두 칸 빈칸·문장부호 앞 빈칸). 낱말과 문장은 바꾸지 않는다.
+- 결과의 `readability`는 문장 가독성·문단 모양 검사다: 90자 넘는 문장, 한 문장의 괄호 3개·숫자 6개·쉼표 4개 이상, 존댓말이 아닌 끝맺음, 마침표 없는 문단, 같은 끝말 3번 연속, 따옴표 모양 섞임, 빈칸·줄바꿈. `readability_summary`에 문장 수·평균 글자 수가 나온다.
+- `errors`가 있거나 `unverified_numbers`·`readability`가 남아 있으면 **SendMessage로 같은 Fable 에이전트에** 검사 결과를 한꺼번에 보내 고치게 한다 (한 번만). 가독성은 "숫자·사실은 그대로 두고 문장만 나누거나 다듬기"로 고치게 한다.
+- 다시 고친 뒤에도 가독성 경고가 남으면, 정해진 시각 발간이 우선이므로 그대로 발간하고 마지막 메시지에 "가독성 경고 n건 남김" 한 줄을 붙인다. Opus는 문장을 고쳐 쓰지 않는다.
+- 문단의 화면 모양(양쪽 정렬·낱말 안 끊기·줄 간격 통일)은 사이트 스타일(`assets/style.css` 맨 끝 '문단 모양 통일')이 맡는다. 매일 할 일은 없다.
 - 그래도 남으면 Opus가 최소한만 손댄다: JSON 형식 오류만 고치고, 근거를 찾을 수 없는 숫자가 든 구절은 지운다(새 문장을 쓰지 않음). 마지막 메시지에 "검사 경고 n건 정리" 한 줄.
 - 숫자를 고치기 전에는 Opus가 직접 자료(board·series·research)를 확인한다. 계산값(예: 453÷75≈6배)이 맞으면 그대로 둔다.
 
@@ -174,4 +179,4 @@ Seoks <M/D> 마감 | 풍향계 <n> <구간> | S&P <±x.xx%> 나스닥 <±x.xx%> 
 조심: <wind.guide.watch>
 https://hangseokemail-spec.github.io/seoks/
 ```
-문제가 있었으면(지표 누락, 재시도, 알림 실패, Fable 사용 불가 등) 한 줄 덧붙인다.
+문제가 있었으면(지표 누락, 재시도, 알림 실패, Fable 사용 불가, 가독성 경고 남김 등) 한 줄 덧붙인다.

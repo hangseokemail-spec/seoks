@@ -595,3 +595,47 @@ table.zt tr.tot td{color:var(--sub)}
 .dbs{font-size:12.5px;color:var(--sub);margin-top:6px;line-height:1.65}
 .dbs .pill{font-size:11px;padding:1px 7px}
 @media (max-width:560px){.dbw .chartbox{height:220px}}
+
+/* ── 문단 모양 통일 (선생님 지시 2026-11-24: "모든 문단은 양쪽 정렬, 단어 잘리지 않게, 문단 모양 통일해서 격을 갖춰") ──
+   ① 모든 글 문단을 양쪽 정렬한다(마지막 줄은 왼쪽). 남는 폭은 낱말 사이가 아니라 글자 사이로 고르게 나눈다(inter-character,
+      한국 신문 조판처럼 — 폭이 좁은 휴대폰에서 낱말 사이가 크게 벌어지지 않게).
+   ② 단어(어절)를 줄 끝에서 자르지 않는다: keep-all + 하이픈 없음. 한 줄보다 긴 낱말(주소 등)만 넘침을 막으려고 줄을 바꾼다.
+   ③ 문장부호가 줄 맨 앞에 오지 않게 한다(strict). text-wrap:pretty는 양쪽 정렬과 함께 쓰면 윗줄을 헐겁게 만들어 쓰지 않는다.
+   ④ 문단 등급을 셋으로 통일한다 — 강조 문단(총평·헤드라인) / 본문 문단(코멘트·설명) / 작은 설명(캡션·주석).
+   ⑤ 카드 뒷면(.mc .bk)은 카드 크기가 정해져 있어 글자 크기는 그대로 두고 정렬·줄 간격만 맞춘다. */
+:root{--p-lh:1.72;--p-lh-lead:1.58;--p-lh-small:1.62;--p-size:15px;--p-gap:.6em}
+.whead,.verdict .vt,.verdict .vr b,
+.pts li p,.sc .if,.sc .then,.opinion,.qc,.wmean .wi,.cnow,.leadv>div,.wts .wsum,.wdet li,
+.market .news li,.market .leaders,.fc .bd,.mbox p,.mbox .ev,.mc .bk p,.wkc .sb,.zr>*,
+.card .cap,.note,.dbs,.mbox .src,.foot,.empty{
+  text-align:justify;text-justify:inter-character;text-align-last:auto;
+  word-break:keep-all;overflow-wrap:break-word;hyphens:none;-webkit-hyphens:none;
+  line-break:strict}
+/* 강조 문단 */
+.whead,.verdict .vt{line-height:var(--p-lh-lead)}
+/* 본문 문단: 같은 크기·같은 줄 간격 */
+.pts li p,.sc .if,.sc .then,.opinion,.qc,.wmean .wi,.cnow,.leadv>div,.wts .wsum,.wdet li,
+.market .news li,.market .leaders,.fc .bd,.mbox p,.verdict .vr b{font-size:var(--p-size);line-height:var(--p-lh)}
+/* 작은 설명 */
+.card .cap,.note,.dbs,.mbox .src,.mbox .ev,.foot,.wkc .sb,.zr>*{line-height:var(--p-lh-small)}
+/* 카드 뒷면 */
+.mc .bk p{line-height:1.6}
+/* 문단과 문단 사이 간격 */
+.mbox p+p,.mbox h4+p{margin-top:var(--p-gap)}
+.market .news li+li{margin-top:.45em}
+.wdet li+li{margin-top:.3em}
+/* 문단 칸 안의 제목·꼬리표·숫자는 왼쪽 정렬 유지 */
+.opinion b,.sc span,.tn,.pts li b,.fc .k,.fc .k2,.fc .pt b,.fc .ct b{text-align:left}
+/* 본문 글자 사이를 아주 조금 좁혀(Pretendard 권장 범위) 한 줄에 들어가는 글자를 늘린다 → 양쪽 정렬 틈이 작아진다 */
+.pts li p,.sc .if,.sc .then,.opinion,.qc,.wmean .wi,.cnow,.leadv>div,.wts .wsum,.market .news li,.fc .bd,.mbox p,.verdict .vr b,.mc .bk p{letter-spacing:-.01em}
+@media (max-width:560px){
+  :root{--p-size:14.5px;--p-lh:1.68}
+  .mc .bk p{line-height:1.5}
+  /* 휴대폰: 번호 동그라미·여백을 줄여 글 폭을 넓힌다 */
+  .pts li{padding:10px 10px;gap:8px}
+  .pts .no{width:23px;height:23px;font-size:13px}
+  .opinion,.qc,.cnow,.sc{padding-left:11px;padding-right:11px}
+  /* 대표 신고가 카드: '포인트·주의' 꼬리표를 글 위로 올려 글 폭을 넓힌다(좁은 폭에서 줄이 헐거워지지 않게) */
+  .fc .pt,.fc .ct{flex-direction:column;gap:1px}
+  .fc .pt b,.fc .ct b{width:auto;font-size:12px}
+}

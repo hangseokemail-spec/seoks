@@ -3,6 +3,9 @@
 python3 scripts/check_comments.py <날짜> [--file 다른경로.json]
   - 오류(errors): 형식이 틀려 화면이 깨지거나 빠지는 것 → 반드시 고친다
   - 경고(warnings): 길이 초과, 단정적 표현, 자료 묶음에서 찾을 수 없는 숫자 → Fable에게 확인시킨다
+  - 가독성(readability): 너무 긴 문장(90자 넘음)·괄호·숫자·쉼표가 많은 문장, 존댓말이 아닌 끝맺음, 마침표 없는 문단,
+    같은 끝말 3번 연속, 빈칸·줄바꿈·따옴표 모양 → Fable이 모두 고친다 (FABLE.md 5-1절)
+  --tidy: 공백 모양만 고친다(앞뒤 빈칸·줄바꿈·두 칸 빈칸·문장부호 앞 빈칸). 낱말과 문장은 바꾸지 않는다.
 종료 코드: 오류 있으면 1, 없으면 0. 결과는 JSON 한 덩어리로 출력.
 
 숫자 대조: 코멘트 속 숫자를 data/raw/brief_<날짜>.json(자료 묶음, research 포함)의 숫자와 맞춰 본다.
@@ -90,12 +93,127 @@ def matches(x, d, pool):
     return False
 
 
+# ── 문장 가독성 · 문단 모양 (선생님 지시 2026-11-24: "문장 가독성 체크하고 발행", "문단 모양 통일해서 격을 갖춰") ──
+# 기준은 2026-11-13~23 발간 코멘트 1,052문장의 분포로 정함(중간값 40자, 90% 75자, 95% 85자, 99% 101자).
+READ = {"문장_권장": 70, "문장_최대": 90, "괄호_최대": 2, "숫자_최대": 5, "쉼표_최대": 3, "같은_끝말_연속": 3}
+# 여러 문장으로 된 '문단' 칸 — 존댓말(합쇼체) 끝맺음·마침표를 본다. 제목·한 줄·숫자 칸은 길이·공백만 본다.
+PROSE = re.compile(r"^(?:(?:wind\.points|tc_points|lq_points)\[\d+\]\.t|market\.cards\[\d+\]\.back|market\.news\[\d+\]|market\.leaders"
+                   r"|tc_summary|lq_summary|quad|tc|lq|wind\.guide\.(?:buy|hold|watch)|wind\.scenarios\[\d+\]\.then)$")
+SENT = re.compile(r"(?<![A-Za-z][.])(?<=[.?!])\s+(?=\S)")   # Wall St.·W.R. 같은 영문 약어에서는 나누지 않음
+POLITE = ("니다", "니까", "세요", "시오")
+SRC_ONLY = re.compile(r"^\([^()]*\)\.?$")          # (Reuters · Yahoo Finance) 같은 출처 괄호
+
+
+def sentences(s):
+    return [x for x in SENT.split(s.strip()) if x and not SRC_ONLY.match(x)]
+
+
+def ending(x):
+    t = re.sub(r"\s*\([^()]*\)\s*$", "", x.rstrip(" .?!"))   # 끝의 출처·풀이 괄호
+    t = re.sub(r"[\s'\"’”」』)\].?!…]+$", "", t)
+    return t
+
+
+def count_nums(x):
+    t = re.sub(r"\d{1,2}/\d{1,2}(?:\([^)]*\))?", " ", x)       # 날짜
+    t = re.sub(r"(?<![\d,.])(19|20)\d{2}(?![\d,.])", " ", t)   # 연도
+    t = re.sub(r"(\d)\s*~\s*(?=\d)", r"\1", t)                 # 96~98% 같은 범위는 숫자 하나로
+    return len(re.findall(r"\d+(?:[.,]\d+)*", t))
+
+
+def readability(cm):
+    """가독성 경고 목록과 요약을 돌려준다. 고치는 일은 Fable이 한다(Opus는 --tidy로 공백만 고칠 수 있음)."""
+    out, lens, n_long = [], [], 0
+    quotes = {"곧은": 0, "굽은": 0}
+    for p, s in walk_strings(cm):
+        if p in ("date", "author"):
+            continue
+        quotes["곧은"] += s.count("'") + s.count('"')
+        quotes["굽은"] += sum(s.count(q) for q in "‘’“”")
+        # 공백·문장부호 모양 (모든 칸)
+        if s != s.strip():
+            out.append(f"{p}: 앞뒤에 빈칸이 있음")
+        if "\n" in s or "\t" in s:
+            out.append(f"{p}: 문단 안에 줄바꿈·탭이 있음 (화면이 양쪽 정렬로 맞추므로 줄을 직접 나누지 않음)")
+        if re.search(r"\S {2,}\S", s):
+            out.append(f"{p}: 빈칸이 두 칸 이상인 곳이 있음")
+        if re.search(r"\s[.,?!)]", s):
+            out.append(f"{p}: 문장부호 앞에 빈칸이 있음")
+        m = re.search(r",(?=[^\s\d'\"’”)\]])|(?<=[가-힣])\.(?=[가-힣A-Za-z(])", s)   # rallies.ai 같은 주소는 제외
+        if m:
+            out.append(f"{p}: 쉼표·마침표 뒤에 빈칸이 없음 (… '{s[max(0, m.start() - 8): m.start() + 8]}' …)")
+        prose = bool(PROSE.match(p))
+        S = sentences(s) if prose else [s.strip()]
+        if prose and s.strip() and not re.search(r"[.?!]\)?$|\)\s*$", s.strip()):
+            out.append(f"{p}: 문단이 마침표로 끝나지 않음")
+        ends = []
+        for j, x in enumerate(S):
+            L = len(x)
+            lens.append(L)
+            tag = f"{p}" + (f" {j + 1}번째 문장" if prose and len(S) > 1 else "")
+            head = x[:22] + ("…" if L > 22 else "")
+            if L > READ["문장_최대"]:
+                n_long += 1
+                out.append(f"{tag}: {L}자 — 너무 긴 문장, 둘로 나눌 것 (권장 {READ['문장_권장']}자 안팎) '{head}'")
+            if x.count("(") > READ["괄호_최대"]:
+                out.append(f"{tag}: 괄호 {x.count('(')}개 — 한 문장의 괄호 풀이는 {READ['괄호_최대']}개까지 '{head}'")
+            if count_nums(x) > READ["숫자_최대"]:
+                out.append(f"{tag}: 숫자 {count_nums(x)}개 — 한 문장의 숫자는 {READ['숫자_최대']}개까지, 나머지는 다음 문장으로 '{head}'")
+            if x.count(",") > READ["쉼표_최대"]:
+                out.append(f"{tag}: 쉼표 {x.count(',')}개 — 문장을 나눌 것 '{head}'")
+            if prose:
+                e = ending(x)
+                if not e.endswith(POLITE):
+                    out.append(f"{tag}: 끝맺음이 존댓말(~습니다·~입니다)이 아님 '…{e[-12:]}'")
+                ends.append(e.split()[-1] if e.split() else "")
+        k = READ["같은_끝말_연속"]
+        for j in range(len(ends) - k + 1):
+            if ends[j] and len(set(ends[j:j + k])) == 1:
+                out.append(f"{p}: {j + 1}~{j + k}번째 문장이 모두 '{ends[j]}'로 끝남 — 끝말을 바꿔 단조로움을 줄일 것")
+                break
+    if quotes["곧은"] and quotes["굽은"]:
+        out.append(f"따옴표 모양이 섞임(곧은 ' {quotes['곧은']}개 · 굽은 ‘’ {quotes['굽은']}개) — 곧은 작은따옴표 '…' 한 가지로")
+    summ = {"문장_수": len(lens), "평균_글자": round(sum(lens) / len(lens), 1) if lens else 0,
+            f"{READ['문장_최대']}자_넘는_문장": n_long, "경고": len(out), "기준": READ}
+    return out, summ
+
+
+def tidy(path):
+    """공백 모양만 고친다(낱말·문장은 바꾸지 않음): 앞뒤 빈칸, 줄바꿈·탭, 두 칸 빈칸, 문장부호 앞 빈칸."""
+    cm = json.load(open(path, encoding="utf-8"))
+    n = [0]
+
+    def fx(o):
+        if isinstance(o, str):
+            t = re.sub(r"[\n\t]+", " ", o)
+            t = re.sub(r" {2,}", " ", t).strip()
+            t = re.sub(r" +([.,?!)])", r"\1", t)
+            n[0] += t != o
+            return t
+        if isinstance(o, dict):
+            return {k: (v if k in ("date", "author") else fx(v)) for k, v in o.items()}
+        if isinstance(o, list):
+            return [fx(v) for v in o]
+        return o
+    cm = fx(cm)
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(cm, f, ensure_ascii=False, indent=1)
+        f.write("\n")
+    return n[0]
+
+
 def main():
     if len(sys.argv) < 2:
-        sys.exit("사용법: check_comments.py <날짜> [--file 경로]")
+        sys.exit("사용법: check_comments.py <날짜> [--file 경로] [--tidy]")
     date = sys.argv[1]
     path = sys.argv[sys.argv.index("--file") + 1] if "--file" in sys.argv else os.path.join(DATA, "comments", f"{date}.json")
     errors, warns = [], []
+    tidied = None
+    if "--tidy" in sys.argv:
+        try:
+            tidied = tidy(path)
+        except (OSError, ValueError):
+            pass
     try:
         cm = json.load(open(path, encoding="utf-8"))
     except (OSError, ValueError) as e:
@@ -223,7 +341,14 @@ def main():
                     unverified.append(f"{p}: {x:g} … '{ctx}'")
     if unverified:
         warns.append(f"자료 묶음에서 찾지 못한 숫자 {len(unverified)}개 (계산값이면 근거 확인, 아니면 고치거나 삭제)")
-    rep = {"ok": not errors, "file": os.path.relpath(path, ROOT), "errors": errors, "warnings": warns, "unverified_numbers": unverified}
+    # 문장 가독성 · 문단 모양
+    rd, rsum = readability(cm)
+    if rd:
+        warns.append(f"가독성 경고 {len(rd)}건 (readability 목록 — 문장을 나누거나 다듬어 모두 고칠 것)")
+    rep = {"ok": not errors, "file": os.path.relpath(path, ROOT), "errors": errors, "warnings": warns, "unverified_numbers": unverified,
+           "readability": rd, "readability_summary": rsum}
+    if tidied is not None:
+        rep["tidy_fixed_fields"] = tidied
     print(json.dumps(rep, ensure_ascii=False, indent=1))
     sys.exit(1 if errors else 0)
 

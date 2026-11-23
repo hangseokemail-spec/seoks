@@ -5,7 +5,8 @@ python3 scripts/committee.py items         → 1라운드 제안(r1_<위원>.jso
 python3 scripts/committee.py tally         → 2라운드 투표(r2_<위원>.json)를 세어 data/raw/committee_result.json (합의된 안만)
 python3 scripts/committee.py brief <단계> --register-only   → 임시 위원회(등록만): 넣기·빼기는 하지 않고 새 후보 관찰 등록·자료 요청만 (선생님 지시가 있을 때)
 python3 scripts/committee.py apply-register → 임시 위원회 결과의 등록·요청만 data/factors.json에 반영(가중치·점검 기록은 그대로)
-근거 자료에는 팩터 도서관(data/factor_library.json: 논문·후보 정의)과 시험실 결과(data/raw/factor_lab.json)가 함께 들어갑니다(오늘 시험 결과가 없으면 brief가 먼저 시험을 돌림).
+근거 자료에는 팩터 도서관(data/factor_library.json: 논문·후보 정의), 시험실 결과(data/raw/factor_lab.json), 종합 판정(data/raw/factor_judge.json:
+무료·정기·예측력·넣기 자격·권장 가중치)이 함께 들어갑니다(오늘 결과가 없으면 brief가 먼저 돌림).
 
 1라운드 파일 data/raw/committee/r1_<F1|F2|O1|O2|O3>.json:
  {"member": "F1", "model": "Claude Fable 5.2", "summary": "2~4문장",
@@ -101,6 +102,13 @@ def library_section():
             LAB.run(save=True)
         except Exception as ex:  # noqa: BLE001
             return {"오류": f"시험실 실행 실패: {str(ex)[:160]}"}
+    try:
+        import factor_judge as FJ
+        if not os.path.exists(FJ.OUT) or json.load(open(FJ.OUT, encoding="utf-8")).get("date") != E.today_kst().isoformat():
+            FJ.run()
+        judge = FJ.digest(n=15)
+    except Exception as ex:  # noqa: BLE001
+        judge = {"오류": f"종합 판정 실패: {str(ex)[:160]}"}
     L = json.load(open(LAB.LIB, encoding="utf-8"))
     o = json.load(open(lab, encoding="utf-8"))
     R = FA.load()
@@ -114,6 +122,7 @@ def library_section():
             "도서관_규칙": L.get("rules"), "시험_방법": o.get("방법"), "주의": o.get("주의"),
             "기준선_지금_VIX점수(장기)": o.get("기준선_지금_VIX점수(장기)"),
             "시험실_순위(13주IC, 도서관 후보 + 등록된 팩터)": o.get("순위_13주IC"),
+            "종합_판정(먼저 보세요)": judge,
             "도서관_후보": cands, "자료_요청(도서관)": L.get("requests"),
             "자세한_결과": os.path.relpath(lab, E.ROOT)}
 
@@ -185,7 +194,7 @@ def cmd_brief(level, register_only=False):
                 "빼면_풍향계": effect(df, cur, grp, k, 0, remove=True),
             }
     out = {
-        "_안내": "새 팩터 위원회 근거 자료. WEIGHTS.md 8절. '맞는방향_강도'는 클수록 그 점수가 이후 지수를 잘 맞혔다는 뜻(트렌드캐치는 부호를 뒤집어 계산).",
+        "_안내": "새 팩터 위원회 근거 자료. WEIGHTS.md 8절. 목적은 증시 방향을 미리 맞히는 것 — 팩터_도서관 › 종합_판정(먼저 보세요)부터 읽으세요(8-8절). '맞는방향_강도'는 클수록 그 점수가 이후 지수를 잘 맞혔다는 뜻(트렌드캐치는 부호를 뒤집어 계산).",
         "오늘": E.today_kst().isoformat(), "단계": level, "단계_이름": E.LEVEL_KO[level],
         "이번_한도": {"넣기_최대_개수": FL["add"], "넣는_가중치_최대(%)": {"tc": FL["add_tc"], "lq": FL["add_lq"]},
                    "빼기_최대_개수": FL["remove"], "뺄_수_있는_지표의_가중치_최대(%)": FL["remove_max_w"],

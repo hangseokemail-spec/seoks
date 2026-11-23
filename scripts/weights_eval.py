@@ -461,7 +461,16 @@ def lab_digest():
     res = o.get("results", {})
     pick = lambda k: {kk: res[k].get(kk) for kk in ("name", "판정", "어디", "장기_VIX점수와")} | {  # noqa: E731
         "13주": (res[k].get("IC") or {}).get("spx_13주"), "4주": ((res[k].get("IC") or {}).get("spx_4주") or {}).get("ic")}
-    return {"date": o.get("date"), "_안내": "매수 쪽 IC(클수록 좋음). 기존 20개 지표의 장기 성적은 지표별.장기를 보세요. 도서관 후보를 넣고 빼는 것은 위원회 몫이고, 여기서는 가중치 판단의 참고로만 씁니다.",
+    try:
+        import factor_judge as FJ
+        jd = FJ.digest(n=10)
+        judge = jd if isinstance(jd, str) else {k: jd[k] for k in ("date", "목적", "요약", "잣대", "눈여겨볼_것")} | {
+            "등록된_팩터_판정": [r for r in jd["판정표"] if r["상태"] in ("active", "watch") and r["결론"] in ("유지", "줄이기 검토", "빼기 검토", "넣기 권장")]}
+    except Exception as ex:  # noqa: BLE001
+        judge = f"종합 판정 읽기 실패: {str(ex)[:120]}"
+    return {"date": o.get("date"), "_안내": "매수 쪽 IC(클수록 좋음). 기존 20개 지표의 장기 성적은 지표별.장기를 보세요. 도서관 후보를 넣고 빼는 것은 위원회 몫이고, 여기서는 가중치 판단의 참고로만 씁니다. "
+                                         "종합_판정의 '유지/줄이기 검토'와 목표%는 이미 쓰는 새 팩터(예: vixts) 가중치를 단계 폭 안에서 조정할 때 참고합니다.",
+            "종합_판정": judge,
             "기준선_지금_VIX점수(장기)": o.get("기준선_지금_VIX점수(장기)"),
             "등록된_팩터": {k: pick(k) for k in res if str(res[k].get("어디", "")).startswith("등록")},
             "도서관_상위10": [x | {"VIX몫_뺀_13주IC": ((res[x["키"]].get("장기_VIX점수와") or {}).get("VIX몫_뺀_13주IC"))}

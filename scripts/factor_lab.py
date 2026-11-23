@@ -13,7 +13,11 @@ python3 scripts/factor_lab.py show            → 순위표만 출력
   ③ 신호 성적: 매수 쪽 4~5점 vs 1~2점일 때 13주 뒤 S&P500 평균·오른 비율, 방향 적중(평균 대비),
      급락 맞히기(이후 13주 안에 S&P500이 10% 넘게 빠진 비율 — 매도 쪽 신호일 때 높을수록 좋음).
   ④ 겹침: 지금 쓰는 20개 지표 점수와의 상관 중 가장 큰 것(2023-09~ 매일).
+  ⑤ 우연 점검: 신호 날짜만 52주 이상 무작위로 밀어(순환) 300번 다시 잰 IC 중 진짜 IC 이상이 나온 비율(p, 한쪽).
+     후보를 여럿 시험한 것을 감안한 q값(Benjamini·Hochberg)도 함께 냅니다.
+  ⑥ 자료 규칙성: 자료 기간, 관측 간격(중앙값·95%), 마지막 관측 뒤 지난 날(오래됨 기준과 비교).
 판정(참고용, 결정은 위원회): 유망 / 보통 / 약함 / 반대 / 자료 부족
+종합 판정(무료·정기·예측력·넣기 자격·권장 가중치)은 scripts/factor_judge.py — run을 하면 끝에 자동으로 이어서 돌립니다.
 """
 import datetime as dt
 import hashlib
@@ -103,6 +107,37 @@ def ic(x, y, h=1):
     return v, n, bool(abs(v) > 2 / np.sqrt(max(n / h, 1)))
 
 
+def shift_p(x, y, key, S=300, gap=52):
+    """날짜 밀기 시험: 신호를 gap주 이상 무작위로 순환 이동해 다시 잰 순위상관 중 진짜 이상이 나온 비율(한쪽, 설계 방향)."""
+    m = x.notna() & y.notna()
+    n = int(m.sum())
+    if n < 2 * gap + 40:
+        return None
+    rx = x[m].rank().values
+    ry = y[m].rank().values
+    rx = (rx - rx.mean()) / (rx.std() or 1)
+    ry = (ry - ry.mean()) / (ry.std() or 1)
+    base = float((rx * ry).mean())
+    rng = np.random.default_rng(int(hashlib.sha1(key.encode()).hexdigest()[:8], 16))
+    ks = rng.integers(gap, n - gap, S)
+    null = np.array([(np.roll(rx, k) * ry).mean() for k in ks])
+    return round(float((1 + (null >= base).sum()) / (S + 1)), 4)
+
+
+def regularity(rs, f):
+    """자료가 규칙적으로 들어오는지: 기간, 관측 간격, 마지막 관측 뒤 지난 날."""
+    idx = rs.dropna().index
+    if len(idx) < 3:
+        return None
+    g = np.diff(idx.values).astype("timedelta64[D]").astype(int)
+    med, p95 = float(np.median(g)), float(np.percentile(g, 95))
+    age = (pd.Timestamp(today()) - idx[-1]).days
+    yrs = (idx[-1] - idx[0]).days / 365.25
+    return {"시작": f"{idx[0]:%Y-%m-%d}", "마지막": f"{idx[-1]:%Y-%m-%d}", "년": round(yrs, 1), "개수": int(len(idx)),
+            "간격_중앙값(일)": med, "간격_95%(일)": p95, "간격_최대(일)": int(g.max()),
+            "마지막_뒤_지난날": int(age), "오래됨_기준(일)": f.get("stale_days"), "공개_지연(일)": f.get("lag_days")}
+
+
 def halves(x, y):
     m = x.notna() & y.notna()
     idx = x[m].index
@@ -148,6 +183,7 @@ def evaluate(key, f, ctx, registered=False):
     tr = FA.transformed(f, rs)
     sc = FA.scored(f, tr, int(f.get("window_days") or 1095), int(f.get("min_n") or 20))
     out["자료"] = f"{rs.index[0]:%Y-%m-%d}~{rs.index[-1]:%Y-%m-%d} ({len(rs)}개)"
+    out["규칙성"] = regularity(rs, f)
     vnow, _ = FA.at_dates(tr, [pd.Timestamp(today())], f["lag_days"], f["stale_days"])
     snow, onow = FA.at_dates(sc, [pd.Timestamp(today())], f["lag_days"], f["stale_days"])
     out["지금"] = {"값": r3(vnow.iloc[0]), "점수": None if pd.isna(snow.iloc[0]) else int(snow.iloc[0]),
@@ -157,6 +193,7 @@ def evaluate(key, f, ctx, registered=False):
     s, _ = FA.at_dates(sc, D, f["lag_days"], f["stale_days"])
     bull = s if f["group"] == "lq" else 6 - s
     out["표본(주)"] = int(bull.notna().sum())
+    out["2023이후_점수주"] = int(bull[bull.index >= pd.Timestamp("2023-01-01")].notna().sum())
     res = {}
     for nm, px in L.items():
         px = px.reindex(D)
@@ -174,6 +211,7 @@ def evaluate(key, f, ctx, registered=False):
                 ex = ~((bull.index >= pd.Timestamp("2019-12-01")) & (bull.index <= pd.Timestamp("2020-12-31")))   # 코로나 한 해에 기대는지
                 v3, _, _ = ic(bull[ex], fw[ex], h)
                 res[f"{nm}_{h}주"]["2020빼고"] = r3(v3)
+                res[f"{nm}_{h}주"]["밀기_p"] = shift_p(bull, fw, f"{key}{h}")
     out["IC"] = res
     fw13 = spx.shift(-13) / spx - 1
     # 급락 맞히기: 이후 13주 안에 S&P500이 지금보다 10% 넘게 빠진 적이 있었나(주간 종가 기준)
@@ -273,12 +311,24 @@ def run(only=None, save=True):
             if len(oth):
                 j = oth.abs().idxmax()
                 results[k]["후보끼리_겹침_최대"] = {"키": j, "상관": r3(oth[j])}
+    # 여러 후보를 시험한 것 감안(Benjamini·Hochberg q값) — 13주·4주 각각
+    for h in (13, 4):
+        ps = sorted([(results[k]["IC"][f"spx_{h}주"]["밀기_p"], k) for k in results
+                     if ((results[k].get("IC") or {}).get(f"spx_{h}주") or {}).get("밀기_p") is not None])
+        m = len(ps)
+        q, run_min = {}, 1.0
+        for i in range(m - 1, -1, -1):
+            run_min = min(run_min, ps[i][0] * m / (i + 1))
+            q[ps[i][1]] = round(run_min, 4)
+        for k, v in q.items():
+            results[k]["IC"][f"spx_{h}주"]["q"] = v
+            results[k]["IC"][f"spx_{h}주"]["시험_수"] = m
     L, _, _, _, vb = ctx
     base = {}
     for h in (4, 13):
         fw = L["spx"].shift(-h) / L["spx"] - 1
         v, n, sig = ic(vb, fw, h)
-        base[f"{h}주"] = {"ic": r3(v), "n": n, "유의": sig}
+        base[f"{h}주"] = {"ic": r3(v), "n": n, "유의": sig, "밀기_p": shift_p(vb, fw, f"vix{h}")}
     rank = sorted([k for k in results if (results[k].get("IC") or {}).get("spx_13주", {}).get("ic") is not None],
                   key=lambda k: -results[k]["IC"]["spx_13주"]["ic"])
     out = {"date": today(), "방법": __doc__.split("시험 방법")[1].strip() if "시험 방법" in __doc__ else "",
@@ -302,6 +352,7 @@ def summary(o):
     g = lambda k, f="ic": (I.get(k) or {}).get(f)  # noqa: E731
     return {"date": today(), "판정": o.get("판정"), "장기_4주IC": g("spx_4주"), "장기_13주IC": g("spx_13주"), "나스닥100_13주IC": g("ndx_13주"),
             "앞절반_13주": g("spx_13주", "앞절반"), "뒤절반_13주": g("spx_13주", "뒤절반"), "최근_13주IC": g("spx_13주", "최근"), "2020빼고_13주IC": g("spx_13주", "2020빼고"),
+            "밀기_p_13주": g("spx_13주", "밀기_p"), "q_13주": g("spx_13주", "q"),
             "겹침_최대": o.get("겹침_최대"), "장기_VIX점수와": o.get("장기_VIX점수와"), "풍향계_섞기_13주변화": ((o.get("풍향계에_3%_섞기") or {}).get("13주") or {}).get("변화"),
             "급락_13주안_10%": o.get("급락_13주안_10%"), "지금": o.get("지금"), **({"오류": o["오류"]} if o.get("오류") else {})}
 
@@ -334,7 +385,12 @@ if __name__ == "__main__":
     if not a or a[0] not in ("run", "show"):
         sys.exit(__doc__)
     if a[0] == "run":
-        run(a[1:] or None, save="--no-save" not in sys.argv)
+        sv = "--no-save" not in sys.argv
+        run(a[1:] or None, save=sv)
         show()
+        if sv and not a[1:]:
+            import factor_judge  # noqa: E402
+            factor_judge.run()
+            factor_judge.show()
     else:
         show()

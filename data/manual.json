@@ -30,6 +30,11 @@
    "date": "2026-11-20",
    "value": 10,
    "src": "수치 조사_gemini (구글 드라이브, CNN Fear & Greed 11/20 기준) · TokenPost 장중 보도값 14"
+  },
+  {
+   "date": "2026-11-23",
+   "value": 18,
+   "src": "feargreedtracker.com (CNN Fear & Greed 인용, 11/20 대비 +8, 장 마감 무렵 표시값)"
   }
  ],
  "aaii": [
@@ -110,6 +115,11 @@
    "date": "2026-11-19",
    "value": 1.01,
    "src": "수치 조사_gemini (구글 드라이브) · YCharts 같은 값 (Cboe 원자료)"
+  },
+  {
+   "date": "2026-11-20",
+   "value": 1.13,
+   "src": "YCharts (Cboe 원자료) · 수치 조사_gemini 같은 값"
   }
  ],
  "margin": [

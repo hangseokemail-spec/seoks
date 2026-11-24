@@ -33,8 +33,13 @@
   },
   {
    "date": "2026-11-23",
-   "value": 18,
-   "src": "feargreedtracker.com (CNN Fear & Greed 인용, 11/20 대비 +8, 장 마감 무렵 표시값)"
+   "value": 17,
+   "src": "Benzinga (CNN Fear & Greed 인용, 11/24 개장 전 보도 \"current reading of 17 ... on Monday\") · 수치 조사_gemini 같은 값 (11/23 마감 무렵 표시값 18에서 고침)"
+  },
+  {
+   "date": "2026-11-24",
+   "value": 17,
+   "src": "FinBro Finance 시장심리 대시보드 (CNN Fear & Greed 자동 수집, 11/24 16:16 ET 마감 직후 표시값)"
   }
  ],
  "aaii": [
@@ -120,6 +125,11 @@
    "date": "2026-11-20",
    "value": 1.13,
    "src": "YCharts (Cboe 원자료) · 수치 조사_gemini 같은 값"
+  },
+  {
+   "date": "2026-11-23",
+   "value": 0.94,
+   "src": "FinBro Finance 시장심리 대시보드 (Cboe 원자료, 11/23 기준) · Cboe 일간 통계 페이지 같은 값 (풋 7,964,794 / 콜 8,517,656)"
   }
  ],
  "margin": [

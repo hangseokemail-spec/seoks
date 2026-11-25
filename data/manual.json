@@ -40,6 +40,11 @@
    "date": "2026-11-24",
    "value": 17,
    "src": "FinBro Finance 시장심리 대시보드 (CNN Fear & Greed 자동 수집, 11/24 16:16 ET 마감 직후 표시값)"
+  },
+  {
+   "date": "2026-11-25",
+   "value": 16,
+   "src": "수치 조사_gemini (구글 드라이브, CNN Fear & Greed 11/25 기준)"
   }
  ],
  "aaii": [
@@ -130,6 +135,11 @@
    "date": "2026-11-23",
    "value": 0.94,
    "src": "FinBro Finance 시장심리 대시보드 (Cboe 원자료, 11/23 기준) · Cboe 일간 통계 페이지 같은 값 (풋 7,964,794 / 콜 8,517,656)"
+  },
+  {
+   "date": "2026-11-24",
+   "value": 0.95,
+   "src": "수치 조사_gemini (구글 드라이브, Cboe 11/24 확정치) · YCharts는 아직 11/23까지"
   }
  ],
  "margin": [

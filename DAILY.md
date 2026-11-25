@@ -8,10 +8,11 @@ API 키(FINVIZ_AUTH, FRED_KEY, ONESIGNAL_KEY)는 **GitHub 비밀값**에만 있�
 ```
 cd /home/claude/seoks && git pull -q --rebase
 echo "<인자> $(date -u +%FT%TZ)" > .github/triggers/<일>      # 일 = collect | notify | check
-git add -A && git commit -qm "<일>" && git -c push.negotiate=true push -q
-# 30초마다 상태 확인(최대 6분): gh run list -R hangseokemail-spec/seoks -L 1 --json status,conclusion
-# completed가 되면 git pull -q --rebase 로 결과를 받는다
+T=$(date -u +%FT%TZ); git add -A && git commit -qm "<일>" && git -c push.negotiate=true push -q
+python3 scripts/wait_job.py "$T" 420     # 끝날 때까지 한 번의 명령으로 기다림(15초마다 조용히 확인, 끝나면 한 줄만 출력)
+git pull -q --rebase                     # 결과를 받는다
 ```
+- **기다리기는 `wait_job.py` 한 번으로 한다(효율화 2026-11-26).** 30초마다 직접 확인하지 않는다 — 확인할 때마다 대화 전체를 다시 읽어 토큰이 든다. `wait_job.py`는 맡긴 시각 뒤에 시작된 keys-work 작업만 보므로 사이트 배포 작업과 헷갈리지 않는다. `{"끝남": false}`면 한 번 더 같은 명령으로 기다린다.
 
 ## 0. 역할 분담 — 해석·편집은 Fable, 실질적인 일은 Opus 5.5
 
@@ -101,14 +102,15 @@ git add -A && git commit -qm "<일>" && git -c push.negotiate=true push -q
 - 장중 기사 숫자는 종가로 쓰지 않는다. 지수·종목 종가는 현황판(collect 결과)을 기준으로 한다.
 - **news**: 그날(미국 날짜) 시장 전체 흐름 기사 3~6건. 지수 등락의 보도된 이유, 큰 경제지표·연준 발언, 업종 이슈 등 (카드뉴스가 최대 8장이라 재료가 넉넉하면 좋다).
 - **movers**: S&P500 강세주·약세주 상위 3개씩과 시총 상위 중 ±3% 이상 움직인 종목 — 그날 날짜 기사로 원인이 확인된 것만. 못 찾으면 넣지 않는다.
-- **earnings**: 대표 신고가 중 `대표_신고가_이전코멘트`가 없거나, 그 뒤에 새 실적이 나온 종목만. 최근 분기 공시·보도자료의 매출·EPS·가이던스.
+- **earnings** (선생님 지시 2026-11-26: "최근 실적은 확인된 자료가 없다고 하지 말고 간단하게 검색해서 적어줘"): `python3 scripts/earnings.py need <날짜>`의 `찾을_종목`만 검색한다(실적 저장소 `data/notes/earnings.json`에 발표일 100일 안의 실적이 있는 종목은 다시 찾지 않음). 종목마다 "<티커> quarterly results revenue EPS" 한두 번 검색으로 최근 분기 매출·EPS(전년 대비)·전망을 회사 발표·실적 기사에서 확인해 `facts` 2~3개로 적는다. 다 적은 뒤 `python3 scripts/earnings.py save <날짜>`로 저장소에 합치고, 저장소 파일도 커밋한다. 정말 못 찾은 종목만 notes에 남긴다.
+  - **(시험 운영, 2026-11-26부터) 실적 검색은 하위 에이전트에게**: `찾을_종목`이 3개 이상이면 Opus 하위 에이전트(`model: "opus"`) 하나에게 맡긴다. 프롬프트에는 종목 목록, 위 earnings 형식, 실적 출처 순서만 주고(키·비밀값은 절대 넣지 않음), 결과를 `data/raw/earnings_found_<날짜>.json`에 JSON으로 쓰게 한다. 검색 결과 원문이 메인 대화에 쌓이지 않아 토큰이 준다. 메인 Opus는 그 파일의 숫자·출처·주소를 훑어 research의 earnings에 합친 뒤 `earnings.py save`를 돌린다. 결과가 비었거나 출처가 없으면 그 종목만 메인이 직접 검색한다. 마지막 메시지에 "실적 하위 에이전트: N종목, 직접 보충 M종목" 한 줄을 남긴다. 2주쯤 돌려 보고 품질이 그대로면 뉴스 조사로 넓힐지 선생님께 여쭌다.
 - **notes**: 못 구한 값, 이전 값을 유지한 지표 등.
 ```json
 {
  "date": "<YYYY-MM-DD>",
  "news": [{"fact": "…", "src": "Reuters", "url": "https://…", "pub": "<기사 날짜>"}],
  "movers": {"<티커>": {"fact": "…", "src": "…", "url": "…"}},
- "earnings": {"<티커>": {"facts": ["3Q 매출 $134억 (+7%), 물량 +5%", "연간 가이던스 상향"], "src": "회사 3Q 실적 발표 (10/21)", "url": "…"}},
+ "earnings": {"<티커>": {"period": "2026년 3분기(9월 마감)", "date": "<실적 발표일 YYYY-MM-DD>", "facts": ["3Q 매출 $134억 (+7%), 물량 +5%", "연간 가이던스 상향"], "src": "회사 3Q 실적 발표 (10/21)", "url": "…"}},
  "notes": ["공포탐욕 오늘 값 보도 없음 → 11/5 값 유지"]
 }
 ```

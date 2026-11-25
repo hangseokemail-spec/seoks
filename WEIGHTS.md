@@ -175,7 +175,7 @@
    - 사용 중인 지표마다: 같은 성적과 빼면 어떻게 달라지는지
    - 이번 단계 한도와 지난 위원회 기록
 2. **1라운드(각자 제안)**: 위원 5명을 **동시에** 띄웁니다(run_in_background: true, 다섯 개를 한 번에 부르고 모두 끝날 때까지 기다림). 각자 `data/raw/committee/r1_<위원>.json`을 씁니다(형식은 8-4).
-   - 위원 프롬프트: "당신은 Seoks 증시 풍향계 새 팩터 위원회의 위원 <ID>(<모델 이름>)입니다. 위원은 Fable 2명·Opus 3명이고, 넣기·빼기는 5명 중 4명 이상, 새 후보 등록은 3명 이상이 찬성해야 반영됩니다. 작업 폴더 /home/claude/seoks. WEIGHTS.md 8절을 읽고, data/raw/factor_brief.json을 읽은 뒤 1라운드 제안을 data/raw/committee/r1_<ID>.json에 쓰세요. 다른 위원과 상의하지 말고 독립적으로 판단하세요. 다른 파일은 고치지 말고 커밋·푸시하지 마세요. 마지막 답에 제안 요약 3줄."
+   - 위원 프롬프트: "당신은 Seoks 증시 풍향계 새 팩터 위원회의 위원 <ID>(<모델 이름>)입니다. 위원은 Fable 2명·Opus 3명이고, 넣기·빼기는 5명 중 4명 이상, 새 후보 등록은 3명 이상이 찬성해야 반영됩니다. 작업 폴더 /home/claude/seoks. WEIGHTS.md는 8절만 읽으세요(`grep -n '^## 8\.' WEIGHTS.md`로 시작 줄을 찾아 그 줄부터 끝까지). data/raw/factor_brief.json을 읽은 뒤 1라운드 제안을 data/raw/committee/r1_<ID>.json에 쓰세요. 다른 위원과 상의하지 말고 독립적으로 판단하세요. 다른 파일은 고치지 말고 커밋·푸시하지 마세요. 마지막 답에 제안 요약 3줄."
 3. `python3 scripts/committee.py items` → 모든 제안을 안건 목록 `data/raw/committee/items.json`으로 모읍니다. 안건이 0개면 위원회를 끝냅니다(결과 없음).
 4. **2라운드(협의·최종 투표)**: 같은 5명에게 `SendMessage`로 보냅니다(동시에). 내용: "data/raw/committee/items.json에 모든 위원의 제안과 이유가 있습니다. 다른 위원들의 근거를 검토하고, 모든 안건에 찬성/반대 최종 투표를 data/raw/committee/r2_<ID>.json에 쓰세요(넣기 찬성이면 처음 가중치도). 의견을 바꿔도 됩니다."
 5. `python3 scripts/committee.py tally` → **합의된 안만** `data/raw/committee_result.json`에 남습니다. 합의 기준은 다음과 같습니다.
@@ -185,6 +185,8 @@
 
    단계 한도를 넘거나 자격이 안 되는 안건은 집계 도구가 자동으로 뺍니다.
 6. 위원이 응답하지 않으면 그 위원은 기권으로 셉니다. Opus는 위원의 제안·투표를 바꾸지 않습니다. 형식 오류(JSON)만 같은 위원에게 한 번 고쳐 달라고 합니다.
+
+- **효율화(2026-11-26, 정보·절차는 그대로)**: 위원은 WEIGHTS.md 8절만 읽는다(1~7절은 결정 모델·진행 담당용). 근거 파일(`factor_brief.json`·`items.json`·`weights_brief.json`)은 `scripts/jsonfmt.py`로 모양만 줄여 저장된다(내용 같음, 한 줄 1,500자 이하) — 한두 번에 다 읽힌다.
 
 ### 8-3. 한도 (`rules.levels.<단계>.factors`, 도구가 자동 검사)
 | 단계 | 넣기 최대 | 넣는 처음 가중치 최대 (트렌드캐치 / 유동성) | 빼기 최대 | 뺄 수 있는 지표의 지금 가중치 |

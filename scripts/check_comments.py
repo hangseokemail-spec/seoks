@@ -24,8 +24,8 @@ TONES = {"up", "down", "flat"}
 FEAT_KEYS = ["tag", "bm", "e1", "e2", "point", "caution"]
 LIMITS = {  # 화면에서 넘치지 않게 (글자 수, 넘으면 경고)
     "wind.headline": 80, "wind.verdict": 60, "guide": 95, "scen": 110, "market.headline": 60, "point.h": 32, "point.t": 260,
-    "card.tag": 12, "card.title": 26, "card.num": 26, "card.back": 240,
-    "tc_summary": 420, "lq_summary": 420, "quad": 480, "feature": 40, "feature.tag": 14,
+    "card.tag": 12, "card.title": 26, "card.num": 26, "card.back": 105,   # 카드 뒷면: 226px 카드에 360px 휴대폰까지 스크롤 없이 들어가는 글자 수(2026-11-26 실측)
+    "tc_summary": 360, "lq_summary": 360, "conclusion": 60, "quad.item": 90, "feature": 40, "feature.tag": 14,
 }
 VAGUE = ["주시할 필요", "유의할 필요", "신중한 접근", "지켜볼 필요", "관심이 필요"]
 STRONG = ["매수하세요", "매도하세요", "사세요", "파세요", "사야 합니다", "팔아야 합니다", "무조건", "반드시 오", "확실히 오",
@@ -98,7 +98,7 @@ def matches(x, d, pool):
 READ = {"문장_권장": 70, "문장_최대": 90, "괄호_최대": 2, "숫자_최대": 5, "쉼표_최대": 3, "같은_끝말_연속": 3}
 # 여러 문장으로 된 '문단' 칸 — 존댓말(합쇼체) 끝맺음·마침표를 본다. 제목·한 줄·숫자 칸은 길이·공백만 본다.
 PROSE = re.compile(r"^(?:(?:wind\.points|tc_points|lq_points)\[\d+\]\.t|market\.cards\[\d+\]\.back|market\.news\[\d+\]|market\.leaders"
-                   r"|tc_summary|lq_summary|quad|tc|lq|wind\.guide\.(?:buy|hold|watch)|wind\.scenarios\[\d+\]\.then)$")
+                   r"|tc_summary|lq_summary|tc_conclusion|lq_conclusion|quad(?:\[\d+\])?|tc|lq|wind\.guide\.(?:buy|hold|watch)|wind\.scenarios\[\d+\]\.then)$")
 SENT = re.compile(r"(?<![A-Za-z][.])(?<=[.?!])\s+(?=\S)")   # Wall St.·W.R. 같은 영문 약어에서는 나누지 않음
 POLITE = ("니다", "니까", "세요", "시오")
 SRC_ONLY = re.compile(r"^\([^()]*\)\.?$")          # (Reuters · Yahoo Finance) 같은 출처 괄호
@@ -283,8 +283,23 @@ def main():
                 errors.append(f"market.cards[{j}].tone은 up/down/flat 중 하나")
             for k in ("tag", "title", "num", "back"):
                 need_str(cd, k, f"market.cards[{j}]", LIMITS[f"card.{k}"])
-    for k in ("tc_summary", "lq_summary", "quad"):
+    for k in ("tc_summary", "lq_summary"):
         need_str(cm, k, "", LIMITS[k])
+    # 종합의견 최종 결론 한 줄(화면에서 색을 달리함, 선생님 지시 2026-11-26)
+    for k in ("tc_conclusion", "lq_conclusion"):
+        need_str(cm, k, "", LIMITS["conclusion"])
+    # 판단 보조: 문장 단위 번호 목록(4~6개, 한 항목 = 한 문장)
+    Q = cm.get("quad")
+    if isinstance(Q, str):
+        errors.append("quad: 문장 하나씩 나눈 목록(4~6개)이어야 함 — 화면에 1. 2. 3. 4.로 나옴")
+    elif not isinstance(Q, list) or not 4 <= len(Q) <= 6 or not all(isinstance(x, str) and x.strip() for x in Q):
+        errors.append("quad: 4~6개 문장 목록이어야 함")
+    else:
+        for j, x in enumerate(Q):
+            if len(x) > LIMITS["quad.item"]:
+                warns.append(f"quad[{j}] {len(x)}자 (권장 {LIMITS['quad.item']}자 이하)")
+            if len(sentences(x)) > 1:
+                warns.append(f"quad[{j}]: 한 항목에 문장이 {len(sentences(x))}개 — 한 항목에 한 문장")
     for k in ("tc", "lq"):
         need_str(cm, k, "")
     points(cm.get("tc_points"), "tc_points")
@@ -304,6 +319,9 @@ def main():
                     continue
                 for k in FEAT_KEYS:
                     need_str(e, k, f"features.{t}", LIMITS["feature.tag" if k == "tag" else "feature"])
+                for k in ("e1", "e2"):   # 선생님 지시 2026-11-26: 실적은 검색해서 채운다
+                    if "확인된 자료가 없" in str(e.get(k, "")) or "자료가 없어" in str(e.get(k, "")):
+                        errors.append(f"features.{t}.{k}: '확인된 자료가 없음' 금지 — 자료 묶음의 대표_신고가_실적을 쓸 것")
 
     # 회사 설명 누락
     notes = {}

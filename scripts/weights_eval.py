@@ -413,7 +413,8 @@ def cmd_brief(level):
     }
     os.makedirs(RAW, exist_ok=True)
     p = os.path.join(RAW, "weights_brief.json")
-    json.dump(out, open(p, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    import jsonfmt
+    jsonfmt.dump(out, p)   # 정보는 그대로, 모양만 줄여 저장(효율화 2026-11-26: 위원·결정 모델이 읽는 양 −45%)
     print(json.dumps({"brief": os.path.relpath(p, ROOT), "단계": LEVEL_KO[level], "기간": out["자료기간"],
                       "방향점검": check_summary(dc), "지금_핵심": out["지금_가중치_핵심"]["풍향계"]}, ensure_ascii=False))
 

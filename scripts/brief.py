@@ -305,14 +305,20 @@ def main():
         out["현황판"] = None
 
     out["research"] = load(os.path.join(RAW, f"research_{date}.json"))
+    # 대표 신고가 최근 실적(오늘 조사 → 저장소 data/notes/earnings.json 순). 없는 종목은 Opus가 4단계에서 검색해 채운다.
+    import earnings as EA
+    ea, ea_missing = EA.for_brief(date, out["research"])
+    out["대표_신고가_실적"] = ea
+    out["실적_못_찾은_종목"] = ea_missing
     os.makedirs(RAW, exist_ok=True)
     path = os.path.join(RAW, f"brief_{date}.json")
-    with open(path, "w", encoding="utf-8") as f:
-        json.dump(out, f, ensure_ascii=False, indent=1)
+    import jsonfmt
+    jsonfmt.dump(out, path)   # 정보는 그대로, 모양만 줄여 저장(효율화 2026-11-26)
     print(json.dumps({"brief": os.path.relpath(path, ROOT), "풍향계": w_now, "트렌드캐치": tc, "유동성": lq,
                       "대표신고가": len((out.get("현황판") or {}).get("대표_신고가") or []),
                       "이전코멘트_재사용후보": len(out.get("대표_신고가_이전코멘트") or {}),
-                      "회사설명_없음": len(out.get("회사설명_없음") or []), "research": out["research"] is not None}, ensure_ascii=False))
+                      "회사설명_없음": len(out.get("회사설명_없음") or []), "research": out["research"] is not None,
+                      "실적_못_찾은_종목": ea_missing}, ensure_ascii=False))
 
 
 if __name__ == "__main__":

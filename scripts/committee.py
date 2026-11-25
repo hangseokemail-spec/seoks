@@ -217,7 +217,8 @@ def cmd_brief(level, register_only=False):
         out["등록만"] = True
         out["임시_위원회_안내"] = ("선생님 지시로 여는 임시 위원회입니다. 이번에는 새 후보 관찰 등록(register)과 자료 요청(request)만 합니다. "
                               "넣기(add)·빼기(remove)는 정기 점검(주간·월간·분기)에서 단계 한도대로 하므로 이번에는 제안하지 마세요.")
-    json.dump(out, open(BRIEF, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    import jsonfmt
+    jsonfmt.dump(out, BRIEF)   # 정보는 그대로, 모양만 줄여 저장(효율화 2026-11-26: 위원·결정 모델이 읽는 양 −45%)
     print(json.dumps({"brief": os.path.relpath(BRIEF, E.ROOT), "후보": len(cands), "사용_중": len(act),
                       "넣을_수_있는_후보": [k for k, v in cands.items() if v["넣을_수_있나"]]}, ensure_ascii=False))
 
@@ -268,7 +269,8 @@ def cmd_items():
     for path in sorted(glob.glob(os.path.join(CDIR, "r1_*.json"))):
         m = json.load(open(path, encoding="utf-8"))
         out["위원별_요약"][m.get("member")] = m.get("summary", "")
-    json.dump(out, open(os.path.join(CDIR, "items.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    import jsonfmt
+    jsonfmt.dump(out, os.path.join(CDIR, "items.json"))   # 정보는 그대로, 모양만 줄여 저장(효율화 2026-11-26: 위원·결정 모델이 읽는 양 −45%)
     print(json.dumps({"안건_수": len(items), "안건": list(items)}, ensure_ascii=False))
 
 

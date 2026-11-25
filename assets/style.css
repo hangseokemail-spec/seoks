@@ -639,3 +639,34 @@ table.zt tr.tot td{color:var(--sub)}
   .fc .pt,.fc .ct{flex-direction:column;gap:1px}
   .fc .pt b,.fc .ct b{width:auto;font-size:12px}
 }
+
+/* ── 2026-11-26 선생님 지시: 판단 보조 번호 목록 · 종합의견 결론 줄 · 카드 뒷면 스크롤 없앰 · 강세·약세 나란히 · 산업 풍향계 탭 ── */
+.nlist{margin:6px 0 0;padding-left:1.55em;list-style:decimal}
+.nlist li{margin:0 0 .38em;padding-left:.15em;font-size:var(--p-size);line-height:var(--p-lh);text-align:justify;text-justify:inter-character;word-break:keep-all;overflow-wrap:break-word;letter-spacing:-.01em}
+.nlist li::marker{font-weight:800;color:var(--gold)}
+.opinion .concl{margin-top:.7em;padding:.55em .75em;border-radius:10px;background:rgba(245,207,106,.13);border-left:3px solid var(--gold);color:#ffe3a0;font-weight:700;line-height:1.6;text-align:justify;text-justify:inter-character;word-break:keep-all}
+.opinion .concl span{display:inline-block;margin-right:.5em;font-size:12px;font-weight:800;color:#1b2a4a;background:var(--gold);border-radius:999px;padding:1px 8px;vertical-align:1px}
+/* 시장의 변화 카드: 뒷면 글이 카드 안에 다 들어가게(스크롤 없음). 넘치면 app.js fitCards()가 글자를 조금 줄이고 그 카드만 조금 길게 */
+.mc,.mc .in{min-height:226px}
+.mc .bk{overflow:hidden}
+.mc .bk p{font-size:13.5px;line-height:1.55}
+/* 강세·약세 나란히, 줄마다 한 줄로(회사 설명은 넘치면 …) */
+.glw{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin-top:6px}
+.glh{font-weight:800;font-size:14px;margin:2px 0 4px}.glh.up{color:var(--good,#34d399)}.glh.down{color:var(--bad,#f87171)}
+table.st.one{table-layout:fixed;width:100%}
+table.st.one td{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+table.st.one td.r.muted{width:2.2em}table.st.one td.t{width:4.6em}table.st.one td.r.num{width:5.4em}
+table.st.one.t40 td.hs{width:6.5em}table.st.one.t40 td.hs2{width:5.6em}
+table.st.one.t40 th:nth-child(1){width:2.2em}table.st.one.t40 th:nth-child(2){width:6em}table.st.one.t40 th:nth-child(4){width:6.5em}table.st.one.t40 th:nth-child(5){width:5.6em}table.st.one.t40 th:nth-child(6){width:5.6em}
+.nhw{display:grid;grid-template-columns:minmax(260px,1fr) minmax(0,1.4fr);gap:16px;align-items:start}
+@media (max-width:760px){
+  .glw{gap:8px}
+  .glw table.st.one td.ds{display:none}
+  .nhw{grid-template-columns:1fr}
+  table.st.one.t40 td.hs,table.st.one.t40 th:nth-child(4){display:none}
+}
+@media (max-width:560px){
+  .mc,.mc .in{min-height:226px}
+  .mc .bk{padding:11px 11px}
+  .mc .bk p{font-size:13px;line-height:1.5;letter-spacing:-.015em}
+}

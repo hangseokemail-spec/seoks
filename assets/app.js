@@ -10,8 +10,8 @@
   const SIGNED = new Set(["aaii", "margin", "dev", "fed", "nl", "m2", "effr", "dxy", "bank"]);
   const IDX_NAME = { ndx: "나스닥100", spx: "S&P500", kospi: "코스피" };
   const GOOD = "#3ee0a1", BAD = "#ff7b8a", MID = "#a9b6cf";
-  const TABS = ["wind", "board", "tc", "lq"];
-  const TAB_NM = { wind: "증시 풍향계", board: "미국 증시 현황", tc: "트렌드캐치", lq: "유동성" };
+  const TABS = ["wind", "board", "ind", "tc", "lq"];
+  const TAB_NM = { wind: "증시 풍향계", board: "미국 증시 현황", ind: "산업 풍향계", tc: "트렌드캐치", lq: "유동성" };
 
   const S = { tab: "wind", date: null, idx: "ndx", h: "4", range: "3y", calOpen: false, calMonth: null, aidx: "spx", analysis: null, notes: {},
     series: null, corr: null, latest: null, wind: null, windIdx: null, boards: {}, comments: {}, hist: null,
@@ -204,6 +204,9 @@
 
   // ---------------------------------------------------------------- 사분면 (트렌드캐치·풍향계 탭)
   const QZ = { "기회": "분할 매수 검토", "과열 주의": "추격 매수 자제", "위험": "비중 점검·현금 여유", "바닥 탐색": "돈 풀림 신호 기다리기" };
+  // 문장 단위로 나누기(영문 약어 Wall St. 같은 곳에서는 나누지 않음)
+  const splitSent = (t) => String(t || "").split(/(?<![A-Za-z][.])(?<=[.?!])\s+(?=\S)/).map((x) => x.trim()).filter(Boolean);
+  const numList = (v) => { const a = Array.isArray(v) ? v.filter(Boolean) : splitSent(v); return `<ol class="nlist">${a.map((x) => `<li>${esc(x)}</li>`).join("")}</ol>`; };
   const quadName = (p) => p.x >= 3 ? (p.y >= 3 ? "과열 주의" : "기회") : (p.y >= 3 ? "위험" : "바닥 탐색");
   function quadAdvice(pts) {
     const cur = pts[pts.length - 1]; if (!cur) return "";
@@ -272,7 +275,7 @@
           <text x="${X(cur.x) + (curRight ? -14 : 14)}" y="${Y(cur.y) + (Y(cur.y) < y0 + 30 ? 22 : -12)}" fill="#ffe08a" font-size="${F.cur}" font-weight="800" text-anchor="${curRight ? "end" : "start"}" paint-order="stroke" stroke="#16264a" stroke-width="3">${short(D()[cur.k])} (심리 ${cur.y}, 유동성 ${cur.x})</text>` : ""}
       </svg>
       <div class="qlg"><span><i style="background:#6f7fa6"></i>${n - 1}주 전</span><span class="arr">→</span><span><i style="background:#f5cf6a"></i>이번 주</span><span class="muted">· 점이 진해질수록 최근 · 화살표 = 움직인 방향 · 점선 = 중립선 3</span></div>
-      <div class="qc"><b>판단 보조</b>${esc((cm && cm.quad) || quadAdvice(pts))}</div></div>`;
+      <div class="qc"><b>판단 보조</b>${numList((cm && cm.quad) || quadAdvice(pts))}</div></div>`;
   }
   function bindQuad(i, cm) {
     const b = $("#qzoom"); if (!b) return;
@@ -553,14 +556,25 @@
     const mk = cm.market || {}, cards = (mk.cards && mk.cards.length) ? mk.cards : autoCards(b, i);
     const TN = { up: "좋은 소식", down: "나쁜 소식", flat: "엇갈림" };
     return `<div class="card sec mkt"><div class="mh"><h3>시장의 변화</h3><button class="lnk" data-info="board:market">읽는 법</button>
-        <span class="mlg"><i class="g"></i>좋은 소식 <i class="r"></i>나쁜 소식 <i class="n"></i>엇갈림 · 카드를 누르면 뒤집혀요</span></div>
+        <span class="mlg"><i class="g"></i>좋은 소식 <i class="r"></i>나쁜 소식 <i class="n"></i>엇갈림</span></div>
       ${mk.headline ? `<div class="mhead">${esc(mk.headline)}</div>` : ""}
       <div class="mcards">${cards.map((c) => `<div class="mc t-${c.tone || "flat"}" tabindex="0" role="button" aria-label="${esc(c.title)} 자세히 보기"><div class="in">
-        <div class="fr"><span class="tg">${esc(c.tag || "")}<em>${TN[c.tone || "flat"]}</em></span><div class="tt">${esc(c.title)}</div>${c.num ? `<div class="nm num">${esc(c.num)}</div>` : ""}<span class="hint">눌러서 자세히 ↻</span></div>
-        <div class="bk"><div class="tt2">${esc(c.title)}</div><p>${esc(c.back || "")}</p><span class="hint">다시 누르면 앞면 ↻</span></div></div></div>`).join("")}</div></div>`;
+        <div class="fr"><span class="tg">${esc(c.tag || "")}<em>${TN[c.tone || "flat"]}</em></span><div class="tt">${esc(c.title)}</div>${c.num ? `<div class="nm num">${esc(c.num)}</div>` : ""}</div>
+        <div class="bk"><div class="tt2">${esc(c.title)}</div><p>${esc(c.back || "")}</p></div></div></div>`).join("")}</div></div>`;
   }
   function bindCards() {
     $("#view").querySelectorAll(".mc").forEach((c) => { const f = () => c.classList.toggle("flip"); c.onclick = f; c.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); f(); } }; });
+    fitCards();
+  }
+  // 카드 뒷면 글이 카드 안에 다 들어가게(스크롤 없음): 넘치면 글자를 조금 줄이고, 그래도 넘치면 그 카드만 조금 길게
+  function fitCards() {
+    $("#view").querySelectorAll(".mc").forEach((c) => {
+      const bk = c.querySelector(".bk"), p = bk && bk.querySelector("p"); if (!p) return;
+      c.style.minHeight = ""; c.querySelector(".in").style.minHeight = ""; p.style.fontSize = "";
+      let fs = parseFloat(getComputedStyle(p).fontSize);
+      while (bk.scrollHeight > bk.clientHeight + 1 && fs > 12.6) { fs -= 0.5; p.style.fontSize = fs + "px"; }
+      if (bk.scrollHeight > bk.clientHeight + 1) { const h = bk.scrollHeight + 2 + "px"; c.style.minHeight = h; c.querySelector(".in").style.minHeight = h; }
+    });
   }
   function indexCards(i) {
     const mk = (k, nm, goodUp, dec, big, unit = "") => {
@@ -601,9 +615,9 @@
     const ds = [...set].sort(), bh = S.hist.bh;
     const few = (arr) => arr.filter((x) => x != null).length < 15;
     const mkDs = (label, data, col, dash) => ({ label, data, borderColor: col, backgroundColor: col, borderWidth: 2, borderDash: dash || [], pointRadius: few(data) ? 4 : 0, spanGaps: true });
-    const sp200 = ds.map((d) => S.hist.a2[d] ?? null), sp50 = ds.map((d) => S.hist.a5[d] ?? bh[d]?.sp500_above50 ?? null), al200 = ds.map((d) => bh[d]?.above200 ?? null), al50 = ds.map((d) => bh[d]?.above50 ?? null);
+    const sp200 = ds.map((d) => S.hist.a2[d] ?? null), sp50 = ds.map((d) => S.hist.a5[d] ?? bh[d]?.sp500_above50 ?? null);
     charts.bline = new Chart(el, { type: "line", plugins: [hlinePlugin([[80, "80% 과열권", "#f59e6b"], [50, "50%", "#8ea3cc"], [20, "20% 바닥권", "#5fd3b0"]])],
-      data: { labels: ds, datasets: [mkDs("S&P500 200일선 위", sp200, "#f5cf6a"), mkDs("S&P500 50일선 위", sp50, "#0fb9a5"), mkDs("미국 전체 200일선 위", al200, "#e8eef8", [5, 4]), mkDs("미국 전체 50일선 위", al50, "#c084fc", [5, 4])] },
+      data: { labels: ds, datasets: [mkDs("S&P500 200일선 위", sp200, "#f5cf6a"), mkDs("S&P500 50일선 위", sp50, "#0fb9a5")] },
       options: { maintainAspectRatio: false, interaction: { mode: "index", intersect: false },
         plugins: { legend: { labels: { color: "#dfe7f7", boxWidth: 12, font: { size: 12 } } }, tooltip: { callbacks: { label: (c) => c.raw == null ? null : ` ${c.dataset.label} ${n2(c.raw, 1)}%` } } },
         scales: { x: axisX(7), y: { min: 0, max: 100, ticks: { color: "#98acd0", stepSize: 20, callback: (v) => v + "%" }, grid: { color: "#3a589066" } } } } });
@@ -650,54 +664,18 @@
     html += `<div class="grid g2 sec">${breadthCard(b)}
       <div class="card click" data-info="board:sectors" data-db="sectors"><h3>섹터 강도</h3><div class="cap">11개 섹터의 시가총액 가중 등락률 · 괄호 = 오른 종목 비율 · 누르면 기간 누적 차트</div>
         <div class="chartbox" style="height:${Math.max(240, sp.length * 28)}px"><canvas id="secbar"></canvas></div></div></div>
-      <div class="card sec"><div class="mh"><h3>200일선 · 50일선 위 종목 비율</h3><button class="lnk" data-info="board:bchart">읽는 법</button></div>
-        <div class="cap">주가가 이동평균선 위에 있는 종목의 비율 · <b>S&P500 200일선·50일선</b>은 2017년부터(구성종목 일봉으로 직접 계산), <b>미국 전체</b>는 2026-11-13부터 매일 쌓임 · 참고: barchart의 미국 전체 50일선 비율(<a href="https://www.barchart.com/stocks/quotes/$MMFI/technical-chart" target="_blank" rel="noopener">$MMFI</a>)·200일선 비율(<a href="https://www.barchart.com/stocks/quotes/$MMTH/technical-chart" target="_blank" rel="noopener">$MMTH</a>)은 대상 종목 범위가 달라 값이 다릅니다</div>
+      <div class="card sec"><div class="mh"><h3>S&P500 200일선 · 50일선 위 종목 비율</h3><button class="lnk" data-info="board:bchart">읽는 법</button></div>
+        <div class="cap">S&P500 구성종목 중 주가가 200일·50일 이동평균선 위에 있는 종목의 비율 · 2017년부터(구성종목 일봉으로 직접 계산)</div>
         <div class="ctl"><div class="seg" id="segB">${[["6m", "6개월"], ["1y", "1년"], ["3y", "3년"]].map(([k, t]) => `<button data-v="${k}" class="${S.brange === k ? "on" : ""}">${t}</button>`).join("")}</div></div>
         <div class="chartbox lg"><canvas id="bline"></canvas></div></div>`;
-    html += industryBlock(b);
-    // 강세주 + 신고가 업종 분포
-    const stRow = (r, n) => `<tr><td class="r muted">${n}</td><td class="t">${r.t}</td><td class="ds">${esc(descOf(r))}</td><td class="r ${cls(r.chg)} num">${sgn(r.chg, 2, "%")}</td></tr>`;
-    const top = b.top40.length, nl = b.nh_list || b.top40.map((r) => ({ t: r.t, chg: r.chg, sp: r.sp }));
-    const leg = b.sectors.map((s) => `<div class="row"><span class="sw" style="background:${SECTOR_COL[s.name] || "#64748b"}"></span>${esc(s.name)}<span class="ct num">${s.count}개 ${n2(s.pct, 1)}%</span></div>`).join("");
-    html += `<div class="grid g2 sec">
-      <div class="card click" data-info="board:gainers"><h3>강세주 · 약세주 (S&P500)</h3><div class="cap">S&P500 구성종목 오늘 등락률 상위 10 · 하위 5</div>
-        <table class="st">${gn.map((r, n) => stRow(r, n + 1)).join("")}</table>
-        <div class="cap" style="margin:10px 0 2px">약세 5</div><table class="st">${(b.losers || []).map((r, n) => stRow(r, n + 1)).join("")}</table>
-        <div class="cap" style="margin:10px 0 2px">시가총액 상위 10</div><div class="mchips">${(b.mega || []).map((r) => `<span><b>${r.t}</b> <span class="${cls(r.chg)}">${sgn(r.chg, 2, "%")}</span></span>`).join("")}</div></div>
-      <div class="card"><h3 class="click" data-info="board:top40">신고가 TOP${top} 업종 분포</h3><div class="cap">오늘 52주 신고가 ${b.nh_total}개 중 우선주·SPAC 제외, 시가총액 상위 ${top}개</div>
-        <div class="donut"><div class="cv"><canvas id="donut"></canvas><div class="ctr"><b>${top}개</b><span>섹터별</span></div></div><div class="legend">${leg}</div></div>
-        <div class="cap" style="margin:14px 0 4px">오늘 신고가 종목 전체 ${nl.length}개 <span class="muted">· 굵은 글씨 = S&P500 · 시가총액 순</span></div>
-        <div class="tkr">${nl.map((r) => `<span class="${r.sp ? "sp" : ""}">${r.t}<em class="${cls(r.chg)}">${sgn(r.chg, 1, "%")}</em></span>`).join("")}</div></div></div>`;
-    // 대표 신고가 (S&P500)
-    const F = cm.features || {};
-    const cards = b.features.map((f) => {
-      const c = F[f.t], sk = f.spark || [], r3 = sk.length > 1 ? (sk[sk.length - 1] / sk[0] - 1) * 100 : null;
-      const body = c ? `<div><div class="k">무슨 회사 (BM)</div>${esc(c.bm)}</div><div class="hr"></div>
-          <div><div class="k2">최근 실적·신고가 배경</div>${esc(c.e1)}<br><span class="sub">${esc(c.e2 || "")}</span></div><div class="hr"></div>
-          <div class="pt"><b>포인트</b>${esc(c.point)}</div><div class="ct"><b>주의</b>${esc(c.caution)}</div>`
-        : `<div class="pend">코멘트 준비 중</div><div class="sub">${esc(descOf(f))} · 시총 $${n2(f.mcap / 1000, 1)}B</div>`;
-      return `<div class="fc"><div class="top"><span>${f.t}</span><span class="${cls(f.chg)} num">${sgn(f.chg, 2, "%")}</span></div>
-        ${sk.length > 1 ? `<div class="fsp">${spark(sk, (r3 ?? 0) >= 0 ? GOOD : BAD)}<span>3개월 <b class="${cls(r3)}">${sgn(r3, 1, "%")}</b></span></div>` : ""}
-        <div class="bd">${body}</div></div>`;
-    }).join("");
-    html += `<div class="sec"><div class="mh" style="margin:6px 2px 8px"><h3 style="margin:0;color:var(--gold);font-size:18px">대표 신고가 ${b.features.length}선 (S&P500)</h3>
-      <button class="lnk" data-info="board:features">선정 기준</button></div>
-      ${b.features.length ? `<div class="grid g3f">${cards}</div>` : `<div class="empty">이날 S&P500 종목 중 52주 신고가가 없었습니다.</div>`}</div>`;
-    // 신고가 TOP40 표
-    html += `<div class="card sec"><h3>신고가 TOP${top} 종목</h3><div class="cap">제목(티커·섹터·시총·등락)을 누르면 오름차순·내림차순으로 정렬 · S&P = S&P500 구성종목 · 회사 설명은 Claude 작성</div>
-      <table class="st" id="t40">${t40Head()}${t40Body(b)}</table></div>
-      <div class="note">미국 ${short(b.date)} 정규장 기준 · 실적은 그날 상승의 단일 원인으로 단정하지 않음 · 생성 ${esc(b.generated)}</div>`;
     $("#view").innerHTML = html;
-    killChart("donut"); killChart("secbar");
-    charts.donut = new Chart($("#donut"), { type: "doughnut",
-      data: { labels: b.sectors.map((s) => s.name), datasets: [{ data: b.sectors.map((s) => s.count), backgroundColor: b.sectors.map((s) => SECTOR_COL[s.name] || "#64748b"), borderColor: "#243b69", borderWidth: 2 }] },
-      options: { cutout: "58%", plugins: { legend: { display: false }, tooltip: { callbacks: { label: (c) => ` ${c.label} ${c.raw}개` } } }, maintainAspectRatio: false } });
+    killChart("secbar");
     if (sp.length) charts.secbar = new Chart($("#secbar"), { type: "bar",
       data: { labels: sp.map((s) => `${s.name} (${s.up_pct}%)`), datasets: [{ data: sp.map((s) => s.chg), backgroundColor: sp.map((s) => s.chg >= 0 ? GOOD : BAD), borderRadius: 4 }] },
       options: { indexAxis: "y", maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { callbacks: { label: (c) => ` ${sgn(c.raw, 2, "%")}` } } },
         scales: { x: { ticks: { color: "#98acd0", callback: (v) => v + "%" }, grid: { color: "#3a5890" } }, y: { ticks: { color: "#f5f8ff", font: { size: 13 } }, grid: { display: false } } } } });
     $("#segB").querySelectorAll("button").forEach((x) => x.onclick = () => { S.brange = x.dataset.v; $("#segB").querySelectorAll("button").forEach((y) => y.classList.toggle("on", y === x)); drawBreadth(i); });
-    drawBreadth(i); bindCards(); bindT40(b); bindInfo();
+    drawBreadth(i); bindCards(); bindInfo();
   }
 
   // ---------------------------------------------------------------- 트렌드캐치·유동성 공통
@@ -747,7 +725,13 @@
       <div class="scalelb">${Z.map((z) => `<span>${z}</span>`).join("")}</div>
       <div class="note">${v0 != null && v != null ? `1주 전 ${v0} → ${v > v0 ? "+" : ""}${(v - v0).toFixed(1)}` : ""} · ${cov}</div></div>
       <div class="cap" style="margin:14px 0 4px">최근 3개월 추이</div><div class="chartbox" style="height:150px"><canvas id="cmini"></canvas></div>
-      ${op ? `<div class="opinion ${kind}"><b>종합의견</b>${esc(op)}</div>` : ""}</div>`;
+      ${op ? opinionHTML(kind, op, cm && cm[kind + "_conclusion"], !!(cm && cm[kind + "_summary"])) : ""}</div>`;
+  }
+  // 종합의견: 본문 + 최종 결론 한 줄(색을 달리). 결론 칸(tc_conclusion·lq_conclusion)이 없던 날은 마지막 문장을 결론으로 보여 줌
+  function opinionHTML(kind, op, concl, written) {
+    let body = String(op || "").trim(), c = String(concl || "").trim();
+    if (!c && written) { const a = splitSent(body); if (a.length > 1) { c = a.pop(); body = a.join(" "); } }
+    return `<div class="opinion ${kind}"><b>종합의견</b>${esc(body)}${c ? `<div class="concl"><span>결론</span>${esc(c)}</div>` : ""}</div>`;
   }
   function heatmap(kind, list, i) {
     const cols = weekEnds(i, 12), p = kind === "tc" ? "s_tc_" : "s_lq_", CC = kind === "tc" ? TCC : LQC;
@@ -834,6 +818,53 @@
     drawCorr(kind, i);
   }
 
+  async function viewInd() {
+    const i = idxOf(S.date), d = D()[i];
+    const b = await board(d), cm = (await comments(d)) || {};
+    let html = "";
+    if (!b) {
+      $("#view").innerHTML = `<div class="empty sec">${S.latest.boards.length ? `산업 풍향계(강한·약한 산업·강세주·신고가) 기록은 ${S.latest.boards[0]}부터 쌓이고 있습니다.` : "아직 기록이 없습니다."}</div>`; bindInfo(); return;
+    }
+    const gn = b.gainers || [];
+    html += industryBlock(b);
+    // 강세주 + 신고가 업종 분포
+    const stRow = (r, n) => `<tr><td class="r muted">${n}</td><td class="t">${r.t}</td><td class="ds">${esc(descOf(r))}</td><td class="r ${cls(r.chg)} num">${sgn(r.chg, 2, "%")}</td></tr>`;
+    const top = b.top40.length, nl = b.nh_list || b.top40.map((r) => ({ t: r.t, chg: r.chg, sp: r.sp }));
+    const leg = b.sectors.map((s) => `<div class="row"><span class="sw" style="background:${SECTOR_COL[s.name] || "#64748b"}"></span>${esc(s.name)}<span class="ct num">${s.count}개 ${n2(s.pct, 1)}%</span></div>`).join("");
+    const stTable = (rows) => `<table class="st one">${rows.map((r, n) => stRow(r, n + 1)).join("")}</table>`;
+    html += `<div class="card sec click" data-info="board:gainers"><h3>강세주 · 약세주 (S&P500)</h3><div class="cap">S&P500 구성종목 오늘 등락률 상위 10 · 하위 ${(b.losers || []).length}</div>
+        <div class="glw"><div><div class="glh up">▲ 강세 ${gn.length}</div>${stTable(gn)}</div><div><div class="glh down">▼ 약세 ${(b.losers || []).length}</div>${stTable(b.losers || [])}</div></div>
+        <div class="cap" style="margin:12px 0 2px">시가총액 상위 10</div><div class="mchips">${(b.mega || []).map((r) => `<span><b>${r.t}</b> <span class="${cls(r.chg)}">${sgn(r.chg, 2, "%")}</span></span>`).join("")}</div></div>
+      <div class="card sec"><h3 class="click" data-info="board:top40">신고가 TOP${top} 업종 분포</h3><div class="cap">오늘 52주 신고가 ${b.nh_total}개 중 우선주·SPAC 제외, 시가총액 상위 ${top}개</div>
+        <div class="nhw"><div class="donut"><div class="cv"><canvas id="donut"></canvas><div class="ctr"><b>${top}개</b><span>섹터별</span></div></div><div class="legend">${leg}</div></div>
+        <div><div class="cap" style="margin:0 0 4px">오늘 신고가 종목 전체 ${nl.length}개 <span class="muted">· 굵은 글씨 = S&P500 · 시가총액 순</span></div>
+        <div class="tkr">${nl.map((r) => `<span class="${r.sp ? "sp" : ""}">${r.t}<em class="${cls(r.chg)}">${sgn(r.chg, 1, "%")}</em></span>`).join("")}</div></div></div></div>`;
+    // 대표 신고가 (S&P500)
+    const F = cm.features || {};
+    const cards = b.features.map((f) => {
+      const c = F[f.t], sk = f.spark || [], r3 = sk.length > 1 ? (sk[sk.length - 1] / sk[0] - 1) * 100 : null;
+      const body = c ? `<div><div class="k">무슨 회사 (BM)</div>${esc(c.bm)}</div><div class="hr"></div>
+          <div><div class="k2">최근 실적·신고가 배경</div>${esc(c.e1)}<br><span class="sub">${esc(c.e2 || "")}</span></div><div class="hr"></div>
+          <div class="pt"><b>포인트</b>${esc(c.point)}</div><div class="ct"><b>주의</b>${esc(c.caution)}</div>`
+        : `<div class="pend">코멘트 준비 중</div><div class="sub">${esc(descOf(f))} · 시총 $${n2(f.mcap / 1000, 1)}B</div>`;
+      return `<div class="fc"><div class="top"><span>${f.t}</span><span class="${cls(f.chg)} num">${sgn(f.chg, 2, "%")}</span></div>
+        ${sk.length > 1 ? `<div class="fsp">${spark(sk, (r3 ?? 0) >= 0 ? GOOD : BAD)}<span>3개월 <b class="${cls(r3)}">${sgn(r3, 1, "%")}</b></span></div>` : ""}
+        <div class="bd">${body}</div></div>`;
+    }).join("");
+    html += `<div class="sec"><div class="mh" style="margin:6px 2px 8px"><h3 style="margin:0;color:var(--gold);font-size:18px">대표 신고가 ${b.features.length}선 (S&P500)</h3>
+      <button class="lnk" data-info="board:features">선정 기준</button></div>
+      ${b.features.length ? `<div class="grid g3f">${cards}</div>` : `<div class="empty">이날 S&P500 종목 중 52주 신고가가 없었습니다.</div>`}</div>`;
+    // 신고가 TOP40 표
+    html += `<div class="card sec"><h3>신고가 TOP${top} 종목</h3><div class="cap">제목(티커·섹터·시총·등락)을 누르면 오름차순·내림차순으로 정렬 · S&P = S&P500 구성종목 · 회사 설명은 Claude 작성</div>
+      <table class="st one t40" id="t40">${t40Head()}${t40Body(b)}</table></div>
+      <div class="note">미국 ${short(b.date)} 정규장 기준 · 실적은 그날 상승의 단일 원인으로 단정하지 않음 · 생성 ${esc(b.generated)}</div>`;
+    $("#view").innerHTML = html;
+    killChart("donut");
+    charts.donut = new Chart($("#donut"), { type: "doughnut",
+      data: { labels: b.sectors.map((s) => s.name), datasets: [{ data: b.sectors.map((s) => s.count), backgroundColor: b.sectors.map((s) => SECTOR_COL[s.name] || "#64748b"), borderColor: "#243b69", borderWidth: 2 }] },
+      options: { cutout: "58%", plugins: { legend: { display: false }, tooltip: { callbacks: { label: (c) => ` ${c.label} ${c.raw}개` } } }, maintainAspectRatio: false } });
+    bindT40(b); bindInfo();
+  }
   async function viewTC() {
     const i = idxOf(S.date), cm = (await comments(D()[i])) || {};
     $("#view").innerHTML = `<div class="grid g2">${compositeCard("tc", i, cm)}${quadrant(i, cm)}</div>
@@ -1180,7 +1211,7 @@
     $("#stamp").textContent = isLast ? `${S.latest.generated} 업데이트` : `${S.date}(${dow(S.date)}) 기록 보기`;
     writeURL(); renderDatebar(); renderCalPop();
     Object.keys(charts).forEach(killChart);
-    if (S.tab === "wind") await viewWind(); else if (S.tab === "board") await viewBoard(); else if (S.tab === "tc") await viewTC(); else await viewLQ();
+    if (S.tab === "wind") await viewWind(); else if (S.tab === "board") await viewBoard(); else if (S.tab === "ind") await viewInd(); else if (S.tab === "tc") await viewTC(); else await viewLQ();
   }
   document.querySelectorAll(".tab").forEach((t) => t.onclick = () => { S.tab = t.dataset.t; render(); });
   document.addEventListener("click", (e) => { if (S.calOpen && !e.target.closest(".cal") && !e.target.closest("#calbtn")) { S.calOpen = false; renderCalPop(); } });

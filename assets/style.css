@@ -669,4 +669,6 @@ table.st.one.t40 th:nth-child(1){width:2.2em}table.st.one.t40 th:nth-child(2){wi
   .mc,.mc .in{min-height:226px}
   .mc .bk{padding:11px 11px}
   .mc .bk p{font-size:13px;line-height:1.5;letter-spacing:-.015em}
+  /* 휴대폰 두 칸 카드는 한 줄이 11자 안팎이라, 양쪽 정렬하면 '부 담 은'처럼 글자 사이가 벌어진다. 이 칸만 왼쪽 정렬(낱말은 그대로 안 자름) */
+  .mc .bk p{text-align:start;text-justify:auto}
 }

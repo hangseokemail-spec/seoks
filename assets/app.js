@@ -74,6 +74,16 @@
     if (v == null || !S.wind) return { name: "자료 없음", act: "—", color: "#475569" };
     let z = S.wind.zones[0]; S.wind.zones.forEach((x) => { if (v >= x.from) z = x; }); return z;
   }
+  // 최근 3년 중 백분위(통합 계획 W-H-1b) — 계산·가중치·구간은 그대로, 지난 3년 안에서 어디쯤인지만 함께 보여 준다
+  function pctText(i) {
+    if (!S.wind || !S.wind.pct3y || i < 0) return "";
+    const k = S.windIdx.get(D()[i]), p = k == null ? null : S.wind.pct3y[k];
+    if (p == null) return "";
+    const d = new Date(D()[i] + "T00:00:00Z"); d.setUTCFullYear(d.getUTCFullYear() - (S.wind.pct_window_years || 3));
+    const full = d.toISOString().slice(0, 10) >= S.wind.start;
+    return `${full ? "최근 3년" : `기록 시작(${S.wind.start.slice(2, 7).replace("-", ".")}) 이후`} 중 ${p}백분위`;
+  }
+  const PCT_TIP = "지난 3년 동안 매일의 풍향계 값을 줄 세웠을 때 이날보다 낮았던 날의 비율입니다. 50이면 한가운데, 90이면 3년 중 위쪽 10%입니다. 점수 계산과 구간은 바뀌지 않습니다.";
 
   // ---------------------------------------------------------------- 상태·URL
   function readURL() {
@@ -437,7 +447,7 @@
     let html = `<div class="grid g2 wtop">
       <div class="card wcard"><h3>증시 풍향계 · ${short(d)}</h3><div class="cap">0 = 강한 역풍(매우 조심) · 100 = 강한 순풍(적극) · <button class="lnk" data-jump="wmean">역풍·순풍이 뭔가요?</button> · <button class="lnk" data-info="wind:_">계산 방법</button></div>
         ${S.wind ? gauge(v) : ""}
-        <div class="wnow"><span class="big num" style="color:${z.color}">${v ?? "—"}</span><div><span class="pill" style="background:${z.color}">${z.name}</span><div class="wact">지금은 <b>${z.act}</b></div>
+        <div class="wnow"><span class="big num" style="color:${z.color}">${v ?? "—"}</span><div><span class="pill" style="background:${z.color}">${z.name}</span>${pctText(i) ? `<span class="wpct" title="${PCT_TIP}">${pctText(i)}</span>` : ""}<div class="wact">지금은 <b>${z.act}</b></div>
           <div class="note" style="margin-top:2px">${v0 != null && v != null ? `1주 전 ${v0} → ${v > v0 ? "+" : v < v0 ? "−" : "±"}${n2(Math.abs(v - v0), 1)}` : ""}</div></div></div>
         ${S.wind ? verdictBlock(z, wc) : ""}
         <div class="whead">${esc(wc.headline || autoWindHead(v, v0, i))}</div>
@@ -1029,9 +1039,10 @@
     let h = "";
     if (kind === "wind") {
       const v = windAt(i), z = zoneOf(v);
-      h = `<h2>증시 풍향계</h2><div class="cur"><span class="v num" style="color:${z.color}">${v ?? "—"}</span><span class="pill" style="background:${z.color}">${z.name} · ${z.act}</span><span class="muted">${short(d)} 기준</span></div>
+      h = `<h2>증시 풍향계</h2><div class="cur"><span class="v num" style="color:${z.color}">${v ?? "—"}</span><span class="pill" style="background:${z.color}">${z.name} · ${z.act}</span>${pctText(i) ? `<span class="wpct">${pctText(i)}</span>` : ""}<span class="muted">${short(d)} 기준</span></div>
         <h4>무엇인가요</h4><p>${M.WIND.desc}</p><h4>계산 방법</h4><p>${windFormulaText(i)}</p>
         <h4>구간</h4><table>${S.wind.zones.slice().reverse().map((x, k, arr) => `<tr class="${x.name === z.name ? "hit" : ""}"><td><span class="sw" style="background:${x.color}"></span>${x.name}</td><td>${x.from} ~ ${k === 0 ? 100 : arr[k - 1].from}</td><td style="text-align:right">${x.act}</td></tr>`).join("")}</table>
+        <h4>'최근 3년 중 ○○백분위'</h4><p>${PCT_TIP} 3년이 안 되는 날은 기록을 시작한 2023년 9월 뒤의 값으로 셉니다.</p>
         <h4>이렇게 정한 이유</h4><p>${M.WIND.why}</p><p style="margin-top:6px">${esc(weightsNote(i))}</p>
         <h4>한계</h4><p>계산 가능한 기간이 2023-09 이후라 상승장 위주의 표본입니다. 큰 하락장에서는 공포가 계속 깊어질 수 있어 '공포 = 기회'가 늦게 맞을 수 있습니다. 그래서 유동성을 함께 봅니다.</p>`;
     } else if (kind === "tc" || kind === "lq") {

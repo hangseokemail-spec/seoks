@@ -51,6 +51,22 @@ def spearman(a, b):
     return rnd(a[m].corr(b[m], method="spearman"), 3), int(m.sum())
 
 
+def pct_3y(w, years=3, min_n=250):
+    """날짜마다 최근 years년 창 안에서의 백분위(0~100 정수). 창 안 값이 min_n개보다 적으면 None."""
+    v = w.astype(float)
+    res = []
+    for t, x in v.items():
+        if pd.isna(x):
+            res.append(None)
+            continue
+        win = v.loc[(v.index > t - pd.DateOffset(years=years)) & (v.index <= t)].dropna()
+        if len(win) < min_n:
+            res.append(None)
+            continue
+        res.append(int(round(((win < x).sum() + 0.5 * (win == x).sum()) / len(win) * 100)))
+    return res
+
+
 def build(series_path=None, out_path=None):
     series_path = series_path or os.path.join(DATA, "series.json")
     out_path = out_path or os.path.join(DATA, "wind.json")
@@ -69,6 +85,11 @@ def build(series_path=None, out_path=None):
            "dates": [f"{d:%Y-%m-%d}" for d in df.index],
            "w": [rnd(x) for x in w.values], "sent": [rnd(x) for x in sent.values], "liq": [rnd(x) for x in liq.values]}
 
+    # 최근 3년 중 백분위(통합 계획 W-H-1b, 2026-11-26): 그날까지의 최근 3년(달력 기준) 풍향계 값 가운데
+    # 그날보다 낮았던 날의 비율(같은 값은 절반). 계산·가중치·구간은 그대로이고 화면에 함께 보여 주는 값일 뿐이다.
+    # 기록이 3년이 안 되는 날은 기록 시작 뒤 값으로 계산하고(화면이 '기록 시작 이후'로 표시), 250일보다 짧으면 비운다.
+    out["pct3y"] = pct_3y(w)
+    out["pct_window_years"] = 3
     d = pd.DataFrame({"w": w}).loc[start:]
     stats, lead, track = {}, {}, {}
     for ix in ("spx", "ndx"):

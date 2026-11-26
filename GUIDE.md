@@ -88,7 +88,7 @@
   3. 토요일 가중치 점검의 끝에 확인합니다.
 - **올리는 법**(Opus, 구글 드라이브 연결 필요):
   1. `python3 scripts/guide_export.py build`를 실행합니다. `"changed": false`면 여기서 끝입니다.
-  2. `"changed": true`면 구글 드라이브 `create_file`을 부릅니다. 값은 `title`, `parentId` = 출력의 `folder_id`, `contentMimeType` = `"text/html"`, `base64Content` = 출력의 `file_ref`입니다. 그러면 새 구글 문서가 생깁니다.
+  2. `"changed": true`면 구글 드라이브 `create_file`을 부릅니다. 값은 `title`, `parentId` = 출력의 `folder_id`, `contentMimeType` = `"text/html"`, `base64Content` = 출력의 `file_ref`입니다. 그러면 새 구글 문서가 생깁니다. 이 호출이 '내부 오류'로 실패하면(2026-11-26에 HTML 변환이 계속 실패함) 한 번만 다시 해 보고, 그래도 안 되면 `contentMimeType` = 출력의 `docx_mime`, `base64Content` = 출력의 `docx_ref`로 같은 내용의 워드 파일을 올립니다. 드라이브가 구글 문서로 바꿔 줍니다.
   3. 출력에 `prev_doc_id`가 있으면 `update_file`을 부릅니다. 값은 `fileId` = `prev_doc_id`, `title` = `prev_title_new`, `parentId` = `old_folder_id`입니다. 이전 판은 지우지 않고 '지난 판' 폴더로 옮깁니다.
   4. `python3 scripts/guide_export.py done <새 문서 id>`를 실행한 뒤 다음 명령으로 저장합니다: `git add data/guide_sync.json && git commit -qm "지침서 동기화" && git pull -q --rebase && git push -q`
 - 구글 드라이브에 닿지 않으면 건너뛰고 보고에 한 줄 적습니다. 다음 작업이 다시 시도합니다.

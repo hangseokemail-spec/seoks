@@ -153,6 +153,16 @@ def cmd_build(force=False):
                 "file_ref": f"sha256:{hashlib.sha256(b).hexdigest()}:{HTML}",
                 "prev_doc_id": S.get("doc_id"),
                 "prev_title_new": f"(지난 판) {NAME} ({S['stamp']})" if S.get("doc_id") and S.get("stamp") else None})
+    # 예비 길: 드라이브가 HTML 변환에서 '내부 오류'를 내면(2026-11-26) 같은 내용을 .docx로 올리면 구글 문서로 변환된다
+    docx = os.path.join(RAW, "guide.docx")
+    try:
+        subprocess.run(["pandoc", HTML, "-f", "html", "-o", docx], check=True, capture_output=True, timeout=120)
+        with open(docx, "rb") as f:
+            out.update({"docx_ref": f"sha256:{hashlib.sha256(f.read()).hexdigest()}:{docx}",
+                        "docx_mime": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"})
+    except Exception as e:
+        out["docx_ref"] = None
+        out["docx_note"] = f"pandoc으로 .docx를 만들지 못함: {type(e).__name__}"
     with open(os.path.join(RAW, "guide_pending.json"), "w", encoding="utf-8") as f:
         json.dump({"hash": digest, "stamp": stamp, "commit": commit}, f, ensure_ascii=False)
     print(json.dumps(out, ensure_ascii=False, indent=1))

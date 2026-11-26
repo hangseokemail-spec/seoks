@@ -6,7 +6,7 @@
 
 출력(JSON):
   us_date   이번 작업이 다룰 미국 날짜(한국 날짜 - 1일; 아침 06시대 작업은 미국 정규장 마감 직후)
-  trading   그 날짜가 미국 증시(NYSE) 거래일인지. false면 "오늘은 미국 휴장"으로 끝낸다.
+  trading   그 날짜가 미국 증시(NYSE) 거래일인지(휴장일은 core/calendar.json). false면 "오늘은 미국 휴장"으로 끝낸다.
   due       지표별로 오늘 있어야 하는 가장 늦은 기준일
             fg     = us_date (CNN 공포탐욕, 매일. 장중 값도 기준일이 맞으면 인정)
             pc     = us_date 바로 전 거래일 (Cboe 풋콜은 미 동부 20시경 공개라 아침 작업 때는 하루 늦음)
@@ -22,25 +22,46 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
-try:
-    import holidays  # pip install holidays --break-system-packages
-    _NYSE = holidays.NYSE(years=range(2020, 2035))
-except Exception:  # 패키지가 없으면 주말만 거른다(보고에 표시)
-    _NYSE = None
+# 휴장일·조기 폐장은 Seoks 통합 휴장일 표 core/calendar.json 하나만 쓴다(통합 계획 3절·W-H-3, 2026-11-26).
+# 자체 표·holidays 패키지는 쓰지 않는다. 표는 지휘 본부가 관리한다(hangseokemail-spec.github.io 저장소 core/).
+CAL_URLS = ["https://raw.githubusercontent.com/hangseokemail-spec/hangseokemail-spec.github.io/main/core/calendar.json",
+            "https://hangseokemail-spec.github.io/core/calendar.json"]
+
+
+def _load_calendar():
+    import urllib.request
+    for u in CAL_URLS:
+        try:
+            with urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "seoks-usday"}), timeout=20) as r:
+                cal = json.loads(r.read().decode("utf-8"))
+            us = cal["us"]
+            return {"closed": us["closed"], "half": set(us.get("half_days", [])), "years": cal.get("years", []),
+                    "close": us.get("close", "16:00"), "half_close": us.get("half_close", "13:00"),
+                    "updated": cal.get("updated"), "src": u}
+        except Exception:
+            continue
+    return None
+
+
+_CAL = _load_calendar()
+CAL_NOTE = (f"core/calendar.json ({_CAL['updated']} 판)" if _CAL else "core/calendar.json 읽기 실패 — 주말만 확인")
+
+
+def holiday_name(d):
+    return (_CAL or {}).get("closed", {}).get(d.isoformat())
 
 
 def is_trading(d):
     if d.weekday() >= 5:
         return False
-    return not (_NYSE is not None and d in _NYSE)
-
-
-CAL_NOTE = "NYSE(holidays 패키지)" if _NYSE is not None else "없음 — 주말만 확인"
+    return holiday_name(d) is None
 
 
 def close_time(d):
-    """그날 미국 정규장 마감 시각(뉴욕 현지)."""
-    return dt.time(16, 0)
+    """그날 미국 정규장 마감 시각(뉴욕 현지). 조기 폐장일은 calendar.json의 half_close."""
+    hm = (_CAL or {}).get("half_close", "13:00") if _CAL and d.isoformat() in _CAL["half"] else (_CAL or {}).get("close", "16:00")
+    h, m = map(int, hm.split(":"))
+    return dt.time(h, m)
 
 
 def prev_trading(d):
@@ -57,10 +78,13 @@ def today_kst():
 def main():
     kst = dt.date.fromisoformat(sys.argv[1]) if len(sys.argv) > 1 else today_kst()
     us = kst - dt.timedelta(days=1)
-    out = {"kst": kst.isoformat(), "us_date": us.isoformat(), "trading": is_trading(us),
-           "holiday_list": "NYSE(holidays 패키지)" if _NYSE is not None else "없음 — 주말만 확인(pip install holidays)"}
+    out = {"kst": kst.isoformat(), "us_date": us.isoformat(), "trading": is_trading(us), "holiday_list": CAL_NOTE}
+    if _CAL and us.year not in _CAL["years"]:
+        out["warning"] = f"core/calendar.json에 {us.year}년 휴장일이 없음 — 주말만 확인(지휘 본부에 알릴 것)"
+    if _CAL and us.isoformat() in _CAL["half"]:
+        out["half_day"] = True
     if not out["trading"]:
-        out["reason"] = "주말" if us.weekday() >= 5 else f"미국 휴장({_NYSE.get(us)})"
+        out["reason"] = "주말" if us.weekday() >= 5 else f"미국 휴장({holiday_name(us)})"
         print(json.dumps(out, ensure_ascii=False, indent=1))
         return
     thu = us - dt.timedelta(days=(us.weekday() - 3) % 7)

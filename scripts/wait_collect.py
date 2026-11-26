@@ -21,7 +21,7 @@ while True:
     subprocess.run(['git', '-C', ROOT, 'pull', '-q', '--rebase'], capture_output=True)
     latest, auto = read('data/latest.json').get('date'), read('data/runs/auto_last.json')
     ready = latest == us and os.path.exists(os.path.join(ROOT, 'data', 'board', f'{us}.json'))
-    skipped = auto.get('us_date') == us and auto.get('reason') == '미국 휴장'
+    skipped = auto.get('us_date') == us and str(auto.get('reason', '')).startswith('미국 휴장')
     if ready or skipped or time.time() - t0 > limit:
         last = read('data/runs/collect_last.json')
         print(json.dumps({'끝남': ready or skipped, 'us_date': us, '현황판': ready, '휴장': skipped, 'latest': latest,

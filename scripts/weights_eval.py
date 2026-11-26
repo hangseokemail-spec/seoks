@@ -347,8 +347,14 @@ def check(cand, cur, rules, level, com=None):
 
 
 def next_trading_day(d):
+    """다음 미국 거래일. 휴장일은 core/calendar.json(usday.py, 통합 계획 W-H-3)."""
+    try:
+        import usday
+        ok = usday.is_trading
+    except Exception:  # 표를 못 읽으면 주말만 거른다
+        ok = lambda x: x.weekday() < 5
     d = d + dt.timedelta(days=1)
-    while d.weekday() >= 5:
+    while not ok(d):
         d += dt.timedelta(days=1)
     return d
 

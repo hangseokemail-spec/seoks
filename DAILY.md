@@ -30,7 +30,7 @@ git pull -q --rebase                     # 결과를 받는다
 
 ## 1. 준비 (1분) — Opus
 1. 저장소 연결: `hangseokemail-spec/seoks` (push 권한). `git clone --depth 1 https://github.com/hangseokemail-spec/seoks /home/claude/seoks`
-2. `pip install pandas numpy holidays --break-system-packages -q` (없을 때만)
+2. `pip install pandas numpy --break-system-packages -q` (없을 때만). 휴장일은 `core/calendar.json`(Seoks 통합 휴장일 표)을 usday.py가 읽는다 — holidays 패키지는 쓰지 않는다(통합 계획 W-H-3).
 3. `python3 scripts/usday.py` → 이번 작업의 미국 날짜(`us_date`)·휴장 여부(`trading`)·웹 지표 중 오늘 있어야 할 기준일(`due`)·빠진 지표(`missing`).
    - `trading: false`면 아무것도 커밋하지 않고 "오늘은 미국 휴장" 한 줄로 끝낸다(선생님 지시: 미국장이 쉬면 발간하지 않음).
 

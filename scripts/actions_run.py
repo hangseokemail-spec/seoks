@@ -81,6 +81,7 @@ def auto(extra):
     kst_now = dt.datetime.now(KST)
     us = kst_now.date() - dt.timedelta(days=1)
     res['us_date'] = us.isoformat()
+    res['calendar'] = usday.CAL_NOTE
     bpath = os.path.join(ROOT, 'data', 'board', f'{us}.json')
 
     def have():
@@ -91,7 +92,7 @@ def auto(extra):
         return os.path.exists(bpath) and latest == us.isoformat()
 
     if not usday.is_trading(us):
-        res.update({'action': 'skip', 'reason': '미국 휴장', 'calendar': usday.CAL_NOTE})
+        res.update({'action': 'skip', 'reason': f'미국 휴장({usday.holiday_name(us) or "주말"})'})
     elif have():
         res.update({'action': 'skip', 'reason': '이미 수집됨'})
     else:

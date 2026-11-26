@@ -1,5 +1,7 @@
 # 증시현황판(Seoks 증시 풍향계) 작업 지침서
 
+> 이 앱은 Seoks 통합 계획(https://github.com/hangseokemail-spec/hangseokemail-spec.github.io/blob/main/core/PLAN.md)을 따른다. 원천 수집·휴장일·종목 이름표는 core/에서 읽고, 계약(5절)을 바꿀 때는 STATUS.md에 먼저 적는다.
+
 > 이 문서는 저장소의 지침 파일 네 개(GUIDE.md · DAILY.md · FABLE.md · WEIGHTS.md)와 현재 가중치(`data/weights.json`)를 한데 묶은 것입니다.
 > 지침이 바뀌면 새 판이 구글 드라이브 **AI › 증시현황판** 폴더에 올라가고, 이전 판은 그 안의 **지난 판** 폴더로 옮겨집니다.
 > 실제로 작업이 따르는 원본은 GitHub 저장소의 파일입니다. 이 구글 문서를 고쳐도 작업에는 반영되지 않으니, 바꾸고 싶은 점은 Claude에게 말씀해 주세요.

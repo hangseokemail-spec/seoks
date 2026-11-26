@@ -3,6 +3,9 @@
   python scripts/actions_run.py notify                              → data/notify/latest.json 내용으로 OneSignal 알림, 결과 data/notify/result.json
   python scripts/actions_run.py check                               → 열쇠 3개가 맞는지만 확인(알림은 보내지 않음), 결과 data/runs/keys_check.json
   python scripts/actions_run.py factors                             → 새 팩터 원자료(FRED)와 장기 지수 받기, 결과 data/runs/factors_last.json
+  python scripts/actions_run.py auto [06:02|07:00]                  → 시간 예약 수집(통합 계획 W-H-1, Claude 없이). 미국 휴장·이미 수집됨이면 건너뜀,
+                                                                       결과 data/runs/auto_last.json (+ collect_last.json)
+  python scripts/actions_run.py recalc                              → data/manual.json(웹 지표)이 바뀌어 푸시되면 collect.py --no-board로 점수만 다시 계산
 결과 파일·로그에는 열쇠를 절대 남기지 않는다(공개 저장소)."""
 import datetime as dt, json, os, re, subprocess, sys, urllib.request, urllib.error
 
@@ -62,6 +65,56 @@ def collect(extra):
     res['finished'] = now()
     save('data/runs/collect_last.json', res)
     return rc
+
+
+def auto(extra):
+    """시간 예약 수집(화~토 06:02 KST, 예비 07:00 KST). Claude 예약이 한도에 걸려도 숫자는 갱신되게 한다(core/PLAN.md 3-1절).
+    - 미국 날짜(us) = 한국 날짜 - 1일. 미국 휴장이면 아무것도 하지 않는다.
+    - 그날 현황판(data/board/<us>.json)과 latest.json 날짜가 이미 us이면 건너뛴다(예비 실행이 두 번 받지 않게, finviz 아낌).
+    - 마감 직후 값이 굳도록 마감 5분 뒤까지 기다린다(겨울엔 06:02 KST = 16:02 ET).
+    - 지수·finviz 날짜가 아직 us가 아니면 4분 쉬고 다시(최대 3번). 그래도 안 되면 07:00 예비 실행이 다시 한다."""
+    import time
+    from zoneinfo import ZoneInfo
+    import usday
+    slot = extra[0] if extra else ''
+    res = {'started': now(), 'slot': slot}
+    kst_now = dt.datetime.now(KST)
+    us = kst_now.date() - dt.timedelta(days=1)
+    res['us_date'] = us.isoformat()
+    bpath = os.path.join(ROOT, 'data', 'board', f'{us}.json')
+
+    def have():
+        try:
+            latest = json.load(open(os.path.join(ROOT, 'data', 'latest.json'), encoding='utf-8')).get('date')
+        except Exception:
+            latest = None
+        return os.path.exists(bpath) and latest == us.isoformat()
+
+    if not usday.is_trading(us):
+        res.update({'action': 'skip', 'reason': '미국 휴장', 'calendar': usday.CAL_NOTE})
+    elif have():
+        res.update({'action': 'skip', 'reason': '이미 수집됨'})
+    else:
+        ny = ZoneInfo('America/New_York')
+        close = dt.datetime.combine(us, usday.close_time(us), tzinfo=ny) + dt.timedelta(minutes=5)
+        wait = (close - dt.datetime.now(dt.timezone.utc)).total_seconds()
+        if 0 < wait < 1800:
+            print(f'마감 5분 뒤까지 {int(wait)}초 기다림')
+            time.sleep(wait)
+        tries = []
+        for k in range(3):
+            rc = collect([])
+            got = json.load(open(os.path.join(ROOT, 'data', 'runs', 'collect_last.json'), encoding='utf-8')).get('result') or {}
+            tries.append({'rc': rc, 'date': got.get('date'), 'board': os.path.exists(bpath)})
+            if have():
+                break
+            if k < 2:
+                time.sleep(240)
+        res.update({'action': 'collect', 'tries': tries, 'ok': have()})
+    res['finished'] = now()
+    save('data/runs/auto_last.json', res)
+    print(json.dumps(res, ensure_ascii=False))
+    return 0 if res.get('action') == 'skip' or res.get('ok') else 1
 
 
 def onesignal(body):
@@ -129,4 +182,5 @@ def check():
 
 if __name__ == '__main__':
     what = sys.argv[1] if len(sys.argv) > 1 else 'collect'
-    sys.exit({'collect': lambda: collect(sys.argv[2:]), 'notify': notify, 'check': check, 'factors': lambda: factors(sys.argv[2:])}[what]())
+    sys.exit({'collect': lambda: collect(sys.argv[2:]), 'notify': notify, 'check': check, 'factors': lambda: factors(sys.argv[2:]),
+              'auto': lambda: auto(sys.argv[2:]), 'recalc': lambda: collect(['--no-board'])}[what]())

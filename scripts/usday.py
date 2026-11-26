@@ -35,6 +35,14 @@ def is_trading(d):
     return not (_NYSE is not None and d in _NYSE)
 
 
+CAL_NOTE = "NYSE(holidays 패키지)" if _NYSE is not None else "없음 — 주말만 확인"
+
+
+def close_time(d):
+    """그날 미국 정규장 마감 시각(뉴욕 현지)."""
+    return dt.time(16, 0)
+
+
 def prev_trading(d):
     d -= dt.timedelta(days=1)
     while not is_trading(d):

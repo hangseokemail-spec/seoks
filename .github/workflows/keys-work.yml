@@ -1,9 +1,19 @@
 name: 열쇠가 필요한 일 (수집·알림·열쇠 확인)
 # 예약 작업 세션은 열쇠를 갖지 않는다. 세션이 .github/triggers/<일> 파일에 "인자 시각"을 써서 푸시하면 이 작업이 GitHub 비밀값으로 돌린다.
+# 매일 수집은 Claude 없이 시간 예약으로 돈다(통합 계획 W-H-1): 화~토 06:02 KST, 예비 07:00 KST(이미 받았으면 건너뜀).
+# 웹 지표(data/manual.json)만 바뀌어 푸시되면 점수만 다시 계산한다(recalc = collect.py --no-board).
 on:
+  schedule:
+    - cron: '2 21 * * 1-5'   # UTC 월~금 21:02 = 한국 화~토 06:02
+    - cron: '0 22 * * 1-5'   # UTC 월~금 22:00 = 한국 화~토 07:00 (예비)
   push:
-    paths: ['.github/triggers/collect', '.github/triggers/notify', '.github/triggers/check', '.github/triggers/factors']
+    paths: ['.github/triggers/collect', '.github/triggers/notify', '.github/triggers/check', '.github/triggers/factors', 'data/manual.json']
   workflow_dispatch:
+    inputs:
+      job:
+        description: '할 일 (비우면 마지막 신호 파일대로) — auto · recalc · check · collect · notify · factors'
+        required: false
+        default: ''
 permissions:
   contents: write
 concurrency:
@@ -11,7 +21,7 @@ concurrency:
 jobs:
   run:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
         with:
@@ -19,11 +29,22 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: pip install -q pandas numpy scipy
+      - run: pip install -q pandas numpy scipy holidays
       - name: 무엇을 할지
         id: what
         run: |
+          if [ "${{ github.event_name }}" = "schedule" ]; then
+            [ "${{ github.event.schedule }}" = "0 22 * * 1-5" ] && slot=07:00 || slot=06:02
+            echo "job=auto" >> $GITHUB_OUTPUT; echo "args=$slot" >> $GITHUB_OUTPUT; exit 0
+          fi
+          if [ -n "${{ inputs.job }}" ] && [ "${{ inputs.job }}" != "collect" ]; then
+            echo "job=${{ inputs.job }}" >> $GITHUB_OUTPUT; echo "args=" >> $GITHUB_OUTPUT; exit 0
+          fi
           f=$(git diff --name-only HEAD~1 HEAD -- .github/triggers | head -1)
+          [ "${{ inputs.job }}" = "collect" ] && f=.github/triggers/collect
+          if [ -z "$f" ] && [ -n "$(git diff --name-only HEAD~1 HEAD -- data/manual.json)" ]; then
+            echo "job=recalc" >> $GITHUB_OUTPUT; echo "args=" >> $GITHUB_OUTPUT; exit 0
+          fi
           [ -n "$f" ] || f=.github/triggers/check
           echo "job=$(basename $f)" >> $GITHUB_OUTPUT
           # 첫 낱말이 '-'로 시작하면 collect.py 인자, 마지막 낱말(시각)은 버린다
@@ -40,5 +61,5 @@ jobs:
           git config user.name "seoks-bot"
           git config user.email "seoks-bot@users.noreply.github.com"
           git add data
-          git diff --cached --quiet || git commit -qm "data: ${{ steps.what.outputs.job }} (GitHub 작업)"
+          git diff --cached --quiet || git commit -qm "data: ${{ steps.what.outputs.job }} ${{ steps.what.outputs.args }}(GitHub 작업)"
           for i in 1 2 3; do git pull -q --rebase && git push -q && break; sleep 5; done

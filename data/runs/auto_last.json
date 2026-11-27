@@ -1,9 +1,9 @@
 {
- "started": "2026-11-26 15:42:30 KST",
- "slot": "",
- "us_date": "2026-11-25",
+ "started": "2026-11-27 12:29:40 KST",
+ "slot": "06:02",
+ "us_date": "2026-11-26",
  "calendar": "core/calendar.json (2026-11-26 판)",
  "action": "skip",
- "reason": "이미 수집됨",
- "finished": "2026-11-26 15:42:30 KST"
+ "reason": "미국 휴장(Thanksgiving Day)",
+ "finished": "2026-11-27 12:29:40 KST"
 }

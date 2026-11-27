@@ -3,7 +3,7 @@
   python scripts/actions_run.py notify                              → data/notify/latest.json 내용으로 OneSignal 알림, 결과 data/notify/result.json
   python scripts/actions_run.py check                               → 열쇠 3개가 맞는지만 확인(알림은 보내지 않음), 결과 data/runs/keys_check.json
   python scripts/actions_run.py factors                             → 새 팩터 원자료(FRED)와 장기 지수 받기, 결과 data/runs/factors_last.json
-  python scripts/actions_run.py auto [06:02|07:00]                  → 시간 예약 수집(통합 계획 W-H-1, Claude 없이). 미국 휴장·이미 수집됨이면 건너뜀,
+  python scripts/actions_run.py auto [예약|신호]                    → 매일 수집(통합 계획 W-H-1, Claude 없이). 미국 휴장·이미 수집됨이면 건너뜀,
                                                                        결과 data/runs/auto_last.json (+ collect_last.json)
   python scripts/actions_run.py recalc                              → data/manual.json(웹 지표)이 바뀌어 푸시되면 collect.py --no-board로 점수만 다시 계산
 결과 파일·로그에는 열쇠를 절대 남기지 않는다(공개 저장소)."""
@@ -94,7 +94,8 @@ def auto(extra):
     if not usday.is_trading(us):
         res.update({'action': 'skip', 'reason': f'미국 휴장({usday.holiday_name(us) or "주말"})'})
     elif have():
-        res.update({'action': 'skip', 'reason': '이미 수집됨'})
+        print(json.dumps({'action': 'skip', 'reason': '이미 수집됨', 'us_date': us.isoformat(), 'slot': slot}, ensure_ascii=False))
+        return 0   # 여러 번 거는 예약이 매번 커밋하지 않게 기록을 남기지 않는다
     else:
         ny = ZoneInfo('America/New_York')
         close = dt.datetime.combine(us, usday.close_time(us), tzinfo=ny) + dt.timedelta(minutes=5)

@@ -136,7 +136,7 @@ def notify():
     msg = json.load(open(os.path.join(ROOT, 'data', 'notify', 'latest.json'), encoding='utf-8'))
     body = {'app_id': APP_ID, 'target_channel': 'push', 'included_segments': ['Total Subscriptions'],
             'headings': {'en': msg['heading'], 'ko': msg['heading']}, 'contents': {'en': msg['contents'], 'ko': msg['contents']},
-            'url': msg.get('url') or 'https://hangseokemail-spec.github.io/seoks/'}
+            'url': msg.get('url') or 'https://seoks.app/seoks/'}
     code, resp = onesignal(body)
     save('data/notify/result.json', {'sent': now(), 'for': msg.get('date'), 'status': code,
                                       'id': resp.get('id'), 'errors': scrub(resp.get('errors')) if resp.get('errors') else None})

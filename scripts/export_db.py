@@ -1,6 +1,6 @@
 """날짜별 기록 데이터베이스(CSV)를 만든다.  (작업 담당 Opus가 매일 커밋 전에 실행)
 
-python3 scripts/export_db.py  →  data/db.csv  (사이트에서 https://hangseokemail-spec.github.io/seoks/data/db.csv 로 공개)
+python3 scripts/export_db.py  →  data/db.csv  (사이트에서 https://seoks.app/seoks/data/db.csv 로 공개)
 
 구글 시트 "Seoks 날짜별 기록"의 DB 탭이 =IMPORTDATA(위 주소)로 이 파일을 읽고,
 '날짜로 보기' 탭에서 날짜를 고르면 그날의 숫자·총평·코멘트가 한 화면에 나온다.
@@ -13,7 +13,7 @@ import os
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(ROOT, "data")
-SITE = "https://hangseokemail-spec.github.io/seoks/"
+SITE = "https://seoks.app/seoks/"
 DOW = "월화수목금토일"
 TONE = {"up": "좋음", "down": "나쁨", "flat": "중립"}
 

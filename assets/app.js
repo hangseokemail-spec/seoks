@@ -395,6 +395,11 @@
     const v = verAt(D()[i]); if (!v) return "";
     return `${short(D()[i])}에 쓰인 가중치는 버전 ${v.v}(${v.from}부터 적용, ${v.by})입니다. 가중치는 매주 토요일 풍향계가 가리킨 방향이 맞았는지 확인해 조정하며(주간·월간·분기), 바뀌면 다음 거래일부터 적용되고 이미 나온 과거 점수는 그대로 둡니다.`;
   }
+  // 수정판 표기(선생님 결정 2026-11-28): 코멘트 JSON의 revised: [{at: "HH:MM", what: "…"}] — 마감 뒤 늦게 온 정보로 고친 것
+  function revLine(cm) {
+    const r = (cm && Array.isArray(cm.revised)) ? cm.revised.filter((x) => x && x.at) : [];
+    return r.length ? `<div class="note" style="margin:-2px 0 6px;color:#b45309">${r.map((x) => `수정판 ${esc(x.at)} — ${esc(x.what || "")}`).join(" · ")}</div>` : "";
+  }
   function weightsCard(i) {
     const W = S.weights; if (!W || !W.versions) return "";
     const d = D()[i], used = verAt(d), v = W.versions[W.versions.length - 1], k = W.versions.length - 1, prev = k > 0 ? W.versions[k - 1] : null;
@@ -445,7 +450,7 @@
     ];
     const W = S.wmode || "same";
     let html = `<div class="grid g2 wtop">
-      <div class="card wcard"><h3>증시 풍향계 · ${short(d)}</h3><div class="cap">0 = 강한 역풍(매우 조심) · 100 = 강한 순풍(적극) · <button class="lnk" data-jump="wmean">역풍·순풍이 뭔가요?</button> · <button class="lnk" data-info="wind:_">계산 방법</button></div>
+      <div class="card wcard"><h3>증시 풍향계 · ${short(d)}</h3>${revLine(cm)}<div class="cap">0 = 강한 역풍(매우 조심) · 100 = 강한 순풍(적극) · <button class="lnk" data-jump="wmean">역풍·순풍이 뭔가요?</button> · <button class="lnk" data-info="wind:_">계산 방법</button></div>
         ${S.wind ? gauge(v) : ""}
         <div class="wnow"><span class="big num" style="color:${z.color}">${v ?? "—"}</span><div><span class="pill" style="background:${z.color}">${z.name}</span>${pctText(i) ? `<span class="wpct" title="${PCT_TIP}">${pctText(i)}</span>` : ""}<div class="wact">지금은 <b>${z.act}</b></div>
           <div class="note" style="margin-top:2px">${v0 != null && v != null ? `1주 전 ${v0} → ${v > v0 ? "+" : v < v0 ? "−" : "±"}${n2(Math.abs(v - v0), 1)}` : ""}</div></div></div>

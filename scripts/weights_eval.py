@@ -1,13 +1,17 @@
-"""가중치 점검 도구 — 매주 토요일 (주간 · 월간 · 분기).
+"""가중치 점검 도구 — 매주 일요일 (주간 = 점검·그림자만 · 월간 = 바꾸기 · 분기 = 구조 변경). 선생님 결정 2026-11-28.
 가장 최신 Claude 모델(지금 Claude Fable 5.2)이 근거를 보고 결정하고, Opus가 근거 자료를 만들고 결정을 그대로 적용한다.
 
 python3 scripts/weights_eval.py due [YYYY-MM-DD]       → 그날(기본: 오늘 한국 시각)의 점검 단계: weekly | monthly | quarterly | no | done(이미 함·진행 중)
 python3 scripts/weights_eval.py brief [단계]            → data/raw/weights_brief.json  (근거 자료: 풍향계 방향 적중 점검 + 지표별·종합 점수와 이후 지수의 관계)
 python3 scripts/weights_eval.py test  후보.json         → 후보 가중치였다면 종합 점수·풍향계가 이후 지수를 얼마나 맞혔을지 + 단계별 한도 검사
-python3 scripts/weights_eval.py apply 결정.json         → 한도 검사 통과 시 data/weights.json 에 새 버전(다음 거래일부터) 또는 '유지' 기록
+python3 scripts/weights_eval.py apply 결정.json [--dry]  → 한도·관문 검사 통과 시 data/weights.json 에 새 버전(다음 거래일부터) 또는 '유지' 기록
+                                                          (--dry: 아무것도 쓰지 않고 적용될 숫자·관문만 보여 줌 — decision 줄을 먼저 푸시하려고)
 
-단계(rules.levels): 매달 첫 토요일 = 월간(1·4·7·10월 첫 토요일은 분기), 나머지 토요일 = 주간.
-한 번에 움직일 수 있는 폭은 분기 > 월간 > 주간.
+단계(rules.levels): 매달 첫 일요일 = 월간(1·4·7·10월 첫 일요일은 분기), 나머지 일요일 = 주간.
+- 주간: 바꾸지 않는다. 결정 모델이 적은 목표(target)를 그림자 기록(data/shadow/weights_shadow.jsonl)에만 남긴다.
+- 월간·분기: 바꿀 수 있다. 적용값 = 옛 + λ×(목표 − 옛), λ = n÷(n+20), n = 겹치지 않는 60거래일 독립 표본 수(도구가 셈).
+  바꾸려면 관문 셋 다: ① 최근 26주 확인 구간 부호 같음 ② '새 것 − 그림자'가 지난 점검 2번 연속 플러스 ③ 같은 비중(1/N)보다 나음.
+  지표 넣고 빼기는 분기에만(선생님 확인).
 
 후보.json / 결정.json 형식:
 {"level": "weekly" | "monthly" | "quarterly", "decision": "변경" | "유지", "by": "Claude Fable 5.2",
@@ -116,9 +120,12 @@ def zone(w):
 
 
 # ---------------------------------------------------------------- 단계 · 일정
+CHECK_WEEKDAY = 6   # 일요일(선생님 결정 2026-11-28, 예약 「현황판 가중치 점검」 일 10:47)
+
+
 def level_of(d):
-    """토요일만 점검. 매달 첫 토요일 = 월간(1·4·7·10월은 분기), 나머지 토요일 = 주간."""
-    if d.weekday() != 5:
+    """일요일만 점검. 매달 첫 일요일 = 월간(1·4·7·10월은 분기), 나머지 일요일 = 주간(점검·그림자만)."""
+    if d.weekday() != CHECK_WEEKDAY:
         return None
     if d.day <= 7:
         return "quarterly" if d.month in (1, 4, 7, 10) else "monthly"
@@ -128,7 +135,7 @@ def level_of(d):
 def set_next(W, today):
     t = dt.date.fromisoformat(today) if isinstance(today, str) else today
     d = t + dt.timedelta(days=1)
-    while d.weekday() != 5:
+    while d.weekday() != CHECK_WEEKDAY:
         d += dt.timedelta(days=1)
     sc = W.setdefault("rules", {}).setdefault("schedule", {})
     sc["next"], sc["next_level"] = d.isoformat(), level_of(d)
@@ -284,6 +291,11 @@ def check(cand, cur, rules, level, com=None):
     L = (rules.get("levels") or {}).get(level)
     if not L:
         return False, [f"level '{level}' 없음 — weekly | monthly | quarterly"], {}
+    if L.get("변경") is False:  # 주간: 바꾸지 않는다. 목표(target)의 모양만 월간 한도로 검사해 그림자로 기록한다
+        if cand.get("decision") == "변경":
+            errs.append(f"{LEVEL_KO[level]} 점검은 가중치를 바꾸지 않습니다(점검·그림자만, 선생님 결정 2026-11-28) — decision은 '유지', 목표는 target에")
+        level = "monthly"
+        L = rules["levels"]["monthly"]
     com = com or {"adds": [], "removes": []}
     step = {"tc": L["tc_step"], "lq": L["lq_step"]}
     REG = FA.load()["factors"]
@@ -359,6 +371,110 @@ def next_trading_day(d):
     return d
 
 
+# ---------------------------------------------------------------- 조정식 · 관문 · 그림자 (선생님 결정 2026-11-28)
+SHADOW = os.path.join(DATA, "shadow", "weights_shadow.jsonl")
+
+
+def lam(df):
+    """λ = n ÷ (n + k). n = 지금 가중치로 종합 점수가 있고 60거래일 뒤 수익률이 나온 주간 표본을 12주(≈60거래일)씩 겹치지 않게 센 수."""
+    R = (WM.load()["rules"].get("조정식") or {})
+    k, gap = R.get("k", 20), R.get("표본_간격_주", 12)
+    b = WM.composite(df, ver=WM.current())
+    ok = (b["tc"].notna() & b["lq"].notna() & fwd(df, "spx", 60).notna())
+    wk = weekly_idx(df)
+    n_wk = int(ok.iloc[wk].sum())
+    n = n_wk // gap
+    return {"n": n, "주간_표본": n_wk, "k": k, "λ": round(n / (n + k), 4) if n + k else 0.0}
+
+
+def shrink(target, cur, lm, com=None):
+    """적용값 = 옛 + λ×(목표 − 옛). 위원회가 넣는 팩터는 정해진 가중치 그대로. 합 100은 가장 큰 칸에서 맞춘다."""
+    out = dict(target)
+    adds = {a["key"]: float(a["weight"]) for a in (com or {}).get("adds", [])}
+    for grp in ("tc", "lq"):
+        t = target.get(grp) or {}
+        cc = WM.norm(cur[grp])
+        nn = {k: (float(v) if k in adds or k not in cc else cc[k] + lm * (float(v) - cc[k])) for k, v in t.items()}
+        tot = sum(nn.values())
+        nn = {k: v * 100 / tot for k, v in nn.items()} if tot else nn
+        nn = {k: round(v, 2) for k, v in nn.items()}
+        if nn:
+            big = max((k for k in nn if k not in adds), key=lambda k: nn[k], default=None)
+            if big:
+                nn[big] = round(nn[big] + 100 - sum(nn.values()), 2)
+        out[grp] = nn
+    if (target.get("wind") or {}).get("sent") is not None:
+        cs = cur["wind"]["sent"]
+        out["wind"] = {"sent": round(cs + lm * (float(target["wind"]["sent"]) - cs), 4)}
+    return out
+
+
+def equal_ver(cur, sent):
+    """같은 비중(1/N) — 지금 지표 목록 그대로, 풍향계 심리 비중은 비교 대상과 같게."""
+    v = {}
+    for grp in ("tc", "lq"):
+        ks = WM.keys_of(cur, grp)
+        v[grp] = {k: 100 / len(ks) for k in ks}
+    v["wind"] = {"sent": sent, "liq": 1 - sent}
+    return v
+
+
+def shadow_rows():
+    if not os.path.exists(SHADOW):
+        return []
+    return [json.loads(x) for x in open(SHADOW, encoding="utf-8") if x.strip()]
+
+
+def gates(df, cur, nv, today=None):
+    """관문 셋 — 모두 통과해야 바꾼다. 잣대는 풍향계 '맞는방향_강도'(클수록 좋음)."""
+    hb = headline(composite_eval(df, nv))["풍향계"]
+    eq = headline(composite_eval(df, equal_ver(cur, nv["wind"]["sent"])))["풍향계"]
+    rows = [x for x in shadow_rows() if x.get("diff") is not None and x.get("date") != today][-2:]   # 오늘 기록 말고 지난 점검 2번
+    g1 = (hb.get("spx_20_최근26주") or 0) > 0 and (hb.get("spx_60") or 0) > 0
+    g2 = len(rows) == 2 and all(x["diff"] > 0 for x in rows)
+    g3 = (hb.get("spx_60") or -9) > (eq.get("spx_60") or 9)
+    return {"통과": bool(g1 and g2 and g3),
+            "①26주_부호_같음": {"통과": bool(g1), "새_최근26주(spx_20)": hb.get("spx_20_최근26주"), "새_전체(spx_60)": hb.get("spx_60")},
+            "②새것−그림자_2연속": {"통과": bool(g2), "지난_2번": [(x["date"], x["diff"]) for x in rows]},
+            "③같은비중보다_나음": {"통과": bool(g3), "새(spx_60)": hb.get("spx_60"), "같은비중(spx_60)": eq.get("spx_60")}}
+
+
+def shadow_record(df, cur, nv, today, level, by):
+    """그날 점검의 목표(λ 적용 뒤)를 그림자로 기록: diff = 새 것 − 지금(풍향계 spx_20 최근26주 맞는방향_강도)."""
+    a = headline(composite_eval(df, cur))["풍향계"]
+    b = headline(composite_eval(df, nv))["풍향계"]
+    ka = "spx_20_최근26주"
+    diff = r(b[ka] - a[ka], 4) if a.get(ka) is not None and b.get(ka) is not None else None
+    rows = [x for x in shadow_rows() if x.get("date") != today]
+    rows.append({"date": today, "level": level, "by": by, "version_now": cur["v"], "target_after_λ": {"tc": nv["tc"], "lq": nv["lq"], "wind": nv["wind"]},
+                 "지금": a, "새": b, "diff": diff})
+    os.makedirs(os.path.dirname(SHADOW), exist_ok=True)
+    with open(SHADOW, "w", encoding="utf-8") as f:
+        for x in rows:
+            f.write(json.dumps(x, ensure_ascii=False) + "\n")
+    return diff
+
+
+def prepared(cand, cur, rules, level, df, com):
+    """결정·후보 파일을 실제 적용값으로: 월간·분기(수축)는 λ를 곱하고, 주간은 target을 월간 모양으로."""
+    L = rules["levels"][level]
+    info = {}
+    src = cand
+    if L.get("변경") is False:
+        if not cand.get("target"):
+            return cand, {"메모": "target 없음 — 그림자 기록 없이 유지"}
+        src = dict(cand["target"], level=level, decision="유지", summary=cand.get("summary"), reasons=cand.get("reasons") or {"_": "주간 목표"})
+    if L.get("수축") or L.get("변경") is False:
+        lm = lam(df)
+        info = {"조정식": "적용값 = 옛 + λ×(목표 − 옛)", **lm}
+        out = shrink(src, cur, lm["λ"], com)
+        for k in ("level", "decision", "by", "summary", "direction_note", "reasons"):
+            if k in src:
+                out[k] = src[k]
+        return out, info
+    return src, info
+
+
 # ---------------------------------------------------------------- 명령
 def cmd_brief(level):
     df = load_df()
@@ -415,6 +531,12 @@ def cmd_brief(level):
         "위원회_결과(오늘)": committee_result(level),
         "위원회_안내": "새 팩터 넣기·빼기는 위원회(Fable 2 · Opus 3)가 합의한 것만 반영합니다. 위원회_결과의 adds는 정해진 가중치 그대로 넣고, removes는 빼고, 나머지 지표로 합 100을 맞추세요. 결과가 비어 있으면 지표 목록은 그대로입니다.",
         "적용_시작일(새 버전일 때)": f"{next_trading_day(df.index[-1].date()):%Y-%m-%d}",
+        "조정식·관문(선생님 결정 2026-11-28)": {"이번_단계_바꿀_수_있나": L.get("변경", True) is not False, **lam(df),
+            "안내": "주간은 바꾸지 않고 target(목표 가중치)만 그림자로 기록합니다. 월간·분기는 적은 숫자를 목표로 보고 도구가 λ만큼만 옮깁니다. "
+                    "바꾸려면 관문 셋(26주 부호 같음 · 새 것−그림자 2번 연속 플러스 · 같은 비중보다 나음)을 모두 통과해야 합니다.",
+            "같은비중_비교(지금 심리 비중)": {"지금(spx_60)": headline(ev)["풍향계"]["spx_60"],
+                                       "같은비중(spx_60)": headline(composite_eval(df, equal_ver(cur, cur["wind"]["sent"])))["풍향계"]["spx_60"]},
+            "그림자_최근": [(x["date"], x["level"], x.get("diff")) for x in shadow_rows()[-6:]]},
         "팩터_시험실(참고)": lab_digest(),
     }
     os.makedirs(RAW, exist_ok=True)
@@ -432,16 +554,21 @@ def cmd_test(path):
     cand = json.load(open(path, encoding="utf-8"))
     level = cand.get("level")
     com = committee_result(level)
-    ok, errs, new = check(cand, cur, W["rules"], level, com)
     if com.get("adds"):  # 새로 넣는 팩터 점수도 붙여서 비교
         df = load_df([x["key"] for x in com["adds"]])
+    if level in W["rules"]["levels"]:
+        cand, lam_info = prepared(cand, cur, W["rules"], level, df, com)
+    else:
+        lam_info = {}
+    ok, errs, new = check(cand, cur, W["rules"], level, com)
     log = os.path.join(RAW, "weights_tests.log")
     os.makedirs(RAW, exist_ok=True)
     n_before = sum(1 for _ in open(log, encoding="utf-8")) if os.path.exists(log) else 0
     with open(log, "a", encoding="utf-8") as f:
         f.write(json.dumps({"at": dt.datetime.now().isoformat(timespec="seconds"), "file": path, "ok": ok}, ensure_ascii=False) + "\n")
     lim = ((W["rules"].get("levels") or {}).get(level) or {}).get("후보_시험")
-    out = {"한도검사_통과": ok, "오류": errs, "이번_점검_시험_횟수": n_before + 1, "시험_한도": lim}
+    out = {"한도검사_통과": ok, "오류": errs, "이번_점검_시험_횟수": n_before + 1, "시험_한도": lim,
+           "조정식": lam_info, "λ_적용값": {k: cand.get(k) for k in ("tc", "lq", "wind")} if lam_info.get("λ") is not None else None}
     if lim and n_before + 1 > lim:
         out["경고"] = f"시험 한도({lim}회)를 넘었습니다. 과적합 위험 — 지금까지의 후보 중에서 고르거나 '유지'하세요."
     if "tc" in new and "lq" in new and "wind" in new:
@@ -454,6 +581,8 @@ def cmd_test(path):
         out["후보_풍향계_기간별(spx_60)"] = {kk: b["풍향계"]["spx_60"][kk] for kk in ("앞절반", "뒤절반", "최근52주")}
         out["지금_풍향계_기간별(spx_60)"] = {kk: a["풍향계"]["spx_60"][kk] for kk in ("앞절반", "뒤절반", "최근52주")}
         out["후보_풍향계_마지막값"], out["지금_풍향계_마지막값"] = b["풍향계_마지막값"], a["풍향계_마지막값"]
+        if (W["rules"]["levels"].get(level) or {}).get("관문"):
+            out["관문(바꾸려면 셋 다)"] = gates(df, cur, ver, today_kst().isoformat())
         out["주의"] = "같은 자료로 여러 번 맞춰 보면 과거에만 잘 맞는 가중치가 됩니다(과적합). 최근 기간만이 아니라 앞절반·뒤절반·장기(2010~) 근거와도 같은 방향인지 보세요."
     print(json.dumps(out, ensure_ascii=False, indent=1))
     sys.exit(0 if ok else 1)
@@ -510,7 +639,7 @@ def apply_committee(com, start, today, by_version):
         pass
 
 
-def cmd_apply(path):
+def cmd_apply(path, dry=False):
     df = load_df()
     W = WM.load()
     cur = WM.current(W)
@@ -518,6 +647,9 @@ def cmd_apply(path):
     level = dec.get("level")
     if level not in W["rules"]["levels"]:
         sys.exit(f"결정 파일의 level '{level}'이 없습니다 — weekly | monthly | quarterly")
+    L = W["rules"]["levels"][level]
+    if L.get("변경") is False and dec.get("decision") == "변경":
+        sys.exit(f"{LEVEL_KO[level]} 점검은 가중치를 바꾸지 않습니다(점검·그림자만, 선생님 결정 2026-11-28). decision '유지' + target(목표)으로 다시 쓰세요")
     today = today_kst().isoformat()
     by = dec.get("by") or (W["rules"].get("decider") or {}).get("name") or "Claude"
     _, w = wind_series(df, W=W)
@@ -527,32 +659,59 @@ def cmd_apply(path):
     changes = bool(com.get("adds") or com.get("removes"))
     sched = W["rules"].setdefault("schedule", {})
     sched.pop("in_progress", None)
+    if com.get("adds"):
+        df = load_df([a["key"] for a in com["adds"]])
+    # 그림자: 결정 모델이 적은 목표(주간은 target, 월간·분기는 결정 숫자 또는 target)를 λ 적용 뒤 기록
+    tgt_src = dec.get("target") or (dec if dec.get("decision") == "변경" else None)
+    shadow_diff = None
+    if tgt_src and (tgt_src.get("tc") and tgt_src.get("lq")):
+        base = dec if L.get("변경") is False else dict(tgt_src, level=level, decision="유지", summary=dec.get("summary"))
+        tv, _ = prepared(base, cur, W["rules"], level, df, com)
+        if tv.get("tc") and tv.get("lq") and (tv.get("wind") or {}).get("sent") is not None:
+            tv = dict(tv, wind={"sent": tv["wind"]["sent"], "liq": round(1 - tv["wind"]["sent"], 4)})
+            if dry:
+                print(json.dumps({"그림자(미리보기)": {"target_after_λ": {k: tv[k] for k in ("tc", "lq", "wind")}}}, ensure_ascii=False))
+            else:
+                shadow_diff = shadow_record(df, cur, tv, today, level, by)
     if dec.get("decision") == "유지":
         if changes:
             sys.exit("위원회가 팩터 넣기·빼기를 합의했으므로 '유지'가 아니라 '변경'(합의 반영)이어야 합니다")
         if not (dec.get("summary") or "").strip():
             sys.exit("유지 결정에도 summary(이유)가 필요합니다")
+        if dry:
+            print(json.dumps({"dry": True, "applied": "유지(미리보기)", "level": level, "version": cur["v"]}, ensure_ascii=False))
+            return
         W.setdefault("reviews", []).append({"date": today, "level": level, "by": by, "decision": "유지", "version": cur["v"],
                                             "summary": dec["summary"].strip(), "direction_note": note, "check": chk,
-                                            "committee": com.get("summary") or None})
+                                            "committee": com.get("summary") or None, "shadow_diff": shadow_diff})
         set_next(W, today)
         json.dump(W, open(WM.PATH, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
         if com.get("registers") or com.get("date"):
             apply_committee(com, None, today, cur["v"])
         print(json.dumps({"applied": "유지", "level": level, "version": cur["v"], "registered": [g["key"] for g in com.get("registers", [])]}, ensure_ascii=False))
         return
-    ok, errs, new = check(dec, cur, W["rules"], level, com)
+    dec2, lam_info = prepared(dec, cur, W["rules"], level, df, com)
+    ok, errs, new = check(dec2, cur, W["rules"], level, com)
     if not ok:
-        print(json.dumps({"applied": False, "오류": errs}, ensure_ascii=False, indent=1))
+        print(json.dumps({"applied": False, "오류": errs, "조정식": lam_info}, ensure_ascii=False, indent=1))
         sys.exit(1)
+    if level == "quarterly" and changes and not dec.get("선생님_확인"):
+        sys.exit("분기 구조 변경(지표 넣기·빼기)은 선생님 확인이 필요합니다 — 결정 파일에 \"선생님_확인\": \"<날짜·한 줄>\"")
     start = next_trading_day(df.index[-1].date()).strftime("%Y-%m-%d")
     nv = {"tc": new["tc"], "lq": new["lq"], "wind": new["wind"]}
-    if com.get("adds"):
-        df = load_df([a["key"] for a in com["adds"]])
+    gt = gates(df, cur, nv, today) if L.get("관문") else {"통과": True, "메모": "관문 없는 단계"}
+    if not gt["통과"]:
+        print(json.dumps({"applied": False, "이유": "관문을 다 통과하지 못해 바꾸지 않습니다 — decision '유지'로 다시 쓰세요(target은 그림자로 남음)",
+                          "관문": gt, "조정식": lam_info}, ensure_ascii=False, indent=1))
+        sys.exit(1)
+    if dry:
+        print(json.dumps({"dry": True, "applied": "변경(미리보기)", "level": level, "새_가중치": nv, "조정식": lam_info, "관문": gt,
+                          "적용_시작": start}, ensure_ascii=False, indent=1))
+        return
     a, b = headline(composite_eval(df, cur)), headline(composite_eval(df, nv))
     v = {"v": cur["v"] + 1, "from": start, "set": today, "level": level, "by": by, "summary": dec["summary"].strip(),
          "tc": new["tc"], "lq": new["lq"], "wind": new["wind"], "reasons": dec.get("reasons") or {},
-         "evidence": {"이전": a, "새": b}}
+         "evidence": {"이전": a, "새": b, "조정식": lam_info, "관문": gt}}
     if com.get("adds") or com.get("removes"):
         v["factors"] = {"added": [{"key": x["key"], "group": x["group"], "weight": x["weight"]} for x in com.get("adds", [])],
                         "removed": [{"key": x["key"], "group": x["group"]} for x in com.get("removes", [])],
@@ -593,4 +752,4 @@ if __name__ == "__main__":
     elif a[0] == "test":
         cmd_test(a[1])
     else:
-        cmd_apply(a[1])
+        cmd_apply(a[1], dry="--dry" in a)

@@ -28,6 +28,29 @@ FETCH_START = "2021-06-01"     # 3개월·1년 변화율 계산용 여유
 # ---------------------------------------------------------------- 공통
 
 _CACHE = {}
+_API = {}   # 외부 API 요청 수(시도 포함) — 끝에 data/ops/api_log.jsonl 한 줄 (허브 core/ops/README.md 3, 2026-11-28)
+
+
+def _api_count(url):
+    h = url.split("/")[2] if "//" in url else url
+    svc = "finviz" if "finviz" in h else "fred" if "stlouisfed" in h else "naver" if "naver" in h else h
+    _API[svc] = _API.get(svc, 0) + 1
+
+
+def _api_log():
+    """요청 수만 적는다(주소·키는 적지 않음). 서비스별 한 줄, kind=api, units=요청 수."""
+    if not _API:
+        return
+    try:
+        t = dt.datetime.now(dt.timezone(dt.timedelta(hours=9)))
+        os.makedirs(os.path.join(DATA, "ops"), exist_ok=True)
+        with open(os.path.join(DATA, "ops", "api_log.jsonl"), "a", encoding="utf-8") as f:
+            for svc, n in sorted(_API.items()):
+                f.write(json.dumps({"kind": "api", "date": t.strftime("%Y-%m-%d"), "at": t.strftime("%H:%M:%S"), "app": "seoks",
+                                    "task": "collect " + " ".join(sys.argv[1:]), "service": svc, "model": "", "tokens_in": None,
+                                    "tokens_out": None, "usd": None, "units": n, "note": "요청 수(재시도 포함)"}, ensure_ascii=False) + "\n")
+    except Exception as ex:  # noqa: BLE001  (기록 실패가 수집을 막지 않게)
+        print(f"! api_log 기록 실패: {ex}")
 
 
 def http(url, timeout=60, tries=3):
@@ -35,6 +58,7 @@ def http(url, timeout=60, tries=3):
         return _CACHE[url]
     last = None
     for i in range(tries):
+        _api_count(url)
         try:
             req = urllib.request.Request(url, headers={"User-Agent": "seoks-dashboard/1.0"})
             b = urllib.request.urlopen(req, timeout=timeout).read()
@@ -612,4 +636,6 @@ def main():
 
 
 if __name__ == "__main__":
+    import atexit
+    atexit.register(_api_log)
     main()

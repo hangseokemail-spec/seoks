@@ -24,7 +24,7 @@ HTML = os.path.join(RAW, "guide.html")
 KST = dt.timezone(dt.timedelta(hours=9))
 NAME = "증시현황판 작업 지침서"
 PARTS = [("GUIDE.md", "1부. 개요 · 원칙 · 역할 · 일정"), ("DAILY.md", "2부. 매일 아침 작업 절차"),
-         ("FABLE.md", "3부. Fable 해석·편집 지침"), ("WEIGHTS.md", "4부. 가중치 점검 (매주 토요일 · 주간/월간/분기)")]
+         ("FABLE.md", "3부. Fable 해석·편집 지침"), ("WEIGHTS.md", "4부. 가중치 점검 (매주 일요일 · 주간 점검·그림자 / 월간 바꾸기 / 분기 구조)")]
 TC = [("fg", "공포탐욕"), ("aaii", "AAII 강세−약세"), ("vix", "VIX"), ("hy", "하이일드 스프레드"), ("pc", "풋콜 비율"),
       ("margin", "신용융자 YoY"), ("a200", "S&P500 200일선 위 비율"), ("rsi", "RSI(14일)"), ("dev", "200일선 이격도")]
 LQ = [("fed", "연준 총자산 3개월 변화"), ("nl", "순유동성 3개월 변화"), ("m2", "M2 YoY"), ("effr", "기준금리 3개월 변화"),
@@ -85,7 +85,7 @@ def weights_md():
     if L:
         out += ["", "**점검 단계별 한도** (지표 하나가 한 번에 움직일 수 있는 폭)", "",
                 "| 단계 | 언제 | 트렌드캐치 | 유동성 | 심리 비중 | 그룹당 옮기는 합 | 후보 시험 |", "|---|---|---|---|---|---|---|"]
-        when = {"weekly": "나머지 토요일", "monthly": "매달 첫 토요일", "quarterly": "1·4·7·10월 첫 토요일"}
+        when = {"weekly": "나머지 일요일(바꾸지 않음)", "monthly": "매달 첫 일요일", "quarterly": "1·4·7·10월 첫 일요일"}
         for k in ("weekly", "monthly", "quarterly"):
             if k in L:
                 x = L[k]

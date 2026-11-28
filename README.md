@@ -24,7 +24,7 @@
 - `data/factors.json` · `scripts/factors.py` — 새 팩터 등록부(관찰 → 사용 → 뺌)와 계산(공개 지연 반영, 최근 3년 위치 5등분 점수, 장기 성적). 원자료는 GitHub 작업 factors·매일 수집이 FRED에서 받음(`data/factors/`, 장기 지수 `data/hist/index_long.json`)
 - `scripts/committee.py` — 새 팩터 위원회(Fable 2 · Opus 3): 근거(brief) → 1라운드 제안 → 안건(items) → 2라운드 투표 → 합의 집계(tally). WEIGHTS.md 8절
 - `scripts/usday.py` — 아침 작업의 미국 날짜·휴장(Seoks 통합 휴장일 표 core/calendar.json, 조기 폐장 포함)·웹 지표 중 오늘 있어야 할 값(due)과 빠진 값(missing). DAILY.md 1·3단계
-- `data/weights.json` — 지표 가중치와 풍향계 심리·유동성 비중의 버전 기록(적용 시작일별). 매주 토요일 점검(주간·월간·분기, 조정 폭 분기 > 월간 > 주간) — **가장 최신 Claude 모델**(지금 Fable 5.2)이 결정, Opus가 적용
+- `data/weights.json` — 지표 가중치와 풍향계 심리·유동성 비중의 버전 기록(적용 시작일별). 매주 일요일 점검(주간은 점검·그림자만, 바꾸기는 매달 첫 일요일 한 번 λ=n÷(n+20)만큼, 지표 넣고 빼기는 분기 — 선생님 결정 2026-11-28) — **가장 최신 Claude 모델**(지금 Fable 5.2)이 결정, Opus가 적용
 - `scripts/weights.py` — 가중치 버전을 읽어 종합 점수·풍향계 계산 (collect.py·wind.py·brief.py가 사용)
 - `scripts/weights_eval.py` / `WEIGHTS.md` — 가중치 점검: 근거 자료(brief: 풍향계 방향 적중 점검 + 지표별 관계) → 결정 모델이 후보 시험·결정 → Opus가 그대로 적용(apply)
 - `scripts/backfill_sp500_ma.py` — S&P500 50·200일선 위 비율 과거값(2017~)을 구성종목 일봉으로 계산 (한 번만 실행)

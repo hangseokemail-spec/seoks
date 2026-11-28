@@ -25,6 +25,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # 휴장일·조기 폐장은 Seoks 통합 휴장일 표 core/calendar.json 하나만 쓴다(통합 계획 3절·W-H-3, 2026-11-26).
 # 자체 표·holidays 패키지는 쓰지 않는다. 표는 지휘 본부가 관리한다(hangseokemail-spec.github.io 저장소 core/).
 CAL_URLS = ["https://seoks.app/core/calendar.json",  # 11/28부터 github.io·raw가 404 — seoks.app 먼저(O-seoks-3)
+            "https://api.github.com/repos/hangseokemail-spec/hangseokemail-spec.github.io/contents/core/calendar.json",
             "https://raw.githubusercontent.com/hangseokemail-spec/hangseokemail-spec.github.io/main/core/calendar.json",
             "https://hangseokemail-spec.github.io/core/calendar.json"]
 
@@ -33,7 +34,7 @@ def _load_calendar():
     import urllib.request
     for u in CAL_URLS:
         try:
-            with urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "seoks-usday/1.0"}), timeout=20) as r:
+            with urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "seoks-usday/1.0", "Accept": "application/vnd.github.raw"}), timeout=20) as r:
                 cal = json.loads(r.read().decode("utf-8"))
             us = cal["us"]
             return {"closed": us["closed"], "half": set(us.get("half_days", [])), "years": cal.get("years", []),

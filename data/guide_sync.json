@@ -2,11 +2,11 @@
  "_안내": "구글 드라이브 'AI › 증시현황판' 작업 지침서 동기화 기록. scripts/guide_export.py가 쓴다(GUIDE.md 7절).",
  "folder_id": "1Naz2cTUd4SCknOTXroSLgvujROrxPRpU",
  "old_folder_id": "1wpcFdHsf7HAVKv9p6iia9z2CXM0S_gSr",
- "doc_id": "1e0VEoXAo2B7oGZVPUn5czdS6AjKfb0Axs7QadTaGISo",
- "hash": "91bf2a99127bfa3049e307f548736baa123d12114e8fcb4bbb6cdbc36b70173d",
- "stamp": "2026-11-29 11:02",
- "commit": "769e044",
- "synced_at": "2026-11-29T11:03:18+09:00",
+ "doc_id": "18HeU1oNmJVyapTeV41mOSIa_iSldNYFL7d9dLazOP6Y",
+ "hash": "087d8d23a04423903f4497e1f03a04d1a05876fd5f4cd5b8b083cd00f4128b6b",
+ "stamp": "2026-11-29 11:21",
+ "commit": "0d5b1c5",
+ "synced_at": "2026-11-29T11:22:08+09:00",
  "history": [
   {
    "doc_id": "1nR1KnuaIhsLMoCrQpCDwMsIX136sBeMNzD0hAj0wUKg",
@@ -79,6 +79,10 @@
   {
    "doc_id": "1EGUOlDdRw-mTO7pT2xOOsa-IPkTpRPBabTnfSwct174",
    "stamp": "2026-11-29 09:46"
+  },
+  {
+   "doc_id": "1e0VEoXAo2B7oGZVPUn5czdS6AjKfb0Axs7QadTaGISo",
+   "stamp": "2026-11-29 11:02"
   }
  ]
 }

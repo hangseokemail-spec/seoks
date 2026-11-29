@@ -202,6 +202,10 @@ def build(with_long=True):
         names = sorted({n for _, r in sec for n in r})
         jsave(os.path.join(DB, "sectors.json"), {"key": "sectors", "d": [d for d, _ in sec], "cols": {n: [r.get(n) for _, r in sec] for n in names}, "updated": now()})
         cat["series"]["sectors"] = {"group": "board", "file": "data/db/sectors.json", "first": sec[0][0], "last": sec[-1][0], "n": len(sec), "s": False, "multi": True}
+    old = jload(os.path.join(DB, "catalog.json"), {}) or {}
+    for k, e in (old.get("series") or {}).items():   # 원/달러·WTI·금·비트코인(scripts/macro_db.py, group macro)은 남긴다
+        if e.get("group") == "macro" and k not in cat["series"]:
+            cat["series"][k] = e
     jsave(os.path.join(DB, "catalog.json"), cat)
     print(json.dumps({"built": len(cat["series"]), "keys": sorted(cat["series"])}, ensure_ascii=False))
 

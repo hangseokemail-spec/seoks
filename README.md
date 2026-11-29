@@ -9,6 +9,7 @@
 
 ## 구조
 - `.github/workflows/keys-work.yml` + `scripts/actions_run.py` — 열쇠가 필요한 일. **매일 수집(`auto`)은 아침 작업의 깨우기(`.github/triggers/auto`)나 시간 예약(화~토 06:05부터 여러 번) 중 먼저 온 쪽이 한 번**, `data/manual.json`이 푸시되면 점수만 다시 계산(`recalc`), 그 밖에 알림·열쇠 확인·새 팩터 받기는 `.github/triggers/<일>` 신호로
+- `scripts/toss_shadow.py` — 토스·한투 자료(허브 `core/toss/read.py`로만)의 그림자 기록 → `data/shadow/toss_kis.jsonl`(미국 거래일 한 줄, 계산 결과만 — 기록만, 점수에 안 씀). `auto`가 수집 뒤 부른다
 - `scripts/wait_collect.py` — 아침 작업이 수집을 깨우고(`kick`) 결과를 기다림
 - `scripts/put_value.py` — 선생님이 알려 준 웹 지표 값을 manual.json에 넣고 푸시(점수 자동 재계산). 예 `python3 scripts/put_value.py fg 2026-11-27 20`
 - `scripts/collect.py` — finviz Elite, 네이버 증권, FRED에서 수집해 `data/`에 JSON 생성 (키는 환경변수, 저장소에 없음)

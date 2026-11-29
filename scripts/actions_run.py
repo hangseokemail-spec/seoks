@@ -95,6 +95,7 @@ def auto(extra):
         res.update({'action': 'skip', 'reason': f'미국 휴장({usday.holiday_name(us) or "주말"})'})
     elif have():
         print(json.dumps({'action': 'skip', 'reason': '이미 수집됨', 'us_date': us.isoformat(), 'slot': slot}, ensure_ascii=False))
+        run(['scripts/toss_shadow.py'])   # 토스(06:20)·한투(06:25)는 첫 수집 뒤에 오므로 뒤 회차에서도 그림자 기록(바뀐 것 없으면 안 씀)
         return 0   # 여러 번 거는 예약이 매번 커밋하지 않게 기록을 남기지 않는다
     else:
         ny = ZoneInfo('America/New_York')
@@ -113,6 +114,7 @@ def auto(extra):
             if k < 2:
                 time.sleep(240)
         res.update({'action': 'collect', 'tries': tries, 'ok': have()})
+        run(['scripts/toss_shadow.py'])   # 토스·한투 그림자 기록 — 기록만, 실패해도 수집 결과와 무관(scripts/toss_shadow.py)
     res['finished'] = now()
     save('data/runs/auto_last.json', res)
     print(json.dumps(res, ensure_ascii=False))

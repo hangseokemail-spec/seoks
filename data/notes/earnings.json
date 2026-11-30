@@ -41,6 +41,18 @@
   "src": "11/25 증시현황판 해설의 대표 신고가 실적(그날 조사 자료)",
   "checked": "2026-11-25"
  },
+ "BIIB": {
+  "period": "2026년 3분기(9월 마감)",
+  "date": "2026-10-28",
+  "facts": [
+   "3Q 매출 $28.04억 (+11%)",
+   "조정 EPS $2.62 (전년 $4.81, -46%), GAAP EPS -$0.14 (전년 $3.17)",
+   "2026년 조정 EPS 전망 $12.20~$13.00로 하단 상향(종전 $12.00~$13.00), 매출은 전년 대비 한 자릿수 중반 증가 전망"
+  ],
+  "src": "회사 3Q 실적 발표 (SEC 8-K, 10/28)",
+  "url": "https://www.sec.gov/Archives/edgar/data/0000875045/000087504526000094/exhibit991-q32026pressrele.htm",
+  "checked": "2026-11-30"
+ },
  "CDW": {
   "period": "3분기",
   "date": null,
@@ -95,6 +107,18 @@
   "src": "11/25 증시현황판 해설의 대표 신고가 실적(그날 조사 자료)",
   "checked": "2026-11-25"
  },
+ "MSI": {
+  "period": "2026년 3분기(9월 마감)",
+  "date": "2026-11-04",
+  "facts": [
+   "3Q 매출 $33.76억 (+12%), 수주잔고 $166억으로 사상 최대 (+14%)",
+   "조정 EPS $4.69 (+16%), GAAP EPS $3.06 (-8%)",
+   "2026년 연간 매출 전망 약 $130.5억, 조정 EPS 전망 $17.94~$17.99로 상향, 4Q 매출 약 +13% 전망"
+  ],
+  "src": "회사 3Q 실적 발표 (SEC 8-K, 11/4)",
+  "url": "https://www.sec.gov/Archives/edgar/data/0000068505/000006850526000041/msiq32026pressrelease.htm",
+  "checked": "2026-11-30"
+ },
  "OMC": {
   "period": "3분기",
   "date": null,
@@ -116,6 +140,30 @@
   "src": "회사 3분기 실적 발표 (10/30)",
   "url": "https://investor.regeneron.com/news-releases/news-release-details/regeneron-reports-third-quarter-2026-financial-and-operating",
   "checked": "2026-11-27"
+ },
+ "TECH": {
+  "period": "2027 회계연도 1분기(2026년 9월 마감)",
+  "date": "2026-11-06",
+  "facts": [
+   "1Q 매출 $2.997억 (+5%, 유기 성장 +7%)",
+   "조정 EPS $0.44 (+4.8%, 전년 $0.42), GAAP EPS $0.18 (전년 $0.24)",
+   "보도자료 없이 10-Q로 공시, 별도 가이던스 없음; 머크 KGaA의 주당 $73 현금 인수는 주주 승인을 받아 2026년 말~2027년 초 마무리 예정"
+  ],
+  "src": "Zacks 실적 기사 (11/9, 회사 10-Q 기준)",
+  "url": "https://www.zacks.com/stock/news/3026172/tech-q1-earnings-revenues-beat-merck-kgaa-merger-deal-advances",
+  "checked": "2026-11-30"
+ },
+ "VRSN": {
+  "period": "2026년 3분기(9월 마감)",
+  "date": "2026-10-22",
+  "facts": [
+   "3Q 매출 $4.43억 (+5.7%)",
+   "GAAP 희석 EPS $2.35 (전년 $2.27, +3.5%), .com·.net 도메인 1억 8,250만 개 (+6.1%)",
+   "2026년 연간 매출 전망 $17.55억~$17.60억, 도메인 증가율 전망 6.5~7.0%로 상향(올해 세 번째)"
+  ],
+  "src": "회사 3Q 실적 발표 (SEC 8-K, 10/22)",
+  "url": "https://www.sec.gov/Archives/edgar/data/0001014473/000101447326000038/q32026earningsrelease.htm",
+  "checked": "2026-11-30"
  },
  "WM": {
   "period": "3분기",

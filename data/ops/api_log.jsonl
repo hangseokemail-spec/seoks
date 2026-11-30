@@ -1,3 +1,6 @@
 {"kind": "api", "date": "2026-12-01", "at": "06:05:46", "app": "seoks", "task": "collect ", "service": "finviz", "model": "", "tokens_in": null, "tokens_out": null, "usd": null, "units": 22, "note": "요청 수(재시도 포함)"}
 {"kind": "api", "date": "2026-12-01", "at": "06:05:46", "app": "seoks", "task": "collect ", "service": "fred", "model": "", "tokens_in": null, "tokens_out": null, "usd": null, "units": 10, "note": "요청 수(재시도 포함)"}
 {"kind": "api", "date": "2026-12-01", "at": "06:05:46", "app": "seoks", "task": "collect ", "service": "naver", "model": "", "tokens_in": null, "tokens_out": null, "usd": null, "units": 8, "note": "요청 수(재시도 포함)"}
+{"kind": "api", "date": "2026-12-01", "at": "06:06:53", "app": "seoks", "task": "collect --no-board", "service": "finviz", "model": "", "tokens_in": null, "tokens_out": null, "usd": null, "units": 2, "note": "요청 수(재시도 포함)"}
+{"kind": "api", "date": "2026-12-01", "at": "06:06:53", "app": "seoks", "task": "collect --no-board", "service": "fred", "model": "", "tokens_in": null, "tokens_out": null, "usd": null, "units": 10, "note": "요청 수(재시도 포함)"}
+{"kind": "api", "date": "2026-12-01", "at": "06:06:53", "app": "seoks", "task": "collect --no-board", "service": "naver", "model": "", "tokens_in": null, "tokens_out": null, "usd": null, "units": 7, "note": "요청 수(재시도 포함)"}

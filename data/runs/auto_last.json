@@ -1,9 +1,16 @@
 {
- "started": "2026-11-29 11:04:02 KST",
+ "started": "2026-12-01 06:00:12 KST",
  "slot": "신호",
- "us_date": "2026-11-28",
+ "us_date": "2026-11-30",
  "calendar": "core/calendar.json (2026-11-26 판)",
- "action": "skip",
- "reason": "미국 휴장(주말)",
- "finished": "2026-11-29 11:04:02 KST"
+ "action": "collect",
+ "tries": [
+  {
+   "rc": 0,
+   "date": "2026-11-30",
+   "board": true
+  }
+ ],
+ "ok": true,
+ "finished": "2026-12-01 06:05:53 KST"
 }

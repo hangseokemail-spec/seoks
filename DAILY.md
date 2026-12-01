@@ -160,7 +160,7 @@ python3 scripts/brief.py        # → data/raw/brief_<날짜>.json (research 포
 Agent(subagent_type: "general-purpose", model: "fable", description: "Seoks 해석·편집", run_in_background: false,
       prompt: "당신은 Seoks 증시현황판의 해석·편집 담당입니다. /home/claude/seoks/FABLE.md 를 읽고 그대로 따르세요.
                날짜: <YYYY-MM-DD>. 자료 묶음: /home/claude/seoks/data/raw/brief_<YYYY-MM-DD>.json.
-               할 일: data/comments/<YYYY-MM-DD>.json 작성·편집(총평·행동 가이드·시나리오 포함, 카드 4~8장), data/notes/companies.json 회사 설명 추가, check_comments.py 자체 검사.
+               할 일: data/comments/<YYYY-MM-DD>.json 작성·편집(총평·행동 가이드·시나리오 포함, 카드 4~8장, 맨 위 summary = 가판대 카드 한 문장 — FABLE.md '가판대 카드 요약'), data/notes/companies.json 회사 설명 추가, check_comments.py 자체 검사.
                문단 모양·문장 가독성(FABLE.md 5-1절)을 지키고, 자체 검사의 readability(가독성) 목록을 모두 고치세요.
                독자는 초보입니다. 좋다/나쁘다, 사기/기다리기/줄이기, 조심할 것을 숫자 기준과 함께 분명하게 쓰세요.
                웹검색은 하지 말고 자료 묶음의 사실·숫자만 쓰세요. 끝나면 FABLE.md 6절 형식으로 짧게 보고하세요.")

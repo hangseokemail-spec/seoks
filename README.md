@@ -12,6 +12,7 @@
 - `scripts/toss_shadow.py` — 토스·한투 자료(허브 `core/toss/read.py`로만)의 그림자 기록 → `data/shadow/toss_kis.jsonl`(미국 거래일 한 줄, 계산 결과만 — 기록만, 점수에 안 씀). `auto`가 수집 뒤 부른다
 - `scripts/wait_collect.py` — 아침 작업이 수집을 깨우고(`kick`) 결과를 기다림
 - `scripts/put_value.py` — 선생님이 알려 준 웹 지표 값을 manual.json에 넣고 푸시(점수 자동 재계산). 예 `python3 scripts/put_value.py fg 2026-11-27 20`
+- `scripts/fg_auto.py` — CNN 공포탐욕 자동(서버 작업 seoks-fg, 매일 18:15·21:15·23:45 KST, 키 없음): CNN을 직접 열지 않고 Benzinga 공개 RSS의 장 요약 기사(CNN 값 인용)만 읽어 manual.json의 빈 날짜를 채움. 기사가 미국 마감 약 11시간 뒤라 06:20 숫자판에는 전날 값, 그날 값은 Gemini 손 입력이 예비(2026-12-01 지휘 본부 O-hq-12월1일판단)
 - `scripts/collect.py` — finviz Elite, 네이버 증권, FRED에서 수집해 `data/`에 JSON 생성 (키는 환경변수, 저장소에 없음)
 - `scripts/analyze.py` — 지표별 예측력(선행·후행) 분석 → `data/analysis.json`
 - `data/manual.json` — 웹에서 확인하는 지표(CNN F&G, AAII, Cboe Put/Call, FINRA 신용융자)

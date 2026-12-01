@@ -34,3 +34,8 @@
 - `apps-script/Code.gs` — 구글 시트 기록·구독자 메일
 
 공개 데이터를 자동으로 모아 계산한 참고 자료이며 투자 권유가 아닙니다.
+
+## 가중치 잠금 (2026-12-02 선생님 요청)
+- 풍향계 화면의 '가중치 점검' 카드는 비밀번호를 넣어야 보인다. 비밀번호 원문은 어디에도 두지 않고, `assets/app.js`의 `WLOCK`에 PBKDF2(SHA-256, 21만 번) 솔트·해시만 둔다. 맞으면 이 기기(localStorage `seoks-wlock-v1`) 또는 이번 창(sessionStorage)에 기억하고, 카드의 '잠그기'로 다시 잠근다.
+- 비밀번호를 바꿀 때: `python3 -c "import hashlib,os,base64;s=os.urandom(16);print(base64.b64encode(s).decode(),base64.b64encode(hashlib.pbkdf2_hmac('sha256',b'새비밀번호',s,210000)).decode())"`로 솔트·해시를 만들어 `WLOCK`만 바꾸고 `index.html`의 `app.js?v=` 꼬리표를 올린다(해시가 바뀌면 기억해 둔 기기도 다시 묻는다).
+- 화면 가림막이다: 원자료 `data/weights.json`·`data/shadow/`·`WEIGHTS.md`는 공개 저장소에 그대로 있다. 원자료까지 숨기려면 가중치 파일을 비공개 저장소(seoks-ledger)로 옮기고 수집 액션이 거기서 읽게 해야 한다(지휘 본부 판단).

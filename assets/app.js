@@ -355,7 +355,7 @@
           <span class="zm">${esc(Z.mean || "")}</span><span class="za"><b>${esc(Z.buy || "")}</b>${esc(Z.hold || "")}</span><span class="zp">${past(st[z.name])}${nd[z.name] ? `<span>나스닥100 ${sgn(nd[z.name].mean, 1, "%")}</span>` : ""}</span></div>`; }).join("")}</div>
       <div class="note">${esc(E.zone_note)} 전체 평균: S&P500 ${st["전체"] ? sgn(st["전체"].mean, 1, "%") : "—"}.</div></div>`;
   }
-  // ---------------------------------------------------------------- 가중치 (data/weights.json · 매주 토요일 점검: 주간·월간·분기)
+  // ---------------------------------------------------------------- 가중치 (data/weights.json · 매주 일요일 점검: 주간 그림자·월 1회 조정·분기 구조)
   const LVL = { weekly: "주간", monthly: "월간", quarterly: "분기", biweekly: "첫" };
   const TCK = ["fg", "aaii", "vix", "hy", "pc", "margin", "a200", "rsi", "dev"], LQK = ["fed", "nl", "m2", "effr", "hy", "dxy", "margin", "bank", "vol", "nfci", "y10"];
   // 버전에 들어 있는 지표 키(원래 지표 순서 + 새 팩터)
@@ -393,14 +393,50 @@
   }
   function weightsNote(i) {
     const v = verAt(D()[i]); if (!v) return "";
-    return `${short(D()[i])}에 쓰인 가중치는 버전 ${v.v}(${v.from}부터 적용, ${v.by})입니다. 가중치는 매주 토요일 풍향계가 가리킨 방향이 맞았는지 확인해 조정하며(주간·월간·분기), 바뀌면 다음 거래일부터 적용되고 이미 나온 과거 점수는 그대로 둡니다.`;
+    return `${short(D()[i])}에 쓰인 가중치는 버전 ${v.v}(${v.from}부터 적용, ${v.by})입니다. 가중치는 매주 일요일 점검하고 매달 첫 일요일에만 조정하며, 바뀌면 다음 거래일부터 적용되고 이미 나온 과거 점수는 그대로 둡니다.`;
   }
   // 수정판 표기(선생님 결정 2026-11-28): 코멘트 JSON의 revised: [{at: "HH:MM", what: "…"}] — 마감 뒤 늦게 온 정보로 고친 것
   function revLine(cm) {
     const r = (cm && Array.isArray(cm.revised)) ? cm.revised.filter((x) => x && x.at) : [];
     return r.length ? `<div class="note" style="margin:-2px 0 6px;color:#b45309">${r.map((x) => `수정판 ${esc(x.at)} — ${esc(x.what || "")}`).join(" · ")}</div>` : "";
   }
+  // 가중치 점검 카드는 선생님만(2026-12-02 선생님 요청). 비밀번호 원문은 저장소에 두지 않고 PBKDF2 해시만 둔다.
+  // 화면 가림막일 뿐: data/weights.json·WEIGHTS.md는 공개 저장소에 그대로 있다(README '가중치 잠금').
+  const WLOCK = { salt: "SWNVQadDUU9wIr/JAf9IiQ==", iter: 210000, hash: "C1Bl4dF4fJjOEFy1xDItLxIcO1VtOktUjEYtxhWp7LA=" }, WLOCK_KEY = "seoks-wlock-v1";
+  const wUnlocked = () => { try { return localStorage.getItem(WLOCK_KEY) === WLOCK.hash || sessionStorage.getItem(WLOCK_KEY) === WLOCK.hash; } catch (e) { return !!S.wOpen; } };
+  async function wCheck(pw) {
+    const ub = (x) => Uint8Array.from(atob(x), (c) => c.charCodeAt(0));
+    const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(String(pw).normalize("NFC")), "PBKDF2", false, ["deriveBits"]);
+    const bits = new Uint8Array(await crypto.subtle.deriveBits({ name: "PBKDF2", salt: ub(WLOCK.salt), iterations: WLOCK.iter, hash: "SHA-256" }, base, 256));
+    return btoa(String.fromCharCode(...bits)) === WLOCK.hash;
+  }
+  document.addEventListener("submit", async (e) => {
+    if (!e.target || e.target.id !== "wlockf") return;
+    e.preventDefault();
+    const f = e.target, msg = f.querySelector(".wlmsg"), pw = f.querySelector("input[type=password]").value, keep = f.querySelector("input[type=checkbox]").checked;
+    msg.textContent = "확인 중…";
+    if (await wCheck(pw).catch(() => false)) {
+      S.wOpen = true;
+      try { (keep ? localStorage : sessionStorage).setItem(WLOCK_KEY, WLOCK.hash); } catch (er) { /* 저장 안 되는 브라우저는 이번 화면만 */ }
+      render();
+    } else { msg.textContent = "비밀번호가 맞지 않습니다."; f.querySelector("input[type=password]").select(); }
+  });
+  document.addEventListener("click", (e) => {
+    if (!e.target || e.target.id !== "wlockout") return;
+    try { localStorage.removeItem(WLOCK_KEY); sessionStorage.removeItem(WLOCK_KEY); } catch (er) { /* 없음 */ }
+    S.wOpen = false; render();
+  });
   function weightsCard(i) {
+    if (!S.weights || !S.weights.versions) return "";
+    if (!(S.wOpen || wUnlocked())) return `<div class="card sec wts"><h3>가중치 점검 <span class="muted" style="font-weight:600;font-size:13px">· 잠김</span></h3>
+      <form id="wlockf" autocomplete="off" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:6px">
+        <input type="password" inputmode="numeric" placeholder="비밀번호" aria-label="가중치 점검 비밀번호" style="padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px;font-size:15px;width:150px">
+        <button type="submit" style="padding:8px 14px;border:0;border-radius:8px;background:#3b5b99;color:#fff;font-weight:700">열기</button>
+        <label class="muted" style="font-size:13px"><input type="checkbox" checked> 이 기기에서 기억</label>
+        <span class="wlmsg muted" style="font-size:13px"></span></form></div>`;
+    return weightsCardOpen(i);
+  }
+  function weightsCardOpen(i) {
     const W = S.weights; if (!W || !W.versions) return "";
     const d = D()[i], used = verAt(d), v = W.versions[W.versions.length - 1], k = W.versions.length - 1, prev = k > 0 ? W.versions[k - 1] : null;
     const pending = S.latest && v.from > S.latest.date;
@@ -419,8 +455,8 @@
     const revs = R.slice().reverse().slice(0, 8).map((r) => `<tr><td>${r.date}<br><span class="muted">${lv(r.level)} 점검</span></td><td>${r.decision === "변경" ? `<b>변경</b> → v${r.version}` : "유지"}</td><td>${r.direction_note ? `<b>방향:</b> ${esc(r.direction_note)}<br>` : ""}${esc(r.summary || "")}</td></tr>`).join("");
     const dec = (W.rules && W.rules.decider) || {};
     const chk = last && last.check ? Object.entries(last.check).map(([k, c]) => `<span class="wtag">${esc(k.replace(/최근(\d+)주·/, "최근 $1주 신호의 "))} 성적: 순풍 ${esc(String(c["순풍"]).replace("평균 None%", "—"))} · 역풍 ${esc(String(c["역풍"]).replace("평균 None%", "—"))} · 같은 기간 평균 ${c["같은기간_평균%"]}% · 맞힌 횟수(평균 대비) ${esc(c["방향적중_평균대비"])}</span>`).join("") : "";
-    return `<div class="card sec wts"><h3>가중치 점검 <span class="muted" style="font-weight:600;font-size:13px">· 매주 토요일 (주간·월간·분기)</span></h3>
-      <div class="cap">풍향계는 증시의 방향을 미리 맞히려는 지표입니다. 매주 토요일 풍향계가 가리킨 방향이 실제로 맞았는지 확인하고, 신호마다 얼마나 무게를 둘지(가중치)를 조정합니다. 주간은 조금, 매달 첫 토요일(월간)은 더, 분기 첫 달(분기)은 가장 크게 움직일 수 있습니다. 결정은 가장 최신 Claude 모델${dec.name ? `(지금 ${esc(dec.name)})` : ""}이, 적용은 Claude Opus가 합니다. 새 팩터를 넣거나 빼는 일은 Fable 2명·Opus 3명 위원회가 합의한 것만 반영합니다. 바뀌면 다음 거래일부터 적용되고, 이미 나온 과거 점수는 그대로입니다.</div>
+    return `<div class="card sec wts"><h3>가중치 점검 <span class="muted" style="font-weight:600;font-size:13px">· 매주 일요일 (주간 점검 · 월 1회 조정 · 분기 구조)</span> <button id="wlockout" type="button" class="muted" style="float:right;border:0;background:none;font-size:12px;cursor:pointer">잠그기</button></h3>
+      <div class="cap">풍향계는 증시의 방향을 미리 맞히려는 지표입니다. 매주 일요일 풍향계가 가리킨 방향이 실제로 맞았는지 확인합니다. 주간은 바꾸지 않고 목표만 그림자로 기록하고, 가중치는 매달 첫 일요일 한 번 목표 쪽으로 λ=n÷(n+20)만큼만 옮깁니다(관문 셋을 모두 넘을 때만). 지표를 넣고 빼는 것은 분기(1·4·7·10월 첫 일요일)에만 합니다. 결정은 가장 최신 Claude 모델${dec.name ? `(지금 ${esc(dec.name)})` : ""}이, 적용은 Claude Opus가 합니다. 새 팩터를 넣거나 빼는 일은 Fable 2명·Opus 3명 위원회가 합의한 것만 반영합니다. 바뀌면 다음 거래일부터 적용되고, 이미 나온 과거 점수는 그대로입니다.</div>
       <div class="wvh"><span class="pill" style="background:#3b5b99">버전 ${v.v}</span><span>${v.from}부터 적용${pending ? " (다음 거래일부터)" : ""} · ${esc(v.by || "")}</span>${last ? `<span class="muted">최근 점검 ${last.date} (${lv(last.level)} · ${last.decision})</span>` : `<span class="muted">아직 점검 전</span>`}${sch && sch.next ? `<span class="muted">다음 점검 ${sch.next} (${lv(sch.next_level)})</span>` : ""}</div>
       ${last && last.direction_note ? `<div class="wsum"><b>방향 점검 (${last.date})</b> ${esc(last.direction_note)}</div>` : ""}
       ${chk ? `<div class="wtags" style="margin:4px 0 6px">${chk}</div>` : ""}

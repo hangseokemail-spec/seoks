@@ -21,6 +21,7 @@
 - `FABLE.md` — 해석·편집 담당(Fable) 지침
 - `scripts/brief.py` — Fable에게 넘길 자료 묶음(`data/raw/brief_<날짜>.json`, 커밋 안 됨)
 - `scripts/check_comments.py` — 코멘트 형식·숫자 대조 검사
+- `scripts/late_fix.py` — 8-b 직전, 해석 속 VIX·10년물 숫자를 06:20 다시 만든 숫자판 값으로(문장은 그대로, O-hq-12월2일준비 ③)
 - `scripts/export_db.py` — 날짜별 기록 DB `data/db.csv` (구글 시트 'Seoks 날짜별 기록'이 IMPORTDATA로 읽음)
 - `GUIDE.md` — 작업 지침서 개요(원칙·역할·일정·지침서 갱신 규칙). `scripts/guide_export.py`가 GUIDE·DAILY·FABLE·WEIGHTS와 현재 가중치를 한 문서로 묶어 구글 드라이브 'AI › 증시현황판'에 올림(바뀔 때마다 새 판, 이전 판은 '지난 판' 폴더). 기록은 `data/guide_sync.json`
 - `data/factors.json` · `scripts/factors.py` — 새 팩터 등록부(관찰 → 사용 → 뺌)와 계산(공개 지연 반영, 최근 3년 위치 5등분 점수, 장기 성적). 원자료는 GitHub 작업 factors·매일 수집이 FRED에서 받음(`data/factors/`, 장기 지수 `data/hist/index_long.json`)

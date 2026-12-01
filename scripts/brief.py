@@ -261,6 +261,11 @@ def main():
             e = {"이름": nm, "종가": r.get("close"), "등락%": r.get("chg"), "최근6일": sp}
             if k == "us10y":
                 e = {"이름": nm, "금리%": r.get("close"), "전일대비_bp": r.get("chg_bp"), "최근6일": sp, "비고": r.get("obs_note")}
+            if r.get("asof"):
+                e["기준일"] = r["asof"]   # 실제 관측일(O-hq-12월2일준비 ③)
+            if k == "vix" and r.get("final") is False:
+                e["비고"] = "마감 직후 값(최종값 16:15 ET 전) — 06:20 회차가 최종값으로 다시 만든다"
+
             elif len(sp) >= 2 and sp[0]:
                 e["5거래일_등락%"] = round((sp[-1] / sp[0] - 1) * 100, 2)
             idx[k] = e

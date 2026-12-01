@@ -114,6 +114,58 @@ def naver_foreign(code):
     return s.sort_index()
 
 
+def yahoo_daily(sym, rng="10d"):
+    """야후 일봉 {미국 날짜: 종가}와 meta. 숫자판 표시 보정에만 쓴다(점수 원천은 그대로) — O-hq-12월2일준비 ③."""
+    last = None
+    for host in ("query2", "query1"):
+        try:
+            d = json.loads(http(f"https://{host}.finance.yahoo.com/v8/finance/chart/{urllib.request.quote(sym)}?range={rng}&interval=1d", timeout=20, tries=2))
+            r = d["chart"]["result"][0]
+            et = dt.timezone(dt.timedelta(hours=-5))
+            q = r["indicators"]["quote"][0].get("close") or []
+            out = {pd.Timestamp(dt.datetime.fromtimestamp(t, et).date()): float(c) for t, c in zip(r.get("timestamp") or [], q) if c is not None}
+            return pd.Series(out).sort_index(), r.get("meta") or {}
+        except Exception as e:  # noqa
+            last = e
+    raise RuntimeError(f"야후 {sym} 실패: {last}")
+
+
+def vix_final_ts(day):
+    """그 미국 날짜 VIX 최종값 시각(16:15 ET, 서머타임 반영)의 UTC epoch."""
+    d = day.date() if hasattr(day, "date") else day
+    mar = dt.date(d.year, 3, 8); mar += dt.timedelta(days=(6 - mar.weekday()) % 7)
+    nov = dt.date(d.year, 11, 1); nov += dt.timedelta(days=(6 - nov.weekday()) % 7)
+    off = -4 if mar <= d < nov else -5
+    return dt.datetime(d.year, d.month, d.day, 16, 15, tzinfo=dt.timezone(dt.timedelta(hours=off))).timestamp()
+
+
+VIX_INFO = {}   # 숫자판 표시용: 마지막 날 VIX가 최종값(16:15 ET 뒤)인가·원천
+
+
+def vix_finalize(s):
+    """네이버 VIX 마지막 값이 마감 직후 값(12/1: 21.82, 최종 21.96)일 수 있다 — 야후 ^VIX가 그 날짜 최종값(regularMarketTime ≥ 16:14 ET)이면 그 값으로.
+    지난 날짜는 야후 일봉 종가와 0.3% 넘게 다를 때만 바꾼다."""
+    try:
+        y, meta = yahoo_daily("^VIX")
+    except Exception as ex:  # noqa: BLE001
+        print(f"  야후 VIX 실패(네이버 값 그대로): {ex}")
+        VIX_INFO.update({"final": None, "src": "네이버"})
+        return s
+    s = s.copy()
+    last = s.index[-1]
+    mt, mp = meta.get("regularMarketTime"), meta.get("regularMarketPrice")
+    fin = bool(mt) and mt >= vix_final_ts(last) - 60
+    if fin and mp and last in y.index:
+        y.loc[last] = float(mp)
+    for d in s.index[-5:]:
+        if d in y.index and (d != last or fin) and abs(y[d] / s[d] - 1) > 0.003:
+            print(f"  VIX {d:%Y-%m-%d} 네이버 {s[d]} → 야후 최종 {y[d]:.2f}")
+            s.loc[d] = round(float(y[d]), 2)
+    VIX_INFO.update({"final": fin, "src": "야후 ^VIX 최종값" if fin else "네이버(최종값 전일 수 있음)",
+                     "market_time": dt.datetime.fromtimestamp(mt, dt.timezone(dt.timedelta(hours=9))).strftime("%m-%d %H:%M KST") if mt else None})
+    return s
+
+
 def naver_kospi():
     x = http("https://fchart.stock.naver.com/sise.nhn?symbol=KOSPI&timeframe=day&count=1500&requestType=0").decode("euc-kr")
     rows = re.findall(r'data="(\d{8})\|[^|]*\|[^|]*\|[^|]*\|([^|]*)\|', x)
@@ -314,6 +366,7 @@ def build_series():
     F = {s: fred(s) for s in LAG}
     idx = {k: naver_foreign(c) for k, c in
            [("spx", ".INX"), ("ixic", ".IXIC"), ("dji", ".DJI"), ("ndx", ".NDX"), ("vix", ".VIX"), ("dxy", ".DXY")]}
+    idx["vix"] = vix_finalize(idx["vix"])
     kospi = naver_kospi()
     spy = finviz_quote("SPY")
     vti = finviz_quote("VTI")
@@ -573,13 +626,29 @@ def build_board(date, df):
             return None
         return {"close": rnd(s.iloc[-1], n), "chg": rnd((s.iloc[-1] / s.iloc[-2] - 1) * 100, 2),
                 "spark": [rnd(x, n) for x in s.iloc[-6:].values]}
-    y = df["us10y"].dropna().loc[:date]
+    # 10년물 표시(O-hq-12월2일준비 ③, 12/1 '11/27 4.85' 사고 — FRED DGS10은 하루 늦게(16:15 ET) 올라와 06:05에는 이틀 전 값):
+    # 숫자판은 야후 ^TNX 그날 종가, 안 되면 FRED DGS10 원값(공개 지연 없이 관측일 그대로). asof = 실제 관측일. 점수(lq_y10)는 FRED 그대로.
+    us10y = None
+    try:
+        t, _ = yahoo_daily("^TNX", "1mo")
+        t = t.loc[:date]
+        if len(t) >= 2 and t.index[-1] >= date - pd.Timedelta(days=4):
+            us10y = {"close": rnd(t.iloc[-1], 2), "chg_bp": rnd((t.iloc[-1] - t.iloc[-2]) * 100, 0), "spark": [rnd(x, 2) for x in t.iloc[-6:].values],
+                     "asof": f"{t.index[-1]:%Y-%m-%d}", "src": "야후 ^TNX", "obs_note": f"야후 ^TNX {t.index[-1]:%m/%d} 종가"}
+    except Exception as ex:  # noqa: BLE001
+        print(f"  야후 10년물 실패(FRED로): {ex}")
+    if us10y is None:
+        y = fred("DGS10").loc[:date].dropna()
+        us10y = {"close": rnd(y.iloc[-1], 2), "chg_bp": rnd((y.iloc[-1] - y.iloc[-2]) * 100, 0), "spark": [rnd(x, 2) for x in y.iloc[-6:].values],
+                 "asof": f"{y.index[-1]:%Y-%m-%d}", "src": "FRED DGS10", "obs_note": f"FRED DGS10 {y.index[-1]:%m/%d} 관측값"}
+    vix = ix("vix")
+    if vix:
+        vix.update({"asof": f"{df['vix'].dropna().loc[:date].index[-1]:%Y-%m-%d}", "final": VIX_INFO.get("final"), "src": VIX_INFO.get("src"),
+                    "src_time": VIX_INFO.get("market_time")})
     board = {
         "date": key, "generated": dt.datetime.now(dt.timezone(dt.timedelta(hours=9))).strftime("%Y-%m-%d %H:%M KST"),
         "indices": {"spx": ix("spx"), "ixic": ix("ixic"), "dji": ix("dji"), "ndx": ix("ndx"), "kospi": ix("kospi"),
-                    "vix": ix("vix"), "dxy": ix("dxy", 3),
-                    "us10y": {"close": rnd(y.iloc[-1], 2), "chg_bp": rnd((y.iloc[-1] - y.iloc[-2]) * 100, 0),
-                              "spark": [rnd(x, 2) for x in y.iloc[-6:].values], "obs_note": "FRED DGS10, 전일 기준"}},
+                    "vix": vix, "dxy": ix("dxy", 3), "us10y": us10y},
         "breadth": breadth, "prev": prev, "nh_total": len(nh), "excluded": excl,
         "top40": top, "sectors": sectors, "features": feats, "nh_sp500": sum(1 for r in clean if r["sp"]), "nh_list": nh_list,
         "sector_perf": sector_perf, "ind_top": inds[:5], "ind_bottom": inds[-5:][::-1],

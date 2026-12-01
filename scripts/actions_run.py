@@ -67,6 +67,21 @@ def collect(extra):
     return rc
 
 
+def late_refresh(us, bpath):
+    """숫자판이 VIX 최종값 시각(16:15 ET + 2분) 전에 만들어졌고 지금은 그 뒤면 True(그날 한 번만 — 다시 만들면 generated가 그 뒤가 된다)."""
+    from zoneinfo import ZoneInfo
+    ny = ZoneInfo('America/New_York')
+    fin = dt.datetime.combine(us, dt.time(16, 17), tzinfo=ny)
+    if dt.datetime.now(dt.timezone.utc) < fin:
+        return False
+    try:
+        g = json.load(open(bpath, encoding='utf-8')).get('generated', '')
+        made = dt.datetime.strptime(g[:16], '%Y-%m-%d %H:%M').replace(tzinfo=KST)
+    except Exception:
+        return False
+    return made < fin and dt.datetime.now(dt.timezone.utc) - fin < dt.timedelta(hours=2)
+
+
 def auto(extra):
     """시간 예약 수집(화~토 06:02 KST, 예비 07:00 KST). Claude 예약이 한도에 걸려도 숫자는 갱신되게 한다(core/PLAN.md 3-1절).
     - 미국 날짜(us) = 한국 날짜 - 1일. 미국 휴장이면 아무것도 하지 않는다.
@@ -93,6 +108,12 @@ def auto(extra):
 
     if not usday.is_trading(us):
         res.update({'action': 'skip', 'reason': f'미국 휴장({usday.holiday_name(us) or "주말"})'})
+    elif have() and late_refresh(us, bpath):
+        # O-hq-12월2일준비 ③(12/1 숫자판 VIX 21.82·10년물 4.85 — 06:05 숫자판이 VIX 최종값(16:15 ET)·FRED 공개 전):
+        # 최종값 시각 뒤 첫 회차(06:20)가 숫자판을 한 번 다시 만든다. 06:28:30 숫자판 푸시 전에 끝난다(1~2분).
+        rc = collect(['--force-board'])
+        res.update({'action': 'refresh', 'reason': 'VIX 최종값(16:15 ET) 뒤 숫자판 다시 만들기', 'rc': rc, 'ok': rc == 0 and have()})
+        run(['scripts/toss_shadow.py'])
     elif have():
         print(json.dumps({'action': 'skip', 'reason': '이미 수집됨', 'us_date': us.isoformat(), 'slot': slot}, ensure_ascii=False))
         run(['scripts/toss_shadow.py'])   # 토스(06:20)·한투(06:25)는 첫 수집 뒤에 오므로 뒤 회차에서도 그림자 기록(바뀐 것 없으면 안 씀)

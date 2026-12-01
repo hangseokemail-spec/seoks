@@ -1,15 +1,16 @@
+# 2026-11-28부터 아마존 서버(core/runner)가 대신 돌림 — 깃허브 복구 뒤에도 켜지 말 것
 name: 열쇠가 필요한 일 (수집·알림·열쇠 확인)
 # 예약 작업 세션은 열쇠를 갖지 않는다. 세션이 .github/triggers/<일> 파일에 "인자 시각"을 써서 푸시하면 이 작업이 GitHub 비밀값으로 돌린다.
 # 매일 수집(auto)은 시간 예약(화~토 06:05부터 여러 번)과 아침 해설 작업의 auto 신호 중 먼저 온 쪽이 한 번 한다(이미 받았으면 건너뜀).
 # 웹 지표(data/manual.json)만 바뀌어 푸시되면 점수만 다시 계산한다(recalc = collect.py --no-board).
 on:
-  schedule:
-    # GitHub 시간 예약은 몇 분~몇 시간 늦거나 건너뛸 때가 있다(11/27 06:02 예약이 12:29에 돎, 11/28은 06:29까지 시작 안 함).
-    # 그래서 여러 번 걸고(이미 받았으면 몇 초 만에 건너뜀), 아침 해설 작업도 시작하자마자 .github/triggers/auto로 깨운다.
-    - cron: '5,20,35,50 21 * * 1-5'   # UTC 월~금 21:05·20·35·50 = 한국 화~토 06:05·06:20·06:35·06:50
-    - cron: '10,40 22 * * 1-5'        # 한국 07:10·07:40 (예비)
-  push:
-    paths: ['.github/triggers/auto', '.github/triggers/collect', '.github/triggers/notify', '.github/triggers/check', '.github/triggers/factors', 'data/manual.json']
+#  schedule:
+#    # GitHub 시간 예약은 몇 분~몇 시간 늦거나 건너뛸 때가 있다(11/27 06:02 예약이 12:29에 돎, 11/28은 06:29까지 시작 안 함).
+#    # 그래서 여러 번 걸고(이미 받았으면 몇 초 만에 건너뜀), 아침 해설 작업도 시작하자마자 .github/triggers/auto로 깨운다.
+#    - cron: '5,20,35,50 21 * * 1-5'   # UTC 월~금 21:05·20·35·50 = 한국 화~토 06:05·06:20·06:35·06:50
+#    - cron: '10,40 22 * * 1-5'        # 한국 07:10·07:40 (예비)
+#  push:
+#    paths: ['.github/triggers/auto', '.github/triggers/collect', '.github/triggers/notify', '.github/triggers/check', '.github/triggers/factors', 'data/manual.json']
   workflow_dispatch:
     inputs:
       job:

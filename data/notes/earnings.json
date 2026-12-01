@@ -97,6 +97,17 @@
   "url": "https://finviz.com/news/395084/darden-restaurants-reports-fiscal-2027-first-quarter-results-declares-quarterly-dividend-and-reaffirms-fiscal-2027-outlook",
   "checked": "2026-11-27"
  },
+ "LYV": {
+  "period": "2026년 3분기(9월 마감)",
+  "date": null,
+  "facts": [
+   "3Q 매출 101억 달러(전년 대비 +19%)",
+   "올해 해외 시장 관객 수가 미국을 앞섬"
+  ],
+  "src": "Live Nation 3Q 2026 실적 발표 · Music Business Worldwide",
+  "url": "https://musicbusinessworldwide.com/live-nation-generated-10-1b-in-q3-up-19-yoy-as-international-markets-overtook-the-us-in-fan-attendance-this-year",
+  "checked": "2026-12-01"
+ },
  "MRSH": {
   "period": "3분기",
   "date": null,
@@ -118,6 +129,17 @@
   "src": "회사 3Q 실적 발표 (SEC 8-K, 11/4)",
   "url": "https://www.sec.gov/Archives/edgar/data/0000068505/000006850526000041/msiq32026pressrelease.htm",
   "checked": "2026-11-30"
+ },
+ "NDAQ": {
+  "period": "2026년 3분기(9월 마감)",
+  "date": "2026-10-22",
+  "facts": [
+   "3Q 순매출 14.8억 달러(전년 대비 +13~14%), 조정 EPS 1.04달러(예상 1.02달러 웃돎)",
+   "솔루션 매출 12억 달러, 연간 반복 매출(ARR) 34억 달러로 사상 최대"
+  ],
+  "src": "나스닥 3Q 2026 실적 발표(10/22) · Newsquawk · FX News Group",
+  "url": "https://mondovisione.com/news/nasdaq-reports-third-quarter-2026-results-strong-execution-drives-12-billion-20261022/",
+  "checked": "2026-12-01"
  },
  "OMC": {
   "period": "3분기",

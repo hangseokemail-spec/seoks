@@ -27,7 +27,7 @@
   const colLQ = (lab) => LQC[LQ_Z.indexOf(lab)] || "#475569";
   const lvCls = (lab) => { const t = TC_Z.indexOf(lab), l = LQ_Z.indexOf(lab); return t >= 0 ? "tc" + (t + 1) : l >= 0 ? "lq" + (l + 1) : ""; };
   const pill = (lab) => lab ? `<span class="pill ${lvCls(lab)}">${lab}</span>` : `<span class="pill nodata">자료 없음</span>`;
-  const face = (s, cls) => s ? `<img class="face ${cls || ""}" src="assets/face/tc${s}.svg" alt="${TC_Z[s - 1]}">` : "";
+  const face = (s, cls) => s ? `<img class="face ${cls || ""}" src="assets/face/tc${s}.png" alt="${TC_Z[s - 1]}">` : "";
   const n2 = (v, d = 2) => v == null || isNaN(v) ? "—" : Number(v).toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
   const sgn = (v, d = 2, u = "") => v == null || isNaN(v) ? "—" : (v > 0 ? "+" : v < 0 ? "−" : "") + n2(Math.abs(v), d) + u;
   const cls = (v) => v == null ? "flat" : v > 0 ? "up" : v < 0 ? "down" : "flat";
@@ -283,12 +283,44 @@
         <text x="14" y="${y0 + h / 2}" fill="#e6edfb" font-size="${F.ax}" text-anchor="middle" transform="rotate(-90 14 ${y0 + h / 2})">트렌드캐치 점수 →  (낮음 공포 · 높음 광기)</text>
         ${segs}${dots}
         ${first && n > 1 ? `<text x="${X(first.x)}" y="${Y(first.y) + (Y(first.y) > y0 + h - 20 ? -12 : 20)}" fill="#c3cfe8" font-size="${F.t - 1}" text-anchor="middle">${n - 1}주 전</text>` : ""}
-        ${cur ? `<circle cx="${X(cur.x)}" cy="${Y(cur.y)}" r="9.5" fill="#f5cf6a" stroke="#16264a" stroke-width="2.5"><title>${D()[cur.k]}: 트렌드캐치 ${cur.y} / 유동성 ${cur.x}</title></circle>
-          <text x="${X(cur.x) + (curRight ? -14 : 14)}" y="${Y(cur.y) + (Y(cur.y) < y0 + 30 ? 22 : -12)}" fill="#ffe08a" font-size="${F.cur}" font-weight="800" text-anchor="${curRight ? "end" : "start"}" paint-order="stroke" stroke="#16264a" stroke-width="3">${short(D()[cur.k])} (심리 ${cur.y}, 유동성 ${cur.x})</text>` : ""}
+        ${cur ? `${curChip(pts, X, Y, x0, y0, w, h, F)}<circle cx="${X(cur.x)}" cy="${Y(cur.y)}" r="9.5" fill="#f5cf6a" stroke="#16264a" stroke-width="2.5"><title>${D()[cur.k]}: 트렌드캐치 ${cur.y} / 유동성 ${cur.x}</title></circle>` : ""}
       </svg>
       <div class="qlg"><span><i style="background:#6f7fa6"></i>${n - 1}주 전</span><span class="arr">→</span><span><i style="background:#f5cf6a"></i>이번 주</span><span class="muted">· 점이 진해질수록 최근 · 화살표 = 움직인 방향 · 점선 = 중립선 3</span></div>
       <div class="qc"><b>판단 보조</b>${numList((cm && cm.quad) || quadAdvice(pts))}</div></div>`;
   }
+  // 사분면 이번 주 점 이름표: 바탕 있는 칩으로, 지나온 길(직전 점) 반대쪽에 놓아 선과 겹치지 않게(2026-12-02 선생님 "12/1 심리 3.2 유동성 2.9 잘 안 보여")
+  function curChip(pts, X, Y, x0, y0, w, h, F) {
+    // 후보 자리 여러 곳 중 다른 점·궤적 선·구역 이름·'N주 전' 글자와 가장 덜 겹치는 곳에 칩을 놓고, 멀면 가는 선으로 이어 준다
+    const fs = F.cur, n = pts.length, cur = pts[n - 1];
+    // 좁은 화면(휴대폰)은 두 줄로 줄여 궤적을 덜 가린다
+    const two = w < 340, lines = two ? [`심리 ${cur.y}`, `유동성 ${cur.x}`] : [`${short(D()[cur.k])} 심리 ${cur.y} · 유동성 ${cur.x}`];
+    const tw = Math.max(...lines.map((t) => [...t].reduce((a, ch) => a + (ch.charCodeAt(0) >= 0xac00 ? fs * 1.0 : ch === " " ? fs * 0.32 : fs * 0.6), 0)));
+    const lh = fs + 3, cw = Math.round(tw + (two ? 16 : 18)), chh = lines.length * lh + 9, cx = X(cur.x), cy = Y(cur.y);
+    const P = pts.map((p) => [X(p.x), Y(p.y)]);
+    const busy = [[x0, y0, 165, F.z + F.zh + 16], [x0 + w - 150, y0, 150, F.z + F.zh + 16], [x0, y0 + h - F.z - F.zh - 22, 165, F.z + F.zh + 22], [x0 + w - 130, y0 + h - F.z - F.zh - 22, 130, F.z + F.zh + 22]];
+    if (n > 1) { const [fx, fy] = P[0]; busy.push([fx - 26, fy + (fy > y0 + h - 20 ? -26 : 6), 52, 20]); }
+    const segHit = (ax, ay, bx, by, r) => { // 선분이 사각형 r 을 지나는지(표본점 검사)
+      for (let t = 0; t <= 1; t += 0.05) { const x = ax + (bx - ax) * t, y = ay + (by - ay) * t; if (x > r[0] && x < r[0] + r[2] && y > r[1] && y < r[1] + r[3]) return true; } return false; };
+    const ov = (a, b) => Math.max(0, Math.min(a[0] + a[2], b[0] + b[2]) - Math.max(a[0], b[0])) * Math.max(0, Math.min(a[1] + a[3], b[1] + b[3]) - Math.max(a[1], b[1]));
+    let best = null;
+    for (let by = y0 + 4; by + chh <= y0 + h - 4; by += 8) for (let bx = x0 + 4; bx + cw <= x0 + w - 4; bx += 10) {
+      const r = [bx - 5, by - 5, cw + 10, chh + 10];
+      const ex = Math.max(bx, Math.min(bx + cw, cx)), ey = Math.max(by, Math.min(by + chh, cy)), dd = Math.hypot(ex - cx, ey - cy);
+      if (dd < 12) continue;
+      let sc = dd * 0.35;
+      P.forEach(([px, py], m) => { if (m < n - 1 && px > r[0] - 6 && px < r[0] + r[2] + 6 && py > r[1] - 6 && py < r[1] + r[3] + 6) sc += 80; });
+      for (let m = 1; m < n; m++) if (segHit(P[m - 1][0], P[m - 1][1], P[m][0], P[m][1], r)) sc += 30;
+      busy.forEach((q) => { sc += ov(r, q) / 25; });
+      if (!best || sc < best.sc) best = { sc, bx, by };
+    }
+    if (!best) best = { bx: Math.min(x0 + w - 4 - cw, cx + 16), by: Math.max(y0 + 4, cy - 16 - chh) };
+    const { bx, by } = best;
+    const ex = Math.max(bx, Math.min(bx + cw, cx)), ey = Math.max(by, Math.min(by + chh, cy));
+    const far = Math.hypot(ex - cx, ey - cy) > 22;
+    return `<g class="qcur">${far ? `<line class="qcur-ln" x1="${cx}" y1="${cy}" x2="${ex}" y2="${ey}" stroke="#f5cf6a" stroke-width="1.6"/>` : ""}<rect class="qcur-bg" x="${bx}" y="${by}" width="${cw}" height="${chh}" rx="${two ? 9 : chh / 2}" fill="#0f1c38" stroke="#f5cf6a" stroke-width="2"/>
+      ${lines.map((t, k) => `<text class="qcur-tx" x="${bx + cw / 2}" y="${by + 4.5 + lh * k + lh / 2 + fs * 0.36}" fill="#ffe08a" font-size="${fs}" font-weight="800" text-anchor="middle">${t}</text>`).join("")}</g>`;
+  }
+
   function bindQuad(i, cm) {
     const b = $("#qzoom"); if (!b) return;
     b.onclick = (e) => { e.stopPropagation(); S.qzoom = S.qzoom === false; const card = $(".quad"); card.outerHTML = quadrant(i, cm); bindQuad(i, cm); };
@@ -302,8 +334,9 @@
     const zs = S.wind.zones, bounds = zs.map((z) => z.from).concat([100]);
     const arcs = zs.map((z, k) => { const [x1, y1] = pt(bounds[k] + 0.4, r), [x2, y2] = pt(bounds[k + 1] - 0.4, r);
       return `<path d="M${x1},${y1} A${r},${r} 0 0 1 ${x2},${y2}" stroke="${z.color}" stroke-width="${sw}" fill="none" opacity="${v != null && v >= bounds[k] && v < bounds[k + 1] + (k === zs.length - 1 ? 1 : 0) ? 1 : 0.38}"/>`; }).join("");
-    const labs = zs.map((z, k) => { const m = (bounds[k] + bounds[k + 1]) / 2, [x, y] = pt(m, r + sw / 2 + 12);
-      return `<text x="${x}" y="${y + 4}" fill="#dfe7f7" font-size="12" text-anchor="middle">${z.name}</text>`; }).join("");
+    // 구간 이름은 색 띠 안에, 띠를 따라 휘어지게(2026-12-02 선생님 "글자 위치가 영 맘에 안 든다")
+    const labs = zs.map((z, k) => { const [x1, y1] = pt(bounds[k] + 0.4, r), [x2, y2] = pt(bounds[k + 1] - 0.4, r);
+      return `<path id="gz${k}" d="M${x1},${y1} A${r},${r} 0 0 1 ${x2},${y2}" fill="none" stroke="none"/><text class="gz-lab" fill="#ffffff" stroke="#0b1220" stroke-width="3" paint-order="stroke" stroke-linejoin="round" font-size="12.5" font-weight="800" dy="4"><textPath href="#gz${k}" startOffset="50%" text-anchor="middle">${z.name}</textPath></text>`; }).join("");
     const nd = v == null ? "" : (() => { const [x, y] = pt(v, r - sw / 2 - 8); return `<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="#f5f8ff" stroke-width="5" stroke-linecap="round"/><circle cx="${cx}" cy="${cy}" r="10" fill="#f5f8ff"/>`; })();
     return `<svg viewBox="0 0 340 178" width="100%" class="gauge" role="img" aria-label="풍향계 ${v ?? ""}점">${arcs}${labs}
       <text x="${pt(0, r)[0]}" y="${cy + 18}" fill="#98acd0" font-size="11" text-anchor="middle">0</text><text x="${pt(100, r)[0]}" y="${cy + 18}" fill="#98acd0" font-size="11" text-anchor="middle">100</text>${nd}</svg>`;
@@ -1000,20 +1033,103 @@
   }
   async function viewLQ() {
     const i = idxOf(S.date), cm = (await comments(D()[i])) || {}, on = lq2On(i);
-    const byCat = lqCats().map((c) => `<div class="catlb">${c}. ${M.LQ_CAT_EASY[c].name} — ${M.LQ_CATS[c]}</div><div class="grid tg">${tiles("lq", M.lq.filter((m) => m.cat === c), i)}</div>`).join("");
     // 2026-12-02 18:07 선생님 "그래도 11개 지표는 지금처럼 계속 보이게" — 1판 11지표는 접지 않고 그대로, 제목만 바꿈
-    const oldBlock = `<div class="card sec"><h3 class="lqh">${M.lq.length + (mmTile(i) ? 1 : 0)}개 지표${on ? " — 1판 11지표는 계속 계산해 보여 줌(공식 점수에는 12/3부터 안 들어감) + 은행 단기자금 경보" : ""}</h3><div class="cap">타일을 누르면 지난 값 차트와 계산 방법·의미가 나옵니다 · 점수 5 = 풍부, 1 = 경색 · 타일의 % = 가중치 · <a href="/seoks/liq12.html" target="_blank" rel="noopener" style="font-weight:700">12지표 × 나스닥100 차트 보기 →</a></div>${byCat}${mmTile(i)}
-      ${on ? `<div class="note" style="margin-top:8px">1판 11지표 종합(옛 방식): <b>${at("lq_old", i) ?? "—"}</b> · 공식 유동성(2판): <b>${at("lq", i) ?? "—"}</b></div>` : ""}</div>
+    // 2026-12-02 19:15 선생님 "차트 보기가 그냥 12개 지표 자리에 들어가면 좋겠다, 기본은 펴 놓고 접을 수 있게" — 11지표 + SOFR−IORB를 나스닥100과 겹친 차트 카드로
+    const oldBlock = `<details class="card sec lq12" open><summary><h3 class="lqh">${M.lq.length + 1}개 지표 × 나스닥100</h3><span class="lqfold"></span></summary>
+      <div class="lqbar"><label class="lqrg">기간 <select id="lqrange"><option value="252">최근 1년</option><option value="504">최근 2년</option><option value="all">전체</option></select></label></div>
+      <div class="cap">파란 선 = 지표(왼쪽 눈금) · 주황 선 = 나스닥100(오른쪽 눈금) · 점선 = 기준선 · 선 위에 대면 그날 값${on ? " · 1판 11지표는 계속 계산해 보여 줌(공식 점수는 12/3부터 2판)" : ""} · 지표 이름을 누르면 계산 방법</div>
+      ${lqChartCards(i)}
+      ${on ? `<div class="note" style="margin-top:8px">1판 11지표 종합(옛 방식): <b>${at("lq_old", i) ?? "—"}</b> · 공식 유동성(2판): <b>${at("lq", i) ?? "—"}</b></div>` : ""}</details>
       <div class="sec">${heatmap("lq", M.lq, i)}</div>`;
     const p2 = at("lq2_pct", i);
     const top = on ? `<div class="note" style="margin:0 2px 10px"><b>2026-12-03부터 유동성은 '지금 돈이 풀리는 쪽으로 가나'를 3개월 변화로 봅니다(2판).</b> 6개 지표의 3개월 변화가 최근 3년 중 어디쯤인지(백분위)를 평균해 1~5로 바꿉니다.${p2 == null ? "" : ` 오늘 종합은 최근 3년 중 하위 ${n2(p2, 0)}% 자리입니다.`}</div>` : "";
     const newBlock = on ? `<div class="card sec"><h3 class="lqh">2판 6지표 — 공식 유동성 점수</h3><div class="cap">값 = 3개월(60영업일) 사이 변화 · 점수 1~5 = 그 변화가 최근 3년 중 어디쯤인가(돈이 풀리는 쪽이 5) · 비중은 모두 같음(16.7%) · 자료: FRED</div><div class="grid tg">${lq2Tiles(i)}</div></div>` : "";
-    $("#view").innerHTML = `${top}${mmCard(i)}<div class="grid g2">${compositeCard("lq", i, cm)}${catCards(i)}</div>
+    $("#view").innerHTML = `${top}<div class="grid g2">${compositeCard("lq", i, cm)}${catCards(i)}</div>
       ${pointsBlock("유동성 코멘트", asPoints(cm.lq_points, cm.lq), "lq")}
       <div class="note" style="margin:8px 2px 0">심리 × 유동성 사분면은 <button class="lnk" data-go="tc">트렌드캐치 탭</button>과 <button class="lnk" data-go="wind">풍향계 탭</button>에 있습니다.</div>
       ${newBlock}${oldBlock}
       ${corrBlock("lq")}${analysisBlock("lq")}`;
-    bindInfo(); bindGo(); bindHeat(); bindCorr("lq", i); drawMini("lq", i); bindAnalysis("lq"); drawMM(i);
+    bindInfo(); bindGo(); bindHeat(); bindCorr("lq", i); drawMini("lq", i); bindAnalysis("lq"); drawLQCharts(i);
+  }
+  // ---- 유동성 12지표 × 나스닥100 차트 카드(유동성 탭 '12개 지표' 자리, /seoks/liq12.html과 같은 그림)
+  const MM_DESC = "국채를 맡기고 하룻밤 돈을 빌리는 금리(SOFR)에서, 은행이 연준에 돈을 맡기면 받는 이자(IORB)를 뺀 값입니다. 0 아래면 은행에 현금이 넉넉하다는 뜻, 0 위로 올라 며칠 이어지면 은행 시스템에 현금이 빠듯하다는 경고입니다. 월말·분기말에는 하루이틀 튀기도 합니다.";
+  const LQ_REFS = { fed: [0], nl: [0], m2: [0], effr: [0], hy: [], dxy: [0], margin: [0], bank: [0], vol: [100], nfci: [0], y10: [], mm: [0, 10] };
+  function lqChartCards(i) {
+    const j = i - 5;
+    const card = (m) => {
+      const s = at("s_lq_" + m.key, i), r = s == null ? null : Math.min(5, Math.max(1, Math.round(s)));
+      const v = at("lq_" + m.key, i), v0 = at("lq_" + m.key, j), d = v == null || v0 == null ? null : v - v0;
+      const ob = obsFor("lq", m.key, i), obTxt = ob && ob !== D()[i] ? `<span class="ob">${short(ob)} 기준</span>` : "";
+      const chg = d == null ? "—" : d === 0 ? "변화 없음" : `<span class="${d > 0 ? "up" : "down"}">${sgn(d, m.dec)}${m.unit}</span>`;
+      return `<div class="tile lqcc ${r ? `band lq${r}` : "stale"}"><div class="lqh4 click" data-info="lq:${m.key}">${m.name} <span class="w">비중 ${fmtW(wOf("lq", m.key, i))}%</span></div>
+        <div class="lqmean">${esc(m.desc || "")}</div>
+        <div class="lqnow"><span class="v num">${rawFmt("lq", m, i)}</span>${obTxt}${r ? `<span class="pill lq${r}">${r} ${M.LQ_LABELS[r]}</span>` : ""}<span class="lqchg">1주 전보다 ${chg}</span></div>
+        <div class="lqch" data-col="lq_${m.key}" data-dec="${m.dec}" data-unit="${m.unit}" data-ref="${m.key}" data-nm="${esc(m.short || m.name)}"></div></div>`;
+    };
+    const cats = lqCats().map((c) => `<div class="catlb">${c}. ${M.LQ_CAT_EASY[c].name} — ${M.LQ_CATS[c]}</div><div class="grid lqcg">${M.lq.filter((m) => m.cat === c).map(card).join("")}</div>`).join("");
+    const mv = at("mm_sofr_iorb", i), m5 = at("mm_sofr_iorb_5d", i), m0 = at("mm_sofr_iorb", j);
+    if (mv == null) return cats;
+    const b = m5 ?? mv, lv = b < 0 ? 0 : b < 10 ? 1 : 2, cls = ["lq4", "lq2", "lq1"][lv];
+    const dd = new Date(D()[i] + "T00:00:00"), last = new Date(dd.getFullYear(), dd.getMonth() + 1, 0).getDate();
+    const edge = dd.getDate() <= 1 || dd.getDate() >= last - 2 ? `<span class="ob">월말 효과 가능</span>` : "";
+    const md = m0 == null ? null : mv - m0, mchg = md == null ? "—" : md === 0 ? "변화 없음" : `<span class="${md > 0 ? "down" : "up"}">${sgn(md, 0)}bp</span>`;
+    return cats + `<div class="catlb">E. 은행 단기자금 — 점수에는 안 들어가고 경보로만 봅니다</div><div class="grid lqcg"><div class="tile lqcc band ${cls}">
+      <div class="lqh4">SOFR − IORB <span class="w">bp · 점수 밖</span></div><div class="lqmean">${MM_DESC}</div>
+      <div class="lqnow"><span class="v num">${sgn(mv, 0)}bp</span>${edge}<span class="pill ${cls}">${["평온", "빠듯", "경색 신호"][lv]}${m5 == null ? "" : ` · 5일 평균 ${sgn(m5, 1)}bp`}</span><span class="lqchg">1주 전보다 ${mchg}</span></div>
+      <div class="lqch" data-col="mm_sofr_iorb" data-dec="0" data-unit="bp" data-ref="mm" data-nm="SOFR−IORB"></div></div></div>`;
+  }
+  function drawLQCharts(i) {
+    const fold = $("#view .lq12");
+    if (fold && !fold.dataset.tg) { fold.dataset.tg = 1; fold.addEventListener("toggle", () => { if (fold.open) drawLQCharts(i); }); }
+    const sel = $("#lqrange");
+    if (sel) { sel.value = S.lqRange || "504"; sel.onchange = () => { S.lqRange = sel.value; drawLQCharts(i); }; }
+    const range = S.lqRange || "504", st = range === "all" ? 0 : Math.max(0, i + 1 - +range);
+    const ds = D().slice(st, i + 1), ns = ds.map((_, k) => at("ndx", st + k));
+    const NS = "http://www.w3.org/2000/svg";
+    const mk = (tag, a, p) => { const e = document.createElementNS(NS, tag); for (const k in a) e.setAttribute(k, a[k]); if (p) p.appendChild(e); return e; };
+    const ticks = (lo, hi, n) => { if (lo === hi) { lo -= 1; hi += 1; } const raw = (hi - lo) / n, p = Math.pow(10, Math.floor(Math.log10(raw))), q = raw / p, step = (q >= 5 ? 10 : q >= 2 ? 5 : q >= 1 ? 2 : 1) * p;
+      const o = []; for (let x = Math.floor(lo / step) * step; x <= Math.ceil(hi / step) * step + step / 2; x += step) o.push(+x.toFixed(10)); return o; };
+    const tt = (t) => Math.abs(t) >= 1000 ? (t / 1000).toLocaleString("ko-KR", { maximumFractionDigits: 1 }) + "K" : (+t.toFixed(3)).toString();
+    $("#view").querySelectorAll(".lqch").forEach((box) => {
+      box.replaceChildren();
+      const col = box.dataset.col, dec = +box.dataset.dec, unit = box.dataset.unit, refs = LQ_REFS[box.dataset.ref] || [];
+      const vs = ds.map((_, k) => at(col, st + k)), vv = vs.filter((x) => x != null).concat(refs), nn = ns.filter((x) => x != null);
+      if (!vv.length || !nn.length) { box.textContent = "자료 없음"; return; }
+      const W = Math.max(260, box.clientWidth), H = 190, m = { t: 8, r: 44, b: 20, l: 44 };
+      const yt = ticks(Math.min(...vv), Math.max(...vv), 4), nt = ticks(Math.min(...nn), Math.max(...nn), 4);
+      const X = (k) => m.l + (ds.length > 1 ? k / (ds.length - 1) : 0) * (W - m.l - m.r);
+      const Y = (v) => H - m.b - (v - yt[0]) / (yt[yt.length - 1] - yt[0]) * (H - m.t - m.b);
+      const YN = (v) => H - m.b - (v - nt[0]) / (nt[nt.length - 1] - nt[0]) * (H - m.t - m.b);
+      const svg = mk("svg", { viewBox: `0 0 ${W} ${H}`, width: "100%", height: H, role: "img", "aria-label": `${box.dataset.nm}와 나스닥100 추이` }, box);
+      yt.forEach((t) => { mk("line", { x1: m.l, x2: W - m.r, y1: Y(t), y2: Y(t), stroke: "#2a3f6b" }, svg); mk("text", { x: m.l - 6, y: Y(t) + 4, "text-anchor": "end", fill: "#98acd0", "font-size": 11 }, svg).textContent = tt(t); });
+      nt.forEach((t) => { mk("text", { x: W - m.r + 6, y: YN(t) + 4, "text-anchor": "start", fill: "#98acd0", "font-size": 11 }, svg).textContent = tt(t); });
+      refs.forEach((r) => mk("line", { x1: m.l, x2: W - m.r, y1: Y(r), y2: Y(r), stroke: "#8ea3cc", "stroke-dasharray": "4 3" }, svg));
+      const nx = W < 380 ? 3 : 5;
+      for (let q = 0; q < nx; q++) { const k = Math.round(q * (ds.length - 1) / (nx - 1)); mk("text", { x: X(k), y: H - 4, "text-anchor": q === 0 ? "start" : q === nx - 1 ? "end" : "middle", fill: "#98acd0", "font-size": 11 }, svg).textContent = ds[k].slice(2, 7).replace("-", "."); }
+      const path = (arr, f) => { let d = "", pen = false; arr.forEach((v, k) => { if (v == null) { pen = false; return; } d += (pen ? "L" : "M") + X(k).toFixed(1) + " " + f(v).toFixed(1); pen = true; }); return d; };
+      mk("path", { d: path(ns, YN), fill: "none", stroke: "#ff9d5c", "stroke-width": 1.4, opacity: 0.85 }, svg);
+      mk("path", { d: path(vs, Y), fill: "none", stroke: "#6ea8ff", "stroke-width": 2.2 }, svg);
+      const vl = mk("line", { y1: m.t, y2: H - m.b, stroke: "#8ea3cc", visibility: "hidden" }, svg);
+      const dv = mk("circle", { r: 3.5, fill: "#6ea8ff", visibility: "hidden" }, svg), dn = mk("circle", { r: 3, fill: "#ff9d5c", visibility: "hidden" }, svg);
+      const tip = document.createElement("div"); tip.className = "lqtip"; tip.hidden = true; box.appendChild(tip);
+      const hit = mk("rect", { x: m.l, y: m.t, width: W - m.l - m.r, height: H - m.t - m.b, fill: "transparent" }, svg);
+      const show = (ev) => {
+        const rc = svg.getBoundingClientRect(), px = (ev.clientX - rc.left) * (W / rc.width);
+        const k = Math.max(0, Math.min(ds.length - 1, Math.round((px - m.l) / (W - m.l - m.r) * (ds.length - 1)))), cx = X(k);
+        vl.setAttribute("x1", cx); vl.setAttribute("x2", cx); vl.setAttribute("visibility", "visible");
+        if (vs[k] != null) { dv.setAttribute("cx", cx); dv.setAttribute("cy", Y(vs[k])); dv.setAttribute("visibility", "visible"); } else dv.setAttribute("visibility", "hidden");
+        if (ns[k] != null) { dn.setAttribute("cx", cx); dn.setAttribute("cy", YN(ns[k])); dn.setAttribute("visibility", "visible"); } else dn.setAttribute("visibility", "hidden");
+        tip.replaceChildren();
+        const a = document.createElement("div"); a.className = "d"; a.textContent = ds[k];
+        const b = document.createElement("div"); b.textContent = `${box.dataset.nm} ${vs[k] == null ? "—" : (+vs[k]).toFixed(dec)}${unit ? " " + unit : ""}`;
+        const c = document.createElement("div"); c.textContent = `나스닥100 ${ns[k] == null ? "—" : Math.round(ns[k]).toLocaleString("ko-KR")}`;
+        tip.append(a, b, c); tip.hidden = false;
+        const bw = box.clientWidth, tw = tip.offsetWidth, left = cx / W * bw;
+        tip.style.left = Math.max(0, Math.min(bw - tw, left + 10 + tw > bw ? left - tw - 10 : left + 10)) + "px";
+      };
+      const hide = () => { tip.hidden = true; vl.setAttribute("visibility", "hidden"); dv.setAttribute("visibility", "hidden"); dn.setAttribute("visibility", "hidden"); };
+      hit.addEventListener("pointermove", show); hit.addEventListener("pointerdown", show); hit.addEventListener("pointerleave", hide);
+    });
   }
   function bindHeat() { $("#view").querySelectorAll(".hm .cl[data-d]").forEach((c) => c.onclick = () => setDate(c.dataset.d)); }
   function bindGo() { $("#view").querySelectorAll("[data-go]").forEach((x) => x.onclick = (e) => { e.stopPropagation(); goTab(x.dataset.go); }); }

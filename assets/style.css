@@ -698,3 +698,30 @@ table.st.one.t40 th:nth-child(1){width:2.2em}table.st.one.t40 th:nth-child(2){wi
   .face.ftile{width:28px;height:28px;top:8px;right:8px;transform:none}
   .face.fbig{width:56px;height:56px}
 }
+
+/* ---- 유동성 12지표 × 나스닥100 차트 카드(2026-12-02 선생님 "12개 지표 자리에 차트") ---- */
+.lq12 .mh{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.lqrg{font-size:12.5px;color:var(--muted)}
+.lqrg select{font:inherit;margin-left:6px;padding:3px 8px;border-radius:8px;background:var(--card2);color:var(--text);border:1px solid var(--line2)}
+.lqcg{grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr))}
+.tile.lqcc{cursor:default;display:flex;flex-direction:column;gap:5px}
+.tile.lqcc:hover{background:var(--card2)}
+.lqh4{font-size:15px;font-weight:800;color:var(--text);cursor:pointer}
+.lqh4 .w{font-size:11.5px;font-weight:500;color:var(--muted);margin-left:6px}
+.lqmean{font-size:12.5px;line-height:1.55;color:var(--sub)}
+.lqnow{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}
+.lqnow .v{font-size:24px;font-weight:800}
+.lqnow .ob{font-size:11px;font-weight:700;color:#ffd58a;background:rgba(245,207,106,.12);border-radius:4px;padding:1px 6px}
+.lqchg{font-size:12px;color:var(--muted)}
+.lqch{position:relative;width:100%;min-height:190px}
+.lqch svg{display:block;overflow:visible}
+.lqtip{position:absolute;top:4px;pointer-events:none;background:#0f1c38;border:1px solid #3a5890;border-radius:8px;padding:6px 9px;font-size:12px;line-height:1.5;white-space:nowrap;color:#e6edfb;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+.lqtip .d{color:#98acd0}
+.catlb,.cat .cn{color:#ffd58a}
+.gz-lab{pointer-events:none}
+details.lq12>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:8px}
+details.lq12>summary::-webkit-details-marker{display:none}
+details.lq12>summary h3{margin:0}
+.lqfold::after{content:"접기 ▲";font-size:12.5px;font-weight:700;color:var(--muted);border:1px solid var(--line2);border-radius:999px;padding:3px 10px}
+details.lq12:not([open])>summary .lqfold::after{content:"펼치기 ▼"}
+.lqbar{display:flex;justify-content:flex-end;margin:6px 0 2px}

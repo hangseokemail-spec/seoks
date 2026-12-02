@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="광기">
+  <circle cx="32" cy="34" r="28.5" fill="none" stroke="#ffffff" stroke-width="2" opacity=".9"/>
+  <circle cx="32" cy="34" r="26" fill="#ff5a5f" stroke="#1b1b1b" stroke-width="3"/>
+  <g stroke="#1b1b1b" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M32 1.5c5.5 4.5 7.5 8 7.5 11.5a7.5 7.5 0 0 1-15 0c0-2.5 1-4.2 2.8-5.8.4 2 1.2 3 2.4 3.6-.5-3.3.3-6.3 2.3-9.3z" fill="#ffd21f" stroke-width="2.5"/>
+    <path d="M21.0 19.9L23.6 25.9L30.1 26.5L25.2 30.9L26.6 37.3L21.0 33.9L15.4 37.3L16.8 30.9L11.9 26.5L18.4 25.9z" fill="#ffe94d" stroke-width="2"/>
+    <path d="M43.0 19.9L45.6 25.9L52.1 26.5L47.2 30.9L48.6 37.3L43.0 33.9L37.4 37.3L38.8 30.9L33.9 26.5L40.4 25.9z" fill="#ffe94d" stroke-width="2"/>
+    <path d="M17 41.5h30q0 12-15 12t-15-12z" fill="#1b1b1b" stroke-width="3"/>
+    <path d="M29 47h13v8a6.5 6.5 0 0 1-13 0z" fill="#ff9ec4" stroke-width="2.5"/>
+    <path d="M35.5 48v5.5" fill="none" stroke-width="2"/>
+  </g>
+</svg>

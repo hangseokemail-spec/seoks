@@ -1,8 +1,8 @@
 /* Seoks 증시현황판 */
 (() => {
   const M = window.META;
-  const TCC = ["#3b82f6", "#8ab8f2", "#94a3b8", "#f59e6b", "#ef4444"];
-  const LQC = ["#b45309", "#f2b84b", "#94a3b8", "#5fd3b0", "#0fb9a5"];
+  const TCC = ["#4d8dff", "#5ee0ff", "#8493ab", "#ff9f45", "#ff5a5f"];   // 2026-12-02 색·글씨 협의(Fable) — 밝은 화면(Bridge)은 허브 desk/wind.js가 따로 맞춤
+  const LQC = ["#d9691e", "#ffc21f", "#8493ab", "#8ff5e6", "#22d3ee"];
   const TC_Z = ["공포", "불안", "중립", "과열", "광기"];
   const LQ_Z = ["경색", "긴축", "중립", "우호", "풍부"];
   const SECTOR_COL = { "헬스케어": "#e0679b", "금융": "#4f8ef7", "기술": "#7dd3fc", "필수소비재": "#fbbf24", "산업재": "#6ee7a0",
@@ -25,7 +25,9 @@
   const labelLQ = (x) => x == null ? null : x >= 4.5 ? "풍부" : x >= 3.5 ? "우호" : x >= 2.5 ? "중립" : x >= 1.5 ? "긴축" : "경색";
   const colTC = (lab) => TCC[TC_Z.indexOf(lab)] || "#475569";
   const colLQ = (lab) => LQC[LQ_Z.indexOf(lab)] || "#475569";
-  const pill = (lab, col) => lab ? `<span class="pill" style="background:${col}">${lab}</span>` : `<span class="pill" style="background:#334155;color:#cbd5e1">자료 없음</span>`;
+  const lvCls = (lab) => { const t = TC_Z.indexOf(lab), l = LQ_Z.indexOf(lab); return t >= 0 ? "tc" + (t + 1) : l >= 0 ? "lq" + (l + 1) : ""; };
+  const pill = (lab) => lab ? `<span class="pill ${lvCls(lab)}">${lab}</span>` : `<span class="pill nodata">자료 없음</span>`;
+  const face = (s, cls) => s ? `<img class="face ${cls || ""}" src="assets/face/tc${s}.svg" alt="${TC_Z[s - 1]}">` : "";
   const n2 = (v, d = 2) => v == null || isNaN(v) ? "—" : Number(v).toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
   const sgn = (v, d = 2, u = "") => v == null || isNaN(v) ? "—" : (v > 0 ? "+" : v < 0 ? "−" : "") + n2(Math.abs(v), d) + u;
   const cls = (v) => v == null ? "flat" : v > 0 ? "up" : v < 0 ? "down" : "flat";
@@ -755,8 +757,8 @@
       const s = at(p + m.key, i), s0 = at(p + m.key, j);
       const arrow = s == null || s0 == null ? "" : s > s0 ? `<span class="up">▲${s - s0}</span>` : s < s0 ? `<span class="down">▼${s0 - s}</span>` : `<span class="flat">-</span>`;
       const ob = obsFor(kind, m.key, i), obTxt = ob && ob !== D()[i] ? `<span class="ob">${short(ob)} 기준</span>` : "";
-      return `<div class="tile ${s == null ? "stale" : ""}" data-info="${kind}:${m.key}" data-db="${kind}_${m.key}"><div class="n">${m.name}</div><div class="v num">${rawFmt(kind, m, i)}${obTxt}</div>
-        <div class="f">${s ? `<span class="pill" style="background:${col(s)}">${s} ${L[s]}</span>` : pill(null)}<span>${kind === "lq" ? `<span class="w">${fmtW(wOf("lq", m.key, i))}% · </span>` : ""}1주 전 ${arrow || "—"}</span></div></div>`;
+      return `<div class="tile ${s == null ? "stale" : `band ${kind}${s}`}${kind === "tc" && s ? " hasface" : ""}" data-info="${kind}:${m.key}" data-db="${kind}_${m.key}">${kind === "tc" && s ? face(s, "ftile") : ""}<div class="n">${m.name}</div><div class="v num">${rawFmt(kind, m, i)}${obTxt}</div>
+        <div class="f">${s ? `<span class="pill ${kind}${s}">${s} ${L[s]}</span>` : pill(null)}<span>${kind === "lq" ? `<span class="w">${fmtW(wOf("lq", m.key, i))}% · </span>` : ""}1주 전 ${arrow || "—"}</span></div></div>`;
     }).join("");
   }
   function autoOpinion(kind, i) {
@@ -773,8 +775,8 @@
     const cov = kind === "tc" ? `9개 중 ${at("tc_n", i) ?? 0}개 지표로 계산` : lq2On(i) ? `2판 · 6개 지표 3개월 변화 · 최근 3년 백분위 ${n2(at("lq2_pct", i), 0)}` : `가중치 ${n2(at("lq_w", i), 1)}% 반영`;
     const op = (cm && (kind === "tc" ? cm.tc_summary : cm.lq_summary)) || autoOpinion(kind, i);
     return `<div class="card"><h3 class="${kind}h click" data-info="${kind}:_comp" data-db="${kind}">${kind === "tc" ? "트렌드캐치" : "유동성"} 종합 · ${short(D()[i])}</h3>
-      <div class="click" data-info="${kind}:_comp" data-db="${kind}"><div style="display:flex;align-items:center;gap:12px;margin-top:8px"><span class="big num" style="color:${col}">${v ?? "—"}</span>
-        <div>${pill(lab, col)}<div style="margin-top:4px;font-size:15px">${act ? (kind === "tc" ? "매매 판단: " : "주식에: ") + `<b>${act}</b>` : ""}</div></div></div>
+      <div class="click" data-info="${kind}:_comp" data-db="${kind}"><div style="display:flex;align-items:center;gap:12px;margin-top:8px"><span class="big num ink ${lvCls(lab)}">${v ?? "—"}</span>
+        <div>${pill(lab)}<div style="margin-top:4px;font-size:15px">${act ? (kind === "tc" ? "매매 판단: " : "주식에: ") + `<b>${act}</b>` : ""}</div></div>${kind === "tc" && lab ? face(TC_Z.indexOf(lab) + 1, "fbig") : ""}</div>
       <div class="scale">${CC.map((c) => `<div style="background:${c}"></div>`).join("")}</div>
       <div class="marker">${pos == null ? "" : `<i style="left:${pos}%"></i>`}</div>
       <div class="scalelb">${Z.map((z) => `<span>${z}</span>`).join("")}</div>
@@ -795,7 +797,7 @@
       const v = comp ? at(kind, k) : at(p + key, k);
       if (v == null) return `<div class="cl na ${k === i ? "sel" : ""}" data-d="${D()[k]}">·</div>`;
       const s = comp ? Math.min(5, Math.max(1, Math.round(v))) : v;
-      return `<div class="cl ${k === i ? "sel" : ""}" data-d="${D()[k]}" style="background:${CC[s - 1]}" title="${nm} ${D()[k]}: ${v}">${v}</div>`;
+      return `<div class="cl lv ${kind}${s} ${k === i ? "sel" : ""}" data-d="${D()[k]}" title="${nm} ${D()[k]}: ${v}">${v}</div>`;
     }).join("");
     return `<div class="card"><h3 class="${kind}h">지표별 점수 히트맵</h3><div class="cap">주 마지막 거래일 기준 최근 12주 · 칸을 누르면 그 날짜로 이동 · ${kind === "tc" ? "파랑 = 공포, 빨강 = 광기" : "갈색 = 경색, 청록 = 풍부"}</div>
       <div class="hmwrap"><div class="hm" style="grid-template-columns:96px repeat(${cols.length},minmax(30px,1fr))">${head}${list.map((m) => row(m.short || m.name, m.key)).join("")}${row("종합", null, true)}</div></div></div>`;
@@ -938,7 +940,7 @@
       const ans = avg == null ? "자료 없음" : avg >= 3.5 ? E.hi : avg <= 2.5 ? E.lo : E.mid;
       return `<div class="cat"><div class="ctop"><span class="cn">${c}. ${E.name}</span><span class="cw">비중 ${Math.round(wsum)}%</span></div>
         <div class="cq">${E.q}</div>
-        <div class="cvl"><span class="cs num" style="color:${col}">${avg == null ? "—" : avg.toFixed(1)}</span>${r ? `<span class="pill" style="background:${col}">${M.EASY5[r]}</span>` : ""}<span class="ca">${ans}</span></div>
+        <div class="cvl"><span class="cs num ink ${r ? "lq" + r : ""}">${avg == null ? "—" : avg.toFixed(1)}</span>${r ? `<span class="pill lq${r}">${M.EASY5[r]}</span>` : ""}<span class="ca">${ans}</span></div>
         <div class="cbar">${LQC.map((x) => `<i style="background:${x}"></i>`).join("")}${avg == null ? "" : `<b style="left:${(avg - 1) / 4 * 100}%"></b>`}</div>
         <div class="cm">들어간 지표: ${c === "E" ? ms.map((m) => m.short || m.name).join(" · ") : E.members + ms.filter((m) => m.isNew).map((m) => " · " + (m.short || m.name)).join("")}</div></div>`;
     }).join("");
@@ -953,8 +955,8 @@
       const d = s == null || s0 == null ? null : +(s - s0).toFixed(1);
       const arrow = d == null ? "—" : d > 0 ? `<span class="up">▲${d}</span>` : d < 0 ? `<span class="down">▼${-d}</span>` : `<span class="flat">-</span>`;
       const vt = v == null ? "—" : sgn(v, m.dec) + m.unit;
-      return `<div class="tile ${s == null ? "stale" : ""}"><div class="n">${m.name}</div><div class="v num">${vt}</div>
-        <div class="f">${r ? `<span class="pill" style="background:${LQC[r - 1]}">${n2(s, 1)} ${M.LQ_LABELS[r]}</span>` : pill(null)}<span><span class="w">16.7% · </span>1주 전 ${arrow}</span></div>
+      return `<div class="tile ${s == null ? "stale" : `band lq${r}`}"><div class="n">${m.name}</div><div class="v num">${vt}</div>
+        <div class="f">${r ? `<span class="pill lq${r}">${n2(s, 1)} ${M.LQ_LABELS[r]}</span>` : pill(null)}<span><span class="w">16.7% · </span>1주 전 ${arrow}</span></div>
         <div class="cap" style="margin-top:4px">${m.easy}</div></div>`;
     }).join("");
   }
@@ -962,17 +964,30 @@
   function mmCard(i) {
     const v = at("mm_sofr_iorb", i), v5 = at("mm_sofr_iorb_5d", i), tg = at("mm_tgcr_iorb", i);
     if (v == null && v5 == null) return "";
-    const b = v5 ?? v, tone = b < 0 ? ["평온", "#16a34a"] : b < 10 ? ["빠듯", "#eab308"] : ["경색 신호", "#dc2626"];
+    const b = v5 ?? v, tone = b < 0 ? ["평온", "lq4"] : b < 10 ? ["빠듯", "lq2"] : ["경색 신호", "lq1"];
     const d = new Date(D()[i] + "T00:00:00"), last = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
     const bd = (y, m, dd) => { const w = new Date(y, m, dd).getDay(); return w !== 0 && w !== 6; };
     let left = 0; for (let k = d.getDate() + 1; k <= last; k++) if (bd(d.getFullYear(), d.getMonth(), k)) left++;
     let before = 0; for (let k = 1; k < d.getDate(); k++) if (bd(d.getFullYear(), d.getMonth(), k)) before++;
     const me = left <= 1 || before === 0;
     return `<div class="card" style="margin:0 0 10px"><div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
-      <b>자금시장 경보 SOFR−IORB</b><span class="pill" style="background:${tone[1]}">${tone[0]}</span>${me ? `<span class="pill" style="background:#475569">월말 효과 가능</span>` : ""}
+      <b>자금시장 경보 SOFR−IORB</b><span class="pill ${tone[1]}">${tone[0]}</span>${me ? `<span class="pill nodata">월말 효과 가능</span>` : ""}
       <span class="num" title="TGCR−IORB ${tg == null ? "—" : sgn(tg, 1, "bp")}">5일 평균 <b>${sgn(v5, 1, "bp")}</b> · 오늘 ${sgn(v, 0, "bp")}</span></div>
       <div class="cap">레포 금리(SOFR)가 지준부리(IORB)보다 높으면 은행 돈이 빠듯하다는 뜻 · 0 아래 평온 · 0~10bp 빠듯 · 10bp 넘게 며칠 이어지면 경색 신호 · 점수에는 안 들어감(표시만)</div>
       <div style="height:90px;margin-top:6px"><canvas id="mmline"></canvas></div></div>`;
+  }
+  // 12번째 지표 타일: SOFR − IORB(2026-12-02 선생님 "12개 지표로") — 점수 밖, 5일 평균으로 평온·빠듯·경색 신호
+  function mmTile(i) {
+    const v = at("mm_sofr_iorb", i), v5 = at("mm_sofr_iorb_5d", i), v0 = at("mm_sofr_iorb", i - 5);
+    if (v == null) return "";
+    const b = v5 ?? v, lv = b < 0 ? 0 : b < 10 ? 1 : 2, cls = ["lq4", "lq2", "lq1"][lv], nm = ["평온", "빠듯", "경색 신호"][lv];
+    const d = new Date(D()[i] + "T00:00:00"), dm = d.getDate(), last = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
+    const edge = dm <= 1 || dm >= last - 2 ? `<span class="ob">월말 효과 가능</span>` : "";
+    const arrow = v0 == null ? "—" : v > v0 ? `<span class="up">▲${Math.round(v - v0)}</span>` : v < v0 ? `<span class="down">▼${Math.round(v0 - v)}</span>` : `<span class="flat">-</span>`;
+    return `<div class="catlb">E. 은행 단기자금 — 점수에는 안 들어가고 경보로만 봅니다</div><div class="grid tg"><div class="tile band ${cls}">
+      <div class="n">SOFR − IORB (bp)</div><div class="v num">${v > 0 ? "+" : ""}${Math.round(v)}${edge}</div>
+      <div class="f"><span class="pill ${cls}">${nm}</span><span>5일 평균 ${v5 == null ? "—" : (v5 > 0 ? "+" : "") + v5.toFixed(1)} · 1주 전 ${arrow}</span></div>
+      <div class="cap" style="margin-top:6px">레포 금리(SOFR)가 은행이 연준에 맡겨 받는 이자(IORB)보다 높으면 은행 현금이 빠듯하다는 뜻입니다. 0 아래면 넉넉, 10bp 넘게 며칠 이어지면 경고.</div></div></div>`;
   }
   function drawMM(i) {
     killChart("mmline"); const el = $("#mmline"); if (!el) return;
@@ -987,7 +1002,7 @@
     const i = idxOf(S.date), cm = (await comments(D()[i])) || {}, on = lq2On(i);
     const byCat = lqCats().map((c) => `<div class="catlb">${c}. ${M.LQ_CAT_EASY[c].name} — ${M.LQ_CATS[c]}</div><div class="grid tg">${tiles("lq", M.lq.filter((m) => m.cat === c), i)}</div>`).join("");
     // 2026-12-02 18:07 선생님 "그래도 11개 지표는 지금처럼 계속 보이게" — 1판 11지표는 접지 않고 그대로, 제목만 바꿈
-    const oldBlock = `<div class="card sec"><h3 class="lqh">${on ? "1판 11지표 — 계속 계산해 보여 줌(공식 점수에는 12/3부터 안 들어감)" : `${M.lq.length}개 지표`}</h3><div class="cap">타일을 누르면 지난 값 차트와 계산 방법·의미가 나옵니다 · 점수 5 = 풍부, 1 = 경색 · 타일의 % = 가중치</div>${byCat}
+    const oldBlock = `<div class="card sec"><h3 class="lqh">${M.lq.length + (mmTile(i) ? 1 : 0)}개 지표${on ? " — 1판 11지표는 계속 계산해 보여 줌(공식 점수에는 12/3부터 안 들어감) + 은행 단기자금 경보" : ""}</h3><div class="cap">타일을 누르면 지난 값 차트와 계산 방법·의미가 나옵니다 · 점수 5 = 풍부, 1 = 경색 · 타일의 % = 가중치</div>${byCat}${mmTile(i)}
       ${on ? `<div class="note" style="margin-top:8px">1판 11지표 종합(옛 방식): <b>${at("lq_old", i) ?? "—"}</b> · 공식 유동성(2판): <b>${at("lq", i) ?? "—"}</b></div>` : ""}</div>
       <div class="sec">${heatmap("lq", M.lq, i)}</div>`;
     const p2 = at("lq2_pct", i);
@@ -1143,7 +1158,7 @@
         const s = at((kind === "tc" ? "s_tc_" : "s_lq_") + key, i), L = kind === "tc" ? M.TC_LABELS : M.LQ_LABELS, col = kind === "tc" ? TCC : LQC;
         const obs = obsFor(kind, key, i);
         h = `<h2>${m.name}</h2><div class="sub">${kind === "tc" ? "트렌드캐치" : "유동성 · " + M.LQ_CAT_EASY[m.cat].name + " · 가중치 " + fmtW(wOf("lq", m.key, i)) + "%"}</div>
-          <div class="cur"><span class="v num">${rawFmt(kind, m, i)}</span>${s ? `<span class="pill" style="background:${col[s - 1]}">${s}점 · ${L[s]}</span>` : pill(null)}<span class="muted">${short(d)} 기준${obs ? ` · 관측일 ${obs}` : ""}</span></div>
+          <div class="cur"><span class="v num">${rawFmt(kind, m, i)}</span>${s ? `<span class="pill ${kind}${s}">${s}점 · ${L[s]}</span>` : pill(null)}<span class="muted">${short(d)} 기준${obs ? ` · 관측일 ${obs}` : ""}</span></div>
           <h4>무엇인가요</h4><p>${m.desc}</p><h4>계산 방법</h4><p>${m.formula}</p>
           <h4>점수 구간</h4><table>${m.bins.map(([r, sc]) => `<tr class="${sc === s ? "hit" : ""}"><td>${r}</td><td style="text-align:right">${sc == null ? "" : sc + "점 · " + L[sc]}</td></tr>`).join("")}</table>
           ${m.evidence ? `<div class="ev">${m.evidence}</div>` : ""}
@@ -1273,7 +1288,7 @@
     const isPx = mt.kind === "idx" && key !== "us10y";
     const chg = isPx ? sgn((fl / f0 - 1) * 100, 1, "%") : key === "us10y" ? sgn((fl - f0) * 100, 0, "bp") : sgn(fl - f0, dec, unit === "%" || mt.pct ? "%p" : unit === "십억$" ? " " + unit : unit);
     const sNow = o.s && !lv ? o.s[o.s.length - 1] : null;
-    out.innerHTML = `<b>${short(last)} ${fmt(fl)}</b>${sNow != null ? ` <span class="pill" style="background:${CC[sNow - 1]}">${sNow}점 · ${LB[sNow]}</span>` : ""} · 이 기간 최고 ${fmt(hiP[0])}(${dd(hiP[1])}) · 최저 ${fmt(loP[0])}(${dd(loP[1])}) · ${dd(pairs[0][1])}보다 <span class="${cls(fl - f0)}">${chg}</span>
+    out.innerHTML = `<b>${short(last)} ${fmt(fl)}</b>${sNow != null ? ` <span class="pill ${mt.kind === "lq" ? "lq" : "tc"}${sNow}">${sNow}점 · ${LB[sNow]}</span>` : ""} · 이 기간 최고 ${fmt(hiP[0])}(${dd(hiP[1])}) · 최저 ${fmt(loP[0])}(${dd(loP[1])}) · ${dd(pairs[0][1])}보다 <span class="${cls(fl - f0)}">${chg}</span>
       ${bandOn ? `<br><span class="muted">색 띠 = 이 값이면 몇 점인지(점수 구간)</span>` : ""}${building}<br>${srcNote}`;
   }
   function compInfo(kind, i) {
@@ -1281,14 +1296,14 @@
     if (kind === "tc") {
       const rows = `<tr><td class="muted">지표</td><td class="muted" style="text-align:right">가중치</td><td class="muted" style="text-align:right">점수</td></tr>` + M.tc.map((m) => { const s = at("s_tc_" + m.key, i); return `<tr><td>${m.name}</td><td style="text-align:right">${fmtW(wOf("tc", m.key, i))}%</td><td style="text-align:right">${s ?? "—"}</td></tr>`; }).join("");
       const eq = M.tc.every((m) => Math.abs(wOf("tc", m.key, i) - wOf("tc", M.tc[0].key, i)) < 0.05);
-      return `<h2>트렌드캐치 종합</h2><div class="cur"><span class="v num">${v ?? "—"}</span>${pill(labelTC(v), colTC(labelTC(v)))}<span class="muted">${short(D()[i])} 기준</span></div>
+      return `<h2>트렌드캐치 종합</h2><div class="cur"><span class="v num">${v ?? "—"}</span>${pill(labelTC(v))}<span class="muted">${short(D()[i])} 기준</span></div>
         <h4>무엇인가요</h4><p>시장 심리가 얼마나 달아올랐는지(광기) 또는 얼어붙었는지(공포)를 9개 지표로 잰 점수입니다. 역발상으로 읽습니다: 공포일 때 사고, 광기일 때 파는 쪽이 과거에 유리했습니다.</p>
         <h4>계산 방법</h4><p>9개 지표 점수(1~5)의 ${eq ? "단순평균(가중치가 모두 같음)" : "가중평균"}, 소수 첫째 자리 반올림. 값이 있는 지표가 5개 이상일 때만 계산하고, 값이 없는 지표는 빼고 나머지 가중치로 다시 나눕니다. 가중치는 매주 토요일 점검합니다(풍향계 탭 아래 '가중치 점검').</p>
         <table>${rows}</table><h4>판단 구간</h4><table>${[["4.5 ~ 5.0", "광기"], ["3.5 ~ 4.5", "과열"], ["2.5 ~ 3.5", "중립"], ["1.5 ~ 2.5", "불안"], ["1.0 ~ 1.5", "공포"]].map(([r, l]) => `<tr class="${l === labelTC(v) ? "hit" : ""}"><td>${r}</td><td>${l}</td><td style="text-align:right">${M.TC_ACTION[l]}</td></tr>`).join("")}</table>`;
     }
     const rows = M.lq.map((m) => { const s = at("s_lq_" + m.key, i); return `<tr><td>${m.cat}. ${m.name}</td><td style="text-align:right">${fmtW(wOf("lq", m.key, i))}%</td><td style="text-align:right">${s ?? "—"}</td></tr>`; }).join("");
     const catP = lqCats().map((c) => `${c} ${M.LQ_CAT_EASY[c].name} ${Math.round(M.lq.filter((m) => m.cat === c).reduce((a, m) => a + wOf("lq", m.key, i), 0))}%`).join(" · ");
-    return `<h2>유동성 종합</h2><div class="cur"><span class="v num">${v ?? "—"}</span>${pill(labelLQ(v), colLQ(labelLQ(v)))}<span class="muted">${short(D()[i])} 기준</span></div>
+    return `<h2>유동성 종합</h2><div class="cur"><span class="v num">${v ?? "—"}</span>${pill(labelLQ(v))}<span class="muted">${short(D()[i])} 기준</span></div>
       <h4>무엇인가요</h4><p>주식시장에 돈이 얼마나 넉넉하게 돌고 있는지를 11개 지표로 잰 점수입니다. 넉넉할수록(풍부) 주식에 순풍, 빠듯할수록(경색) 역풍입니다.</p>
       <h4>계산 방법</h4><p>11개 지표 점수의 가중평균 (${catP}). 값이 없는 지표는 빼고 나머지 가중치로 다시 나눕니다 (전체 가중치의 70% 이상 있을 때만 계산). 가중치는 매주 토요일 점검합니다(풍향계 탭 아래 '가중치 점검').</p>
       <p class="sub" style="margin-top:6px">원본 시트 대비 변경: VIX 제외(그 몫은 D 안에서 비례 배분), 10년물을 5점 척도로 바꿔 D에 편입, DXY·10년물·EFFR 기준 재설정.</p>

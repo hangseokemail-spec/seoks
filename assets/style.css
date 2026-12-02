@@ -674,3 +674,27 @@ table.st.one.t40 th:nth-child(1){width:2.2em}table.st.one.t40 th:nth-child(2){wi
   /* 휴대폰 두 칸 카드는 한 줄이 11자 안팎이라, 양쪽 정렬하면 '부 담 은'처럼 글자 사이가 벌어진다. 이 칸만 왼쪽 정렬(낱말은 그대로 안 자름) */
   .mc .bk p{text-align:start;text-justify:auto}
 }
+/* ---- 5단계 색·글씨·표정 (2026-12-02 선생님 "가시성 좋게" — Fable 협의안, 어두운 화면 값. 밝은 화면(Bridge)은 허브 desk/wind.js LEVEL_CSS) ---- */
+.pill{font-size:12.5px;font-weight:700;padding:3px 10px;color:#071222}
+.pill.nodata{background:#334155;color:#cbd5e1}
+.pill.tc1,.cl.lv.tc1{background:#4d8dff}.pill.tc2,.cl.lv.tc2{background:#5ee0ff}.pill.tc3,.cl.lv.tc3{background:#8493ab}.pill.tc4,.cl.lv.tc4{background:#ff9f45}.pill.tc5,.cl.lv.tc5{background:#ff5a5f}
+.pill.lq1,.cl.lv.lq1{background:#d9691e}.pill.lq2,.cl.lv.lq2{background:#ffc21f}.pill.lq3,.cl.lv.lq3{background:#8493ab}.pill.lq4,.cl.lv.lq4{background:#8ff5e6}.pill.lq5,.cl.lv.lq5{background:#22d3ee}
+.hm .cl.lv{color:#071222;font-weight:700}
+.ink.tc1{color:#4d8dff}.ink.tc2{color:#5ee0ff}.ink.tc3{color:#a9b6cf}.ink.tc4{color:#ff9f45}.ink.tc5{color:#ff5a5f}
+.ink.lq1{color:#ff8a3d}.ink.lq2{color:#ffc21f}.ink.lq3{color:#a9b6cf}.ink.lq4{color:#8ff5e6}.ink.lq5{color:#22d3ee}
+.tile.band{border-left-width:4px}
+.tile.tc1{border-left-color:#4d8dff}.tile.tc2{border-left-color:#5ee0ff}.tile.tc3{border-left-color:#8493ab}.tile.tc4{border-left-color:#ff9f45}.tile.tc5{border-left-color:#ff5a5f}
+.tile.lq1{border-left-color:#d9691e}.tile.lq2{border-left-color:#ffc21f}.tile.lq3{border-left-color:#8493ab}.tile.lq4{border-left-color:#8ff5e6}.tile.lq5{border-left-color:#22d3ee}
+.tile .n{font-weight:600}
+.tile .v{font-weight:800}
+.tile{position:relative}
+.tile.hasface{padding-right:58px}
+.face{display:block;flex:none;pointer-events:none}
+.face.ftile{position:absolute;right:12px;top:50%;transform:translateY(-50%);width:40px;height:40px}
+.face.fbig{width:72px;height:72px;margin-left:auto}
+@media (max-width:560px){
+  .tile.hasface{padding-right:12px}
+  .tile.hasface .n{padding-right:34px}
+  .face.ftile{width:28px;height:28px;top:8px;right:8px;transform:none}
+  .face.fbig{width:56px;height:56px}
+}

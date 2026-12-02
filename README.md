@@ -14,6 +14,7 @@
 - `scripts/put_value.py` — 선생님이 알려 준 웹 지표 값을 manual.json에 넣고 푸시(점수 자동 재계산). 예 `python3 scripts/put_value.py fg 2026-11-27 20`
 - `scripts/fg_auto.py` — CNN 공포탐욕 자동(서버 작업 seoks-fg, 매일 18:15·21:15·23:45 KST, 키 없음): CNN을 직접 열지 않고 Benzinga 공개 RSS의 장 요약 기사(CNN 값 인용)만 읽어 manual.json의 빈 날짜를 채움. 기사가 미국 마감 약 11시간 뒤라 06:20 숫자판에는 전날 값, 그날 값은 Gemini 손 입력이 예비(2026-12-01 지휘 본부 O-hq-12월1일판단)
 - `scripts/collect.py` — finviz Elite, 네이버 증권, FRED에서 수집해 `data/`에 JSON 생성 (키는 환경변수, 저장소에 없음)
+- `scripts/liq2.py` — 유동성 2판(한국 2026-12-03 판부터 공식): 6지표 60거래일 변화의 3년 백분위 → 1~5. collect.py가 불러 `lq2`·`lq2_<지표>`·`s_lq2_<지표>`·`lq2_pct`, 공식 `lq`(전환일부터 2판), 옛 판 `lq_old`를 쓴다. 시험 결과 `data/factors/liq2_test_2026-12-02.json`
 - `scripts/analyze.py` — 지표별 예측력(선행·후행) 분석 → `data/analysis.json`
 - `data/manual.json` — 웹에서 확인하는 지표(CNN F&G, AAII, Cboe Put/Call, FINRA 신용융자)
 - `data/comments/` — 매일 Claude가 쓰는 코멘트 (해석·편집 = Claude Fable)

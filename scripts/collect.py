@@ -97,9 +97,9 @@ def rnd(v, n=2):
 # ---------------------------------------------------------------- 수집
 
 
-def fred(sid):
+def fred(sid, start=None):
     u = (f"https://api.stlouisfed.org/fred/series/observations?series_id={sid}"
-         f"&api_key={FRED_KEY}&file_type=json&observation_start={FETCH_START}")
+         f"&api_key={FRED_KEY}&file_type=json&observation_start={start or FETCH_START}")
     d = json.loads(http(u))
     s = pd.Series({pd.Timestamp(o["date"]): float(o["value"]) for o in d["observations"] if o["value"] != "."})
     return s.sort_index()
@@ -458,7 +458,36 @@ def build_series():
     col["tc_n"] = comp["tc_n"]
     col["tc"] = comp["tc"]
     col["lq_w"] = comp["lq_w"]
+    # 유동성 축 2판(scripts/liq2.py, 2026-12-03 거래일부터 공식, 선생님 지시 2026-12-02).
+    # 옛 11지표 판은 lq_old로 계속 계산(그림자, 허브 decision review_on까지), 새 판은 과거까지 lq2로 재계산해 함께 둔다.
+    # 공식 lq = 전환일 전 옛 판(이미 발행한 값 그대로), 전환일부터 새 판.
+    col["lq_old"] = comp["lq"]
     col["lq"] = comp["lq"]
+    try:
+        import liq2 as L2
+        F2 = {s: (F[s].loc[L2.START:] if s in F and F[s].index.min() <= pd.Timestamp(L2.START) else fred(s, L2.START))
+              for s in L2.SERIES}
+        o = L2.build(F2, dates)
+        for k in L2.KEYS:
+            col[f"lq2_{k}"] = o["raw"][k]
+            col[f"s_lq2_{k}"] = o["score"][f"s_lq2_{k}"]
+        col["lq2"], col["lq2_pct"] = o["lq"], o["pct"]
+        sw = dates >= pd.Timestamp(L2.SWITCH)
+        col["lq"] = comp["lq"].where(~sw, o["lq"])
+        print("  유동성 2판 관측일: " + ", ".join(f"{s} {F2[s].dropna().index[-1]:%m/%d}" for s in L2.SERIES), flush=True)
+    except Exception as ex:  # noqa: BLE001
+        print(f"! 유동성 2판 계산 실패 — 옛 판으로 발행: {ex}", flush=True)
+    # 자금시장 경보(2026-12-02 선생님 "SOFR에서 뭘 뺀 값"): 레포 금리가 지준부리(IORB)보다 높으면 은행 돈이 빠듯하다는 뜻.
+    # 표시·기록만 — 점수에는 넣지 않는다(시험에서 2판에 더해도 나아지지 않음, 1월 분기 점검에서 7번째 후보로 재시험).
+    try:
+        ior = pd.concat([fred("IOER", "2021-06-01").loc[:"2021-07-28"], fred("IORB", "2021-06-01")]).sort_index()
+        a = lambda sid: asof(fred(sid, "2021-06-01"), dates, 1, 7)[0]
+        iorb = asof(ior, dates, 1, 7)[0]
+        col["mm_sofr_iorb"] = (a("SOFR") - iorb) * 100          # bp
+        col["mm_tgcr_iorb"] = (a("TGCRRATE") - iorb) * 100      # bp
+        col["mm_sofr_iorb_5d"] = col["mm_sofr_iorb"].rolling(5, min_periods=3).mean()
+    except Exception as ex:  # noqa: BLE001
+        print(f"! 자금시장 경보 계산 실패: {ex}", flush=True)
 
     df = pd.DataFrame(col, index=dates)
     return df, obs, {"spy_last": spy.index[-1], "naver_last": dates[-1]}

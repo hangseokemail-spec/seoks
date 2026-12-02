@@ -529,13 +529,17 @@
     const zp = { id: "wz", beforeDraw(ch) { const { ctx, chartArea: a, scales: { y } } = ch; if (!a) return; ctx.save();
       zs.forEach((z, k) => { const t = y.getPixelForValue(bounds[k + 1]), bt = y.getPixelForValue(bounds[k]); ctx.fillStyle = z.color + "1f"; ctx.fillRect(a.left, t, a.right - a.left, bt - t); });
       ctx.restore(); } };
+    const l2k = ds.indexOf(M.LQ2_FROM);   // 유동성 2판 시작일 세로 점선
+    const l2p = { id: "l2", afterDraw(ch) { if (l2k < 0) return; const { ctx, chartArea: a, scales: { x } } = ch; if (!a) return; const px = x.getPixelForValue(l2k);
+      ctx.save(); ctx.strokeStyle = "#7dd3fc"; ctx.setLineDash([4, 3]); ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(px, a.top); ctx.lineTo(px, a.bottom); ctx.stroke();
+      ctx.setLineDash([]); ctx.fillStyle = "#7dd3fc"; ctx.font = "11px sans-serif"; ctx.textAlign = "right"; ctx.fillText("유동성 2판", px - 3, a.top + 12); ctx.restore(); } };
     const wds = { label: "풍향계", data: wv, borderColor: "#f5cf6a", borderWidth: 2.4, pointRadius: 0, yAxisID: "y", spanGaps: true };
     const yW = { min: 0, max: 100, ticks: { color: "#98acd0", stepSize: 25 }, grid: { color: "#3a589066" }, title: { display: true, text: mode === "same" ? "0~100 (같은 눈금)" : "풍향계", color: "#98acd0" } };
     if (mode === "same") {
       const sc = (k) => { const a = ds.map((_, m) => at(k, st + m)), lg = a.map((x) => x == null ? null : Math.log(x)), vv = lg.filter((x) => x != null);
         const lo = Math.min(...vv), hi = Math.max(...vv); return { raw: a, v: lg.map((x) => x == null ? null : hi > lo ? (x - lo) / (hi - lo) * 100 : 50) }; };
       const sp = sc("spx"), nq = sc("ndx");
-      charts.wline = new Chart(el, { type: "line", plugins: [zp],
+      charts.wline = new Chart(el, { type: "line", plugins: [zp, l2p],
         data: { labels: ds, datasets: [wds,
           { label: "S&P500 (기간 최저 0 · 최고 100)", data: sp.v, raw: sp.raw, borderColor: "#e8eef8", borderWidth: 1.4, pointRadius: 0, yAxisID: "y", spanGaps: true },
           { label: "나스닥100 (기간 최저 0 · 최고 100)", data: nq.v, raw: nq.raw, borderColor: "#7cb7ff", borderWidth: 1.4, pointRadius: 0, yAxisID: "y", spanGaps: true }] },
@@ -550,7 +554,7 @@
     const fwd = ds.map((_, m) => { const k = st + m, a = px[k], b = k + h <= last ? px[k + h] : null; return a != null && b != null ? +((b / a - 1) * 100).toFixed(2) : null; });
     const R = Math.max(5, Math.ceil(Math.max(...fwd.filter((x) => x != null).map(Math.abs), 0) / 5) * 5);
     const mid = hlinePlugin([[50, "", "#cbd5e1"]]);
-    charts.wline = new Chart(el, { type: "line", plugins: [zp, mid],
+    charts.wline = new Chart(el, { type: "line", plugins: [zp, mid, l2p],
       data: { labels: ds, datasets: [wds,
         { label: `S&P500 ${hn} 뒤 수익률`, data: fwd, borderColor: "#e8eef8", borderWidth: 1.6, pointRadius: 0, yAxisID: "y2", spanGaps: false }] },
       options: { maintainAspectRatio: false, interaction: { mode: "index", intersect: false },
@@ -766,7 +770,7 @@
     const j = i - 5, v0 = at(kind, j), Z = kind === "tc" ? TC_Z : LQ_Z, CC = kind === "tc" ? TCC : LQC;
     const act = kind === "tc" ? M.TC_ACTION[lab] : M.LQ_STANCE[lab];
     const pos = v == null ? null : Math.max(0, Math.min(100, (v - 1) / 4 * 100));
-    const cov = kind === "tc" ? `9개 중 ${at("tc_n", i) ?? 0}개 지표로 계산` : `가중치 ${n2(at("lq_w", i), 1)}% 반영`;
+    const cov = kind === "tc" ? `9개 중 ${at("tc_n", i) ?? 0}개 지표로 계산` : lq2On(i) ? `2판 · 6개 지표 3개월 변화 · 최근 3년 백분위 ${n2(at("lq2_pct", i), 0)}` : `가중치 ${n2(at("lq_w", i), 1)}% 반영`;
     const op = (cm && (kind === "tc" ? cm.tc_summary : cm.lq_summary)) || autoOpinion(kind, i);
     return `<div class="card"><h3 class="${kind}h click" data-info="${kind}:_comp" data-db="${kind}">${kind === "tc" ? "트렌드캐치" : "유동성"} 종합 · ${short(D()[i])}</h3>
       <div class="click" data-info="${kind}:_comp" data-db="${kind}"><div style="display:flex;align-items:center;gap:12px;margin-top:8px"><span class="big num" style="color:${col}">${v ?? "—"}</span>
@@ -938,17 +942,63 @@
         <div class="cbar">${LQC.map((x) => `<i style="background:${x}"></i>`).join("")}${avg == null ? "" : `<b style="left:${(avg - 1) / 4 * 100}%"></b>`}</div>
         <div class="cm">들어간 지표: ${c === "E" ? ms.map((m) => m.short || m.name).join(" · ") : E.members + ms.filter((m) => m.isNew).map((m) => " · " + (m.short || m.name)).join("")}</div></div>`;
     }).join("");
-    return `<div class="card"><h3 class="lqh">돈의 ${lqCats().length}가지 측면</h3><div class="cap">카테고리 점수 = 그 안 지표 점수의 가중평균 · 1 = 매우 빠듯 ~ 3 = 보통 ~ 5 = 매우 넉넉</div><div class="cats">${rows}</div></div>`;
+    return `<div class="card"><h3 class="lqh">${lq2On(i) ? "1판 11지표 · " : ""}돈의 ${lqCats().length}가지 측면</h3><div class="cap">카테고리 점수 = 그 안 지표 점수의 가중평균 · 1 = 매우 빠듯 ~ 3 = 보통 ~ 5 = 매우 넉넉</div><div class="cats">${rows}</div></div>`;
+  }
+  // 유동성 2판(meta.js LQ2_FROM부터): 6지표 3개월 변화의 최근 3년 백분위 — 옛 11지표는 '옛 판(참고)' 접힘
+  const lq2On = (i) => D()[i] >= M.LQ2_FROM && at("lq2", i) != null;
+  function lq2Tiles(i) {
+    const j = i - 5;
+    return M.lq2.map((m) => {
+      const s = at("s_lq2_" + m.key, i), s0 = at("s_lq2_" + m.key, j), v = at("lq2_" + m.key, i), r = s == null ? null : Math.min(5, Math.max(1, Math.round(s)));
+      const d = s == null || s0 == null ? null : +(s - s0).toFixed(1);
+      const arrow = d == null ? "—" : d > 0 ? `<span class="up">▲${d}</span>` : d < 0 ? `<span class="down">▼${-d}</span>` : `<span class="flat">-</span>`;
+      const vt = v == null ? "—" : sgn(v, m.dec) + m.unit;
+      return `<div class="tile ${s == null ? "stale" : ""}"><div class="n">${m.name}</div><div class="v num">${vt}</div>
+        <div class="f">${r ? `<span class="pill" style="background:${LQC[r - 1]}">${n2(s, 1)} ${M.LQ_LABELS[r]}</span>` : pill(null)}<span><span class="w">16.7% · </span>1주 전 ${arrow}</span></div>
+        <div class="cap" style="margin-top:4px">${m.easy}</div></div>`;
+    }).join("");
+  }
+  // 자금시장 경보(SOFR−IORB, 점수 밖 — 2026-12-02 선생님): 5일 평균으로 판단, 월말·월초 튐 꼬리표, 90일 꺾은선
+  function mmCard(i) {
+    const v = at("mm_sofr_iorb", i), v5 = at("mm_sofr_iorb_5d", i), tg = at("mm_tgcr_iorb", i);
+    if (v == null && v5 == null) return "";
+    const b = v5 ?? v, tone = b < 0 ? ["평온", "#16a34a"] : b < 10 ? ["빠듯", "#eab308"] : ["경색 신호", "#dc2626"];
+    const d = new Date(D()[i] + "T00:00:00"), last = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
+    const bd = (y, m, dd) => { const w = new Date(y, m, dd).getDay(); return w !== 0 && w !== 6; };
+    let left = 0; for (let k = d.getDate() + 1; k <= last; k++) if (bd(d.getFullYear(), d.getMonth(), k)) left++;
+    let before = 0; for (let k = 1; k < d.getDate(); k++) if (bd(d.getFullYear(), d.getMonth(), k)) before++;
+    const me = left <= 1 || before === 0;
+    return `<div class="card" style="margin:0 0 10px"><div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+      <b>자금시장 경보 SOFR−IORB</b><span class="pill" style="background:${tone[1]}">${tone[0]}</span>${me ? `<span class="pill" style="background:#475569">월말 효과 가능</span>` : ""}
+      <span class="num" title="TGCR−IORB ${tg == null ? "—" : sgn(tg, 1, "bp")}">5일 평균 <b>${sgn(v5, 1, "bp")}</b> · 오늘 ${sgn(v, 0, "bp")}</span></div>
+      <div class="cap">레포 금리(SOFR)가 지준부리(IORB)보다 높으면 은행 돈이 빠듯하다는 뜻 · 0 아래 평온 · 0~10bp 빠듯 · 10bp 넘게 며칠 이어지면 경색 신호 · 점수에는 안 들어감(표시만)</div>
+      <div style="height:90px;margin-top:6px"><canvas id="mmline"></canvas></div></div>`;
+  }
+  function drawMM(i) {
+    killChart("mmline"); const el = $("#mmline"); if (!el) return;
+    const st = Math.max(0, i - 89), ds = D().slice(st, i + 1), vs = ds.map((_, m) => at("mm_sofr_iorb", st + m)), v5 = ds.map((_, m) => at("mm_sofr_iorb_5d", st + m));
+    charts.mmline = new Chart(el, { type: "line", plugins: [hlinePlugin([[0, "0", "#cbd5e1"]])],
+      data: { labels: ds, datasets: [{ label: "SOFR−IORB", data: vs, borderColor: "#7cb7ff", borderWidth: 1.2, pointRadius: 0, spanGaps: true },
+        { label: "5일 평균", data: v5, borderColor: "#f5cf6a", borderWidth: 2, pointRadius: 0, spanGaps: true }] },
+      options: { maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { callbacks: { label: (c) => ` ${c.dataset.label} ${sgn(c.raw, 1, "bp")}` } } },
+        scales: { x: { display: false }, y: { ticks: { color: "#98acd0", maxTicksLimit: 4, callback: (x) => x + "bp" }, grid: { color: "#3a589044" } } } } });
   }
   async function viewLQ() {
-    const i = idxOf(S.date), cm = (await comments(D()[i])) || {};
+    const i = idxOf(S.date), cm = (await comments(D()[i])) || {}, on = lq2On(i);
     const byCat = lqCats().map((c) => `<div class="catlb">${c}. ${M.LQ_CAT_EASY[c].name} — ${M.LQ_CATS[c]}</div><div class="grid tg">${tiles("lq", M.lq.filter((m) => m.cat === c), i)}</div>`).join("");
-    $("#view").innerHTML = `<div class="grid g2">${compositeCard("lq", i, cm)}${catCards(i)}</div>
+    // 2026-12-02 18:07 선생님 "그래도 11개 지표는 지금처럼 계속 보이게" — 1판 11지표는 접지 않고 그대로, 제목만 바꿈
+    const oldBlock = `<div class="card sec"><h3 class="lqh">${on ? "1판 11지표 — 계속 계산해 보여 줌(공식 점수에는 12/3부터 안 들어감)" : `${M.lq.length}개 지표`}</h3><div class="cap">타일을 누르면 지난 값 차트와 계산 방법·의미가 나옵니다 · 점수 5 = 풍부, 1 = 경색 · 타일의 % = 가중치</div>${byCat}
+      ${on ? `<div class="note" style="margin-top:8px">1판 11지표 종합(옛 방식): <b>${at("lq_old", i) ?? "—"}</b> · 공식 유동성(2판): <b>${at("lq", i) ?? "—"}</b></div>` : ""}</div>
+      <div class="sec">${heatmap("lq", M.lq, i)}</div>`;
+    const p2 = at("lq2_pct", i);
+    const top = on ? `<div class="note" style="margin:0 2px 10px"><b>2026-12-03부터 유동성은 '지금 돈이 풀리는 쪽으로 가나'를 3개월 변화로 봅니다(2판).</b> 6개 지표의 3개월 변화가 최근 3년 중 어디쯤인지(백분위)를 평균해 1~5로 바꿉니다.${p2 == null ? "" : ` 오늘 종합은 최근 3년 중 하위 ${n2(p2, 0)}% 자리입니다.`}</div>` : "";
+    const newBlock = on ? `<div class="card sec"><h3 class="lqh">2판 6지표 — 공식 유동성 점수</h3><div class="cap">값 = 3개월(60영업일) 사이 변화 · 점수 1~5 = 그 변화가 최근 3년 중 어디쯤인가(돈이 풀리는 쪽이 5) · 비중은 모두 같음(16.7%) · 자료: FRED</div><div class="grid tg">${lq2Tiles(i)}</div></div>` : "";
+    $("#view").innerHTML = `${top}${mmCard(i)}<div class="grid g2">${compositeCard("lq", i, cm)}${catCards(i)}</div>
       ${pointsBlock("유동성 코멘트", asPoints(cm.lq_points, cm.lq), "lq")}
       <div class="note" style="margin:8px 2px 0">심리 × 유동성 사분면은 <button class="lnk" data-go="tc">트렌드캐치 탭</button>과 <button class="lnk" data-go="wind">풍향계 탭</button>에 있습니다.</div>
-      <div class="card sec"><h3 class="lqh">${M.lq.length}개 지표</h3><div class="cap">타일을 누르면 지난 값 차트와 계산 방법·의미가 나옵니다 · 점수 5 = 풍부, 1 = 경색 · 타일의 % = 가중치</div>${byCat}</div>
-      <div class="sec">${heatmap("lq", M.lq, i)}</div>${corrBlock("lq")}${analysisBlock("lq")}`;
-    bindInfo(); bindGo(); bindHeat(); bindCorr("lq", i); drawMini("lq", i); bindAnalysis("lq");
+      ${newBlock}${oldBlock}
+      ${corrBlock("lq")}${analysisBlock("lq")}`;
+    bindInfo(); bindGo(); bindHeat(); bindCorr("lq", i); drawMini("lq", i); bindAnalysis("lq"); drawMM(i);
   }
   function bindHeat() { $("#view").querySelectorAll(".hm .cl[data-d]").forEach((c) => c.onclick = () => setDate(c.dataset.d)); }
   function bindGo() { $("#view").querySelectorAll("[data-go]").forEach((x) => x.onclick = (e) => { e.stopPropagation(); goTab(x.dataset.go); }); }

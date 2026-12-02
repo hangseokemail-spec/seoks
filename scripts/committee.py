@@ -196,6 +196,8 @@ def cmd_brief(level, register_only=False):
     out = {
         "_안내": "새 팩터 위원회 근거 자료. WEIGHTS.md 8절. 목적은 증시 방향을 미리 맞히는 것 — 팩터_도서관 › 종합_판정(먼저 보세요)부터 읽으세요(8-8절). '맞는방향_강도'는 클수록 그 점수가 이후 지수를 잘 맞혔다는 뜻(트렌드캐치는 부호를 뒤집어 계산).",
         "오늘": E.today_kst().isoformat(), "단계": level, "단계_이름": E.LEVEL_KO[level],
+        "유동성_2판": ("유동성은 2026-12-03 판부터 2판(scripts/liq2.py — 6지표 3개월 변화, 같은 비중). 옛 lq 지표 넣기·빼기·가중치 제안은 하지 않는다(그림자 전용, "
+                     "weights_eval check가 막음). 유동성 쪽 새 후보는 관찰 등록만 — liq2 판을 바꾸는 일은 허브 decision으로") if E.lq_axis() else None,
         "이번_한도": {"넣기_최대_개수": FL["add"], "넣는_가중치_최대(%)": {"tc": FL["add_tc"], "lq": FL["add_lq"]},
                    "빼기_최대_개수": FL["remove"], "뺄_수_있는_지표의_가중치_최대(%)": FL["remove_max_w"],
                    "후보_자격_최소_주": C["min_weeks"], "그룹별_최소_지표수": W["rules"].get("min_count"),

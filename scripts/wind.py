@@ -89,6 +89,11 @@ def build(series_path=None, out_path=None):
     # 그날보다 낮았던 날의 비율(같은 값은 절반). 계산·가중치·구간은 그대로이고 화면에 함께 보여 주는 값일 뿐이다.
     # 기록이 3년이 안 되는 날은 기록 시작 뒤 값으로 계산하고(화면이 '기록 시작 이후'로 표시), 250일보다 짧으면 비운다.
     out["pct3y"] = pct_3y(w)
+    # 그림자(유동성 2판 전환, 허브 결정 D-seoks-2026-12-02-1): 옛 11지표 유동성(lq_old)으로 같은 식의 풍향계 — review_on(2027-03-03)까지 비교용.
+    # lq_old가 없는 옛 날짜는 공식 lq로 채운다. 화면·해석은 공식 w만 쓴다.
+    lq_old = (df["lq_old"].astype(float) if "lq_old" in df else lq).fillna(lq)
+    w_old, _, _, _ = WM.wind_parts(tc, lq_old, W=Wt)
+    out["w_old"] = [rnd(x) for x in w_old.values]
     out["pct_window_years"] = 3
     d = pd.DataFrame({"w": w}).loc[start:]
     stats, lead, track = {}, {}, {}

@@ -194,6 +194,13 @@ def main():
             cats.setdefault(it["카테고리"], []).append((it["점수"], it["가중치"]))
     cat_avg = {k: round(sum(a * b for a, b in xs) / sum(b for _, b in xs), 2) for k, xs in cats.items()}
 
+    # 유동성 2판(scripts/liq2.py, 2026-12-03~): 공식 유동성 = 6지표 3개월 변화의 최근 3년 백분위. 해석은 이 6개로 쓴다.
+    import liq2 as L2
+    lq2_on = date >= L2.SWITCH and v("lq2") is not None
+    U2 = {"credit": "%p", "fci": "", "dollar": "%", "pol2y": "bp", "netliq": "%", "y10": "bp"}
+    lq2_items = [{"key": k, "이름": L2.LABELS[k], "가중치%": round(100 / len(L2.KEYS), 2), "값_3개월변화": v(f"lq2_{k}"), "단위": U2[k],
+                  "점수": v(f"s_lq2_{k}"), "점수_1주전": v(f"s_lq2_{k}", iw),
+                  "점수_뜻": "1~5 — 이 3개월 변화가 최근 3년 중 어디쯤인가(돈이 풀리는 쪽이 5)"} for k in L2.KEYS]
     tc, lq, tcw, lqw = v("tc"), v("lq"), v("tc", iw), v("lq", iw)
     wi = (wind.get("dates") or []).index(date) if date in (wind.get("dates") or []) else None
     wv = lambda key, j: (wind.get(key) or [None])[j] if j is not None and j >= 0 else None
@@ -233,9 +240,16 @@ def main():
         "트렌드캐치": {"값": tc, "판단": label(tc, TC_LABELS), "행동힌트": TC_ACTION.get(label(tc, TC_LABELS)),
                    "1주전": tcw, "반영_지표수": v("tc_n"), "종합_예측력": a13("tc"),
                    "현재구간_과거성적": zone_stats(corr, "tc", label(tc, TC_LABELS)), "지표": tc_items},
-        "유동성": {"값": lq, "판단": label(lq, LQ_LABELS), "1주전": lqw, "반영_가중치%": v("lq_w"),
-                "카테고리_평균점수": cat_avg, "종합_예측력": a13("lq"),
-                "현재구간_과거성적": zone_stats(corr, "lq", label(lq, LQ_LABELS)), "지표": lq_items, "보조값": extra},
+        "유동성": ({"값": lq, "판단": label(lq, LQ_LABELS), "1주전": lqw,
+                 "방식": "2판(2026-12-03~): 신용 스프레드·금융여건(NFCI)·달러·2년물·연준 순유동성·10년물의 3개월 변화를 최근 3년 백분위로(1~5). 해석은 '지표' 6개로 쓴다",
+                 "3년_백분위": v("lq2_pct"), "지표": lq2_items,
+                 "자금시장_경보": {"SOFR−IORB_bp": v("mm_sofr_iorb"), "5일평균_bp": v("mm_sofr_iorb_5d"), "TGCR−IORB_bp": v("mm_tgcr_iorb"),
+                              "읽는 법": "0 아래 평온(지준 넉넉) · 0~10bp 빠듯 · 10bp 넘게 며칠 이어지면 경색 신호. 월말·분기말 1~2일 튀는 것은 흔함 — 5일평균으로 판단. 점수에는 안 들어감"},
+                 "옛판_참고": {"값": v("lq_old"), "설명": "옛 11지표 가중평균(그림자로만 계산, 해석에 쓰지 않음)", "지표": lq_items, "보조값": extra}}
+                if lq2_on else
+                {"값": lq, "판단": label(lq, LQ_LABELS), "1주전": lqw, "반영_가중치%": v("lq_w"),
+                 "카테고리_평균점수": cat_avg, "종합_예측력": a13("lq"),
+                 "현재구간_과거성적": zone_stats(corr, "lq", label(lq, LQ_LABELS)), "지표": lq_items, "보조값": extra}),
         "지수_최근10거래일_일별등락%": recent,
         "웹지표_최신": {k: (manual.get(k) or [None])[-1] for k in ("fg", "aaii", "pc", "margin")},
     }

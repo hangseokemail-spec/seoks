@@ -172,8 +172,18 @@ def same_week(df, sc):
     return v
 
 
+def lq_axis(W=None):
+    """유동성 2판(허브 결정 D-seoks-2026-12-02-1): weights.json lq_axis가 있으면 그 날짜부터 공식 유동성은 liq2(6지표 같은 비중),
+    옛 lq 가중치는 그림자 전용 — 풍향계 성적은 공식 lq 열로 재고, 옛 lq 가중치는 바꾸지 않는다."""
+    return (W or WM.load()).get("lq_axis") or None
+
+
 def wind_series(df, ver=None, W=None):
     c = WM.composite(df, ver=ver, W=W)
+    ax = lq_axis(W)
+    if ax and "lq" in df:   # 전환일부터는 공식 lq(=2판) — 옛 lq 가중치 후보가 바뀌어도 그 뒤 풍향계는 그대로
+        sw = df.index >= pd.Timestamp(ax["from"])
+        c["lq"] = c["lq"].where(~sw, df["lq"].astype(float))
     w, _, _, _ = WM.wind_parts(c["tc"], c["lq"], ver=ver, W=W)
     return c, w
 
@@ -288,6 +298,12 @@ def check(cand, cur, rules, level, com=None):
     """단계별 한도 검사. com: 위원회 합의 결과(넣을 팩터는 정해진 가중치로, 뺄 팩터는 빼고). 반환: (통과 여부, 오류 목록, 새 가중치(%))"""
     errs = []
     new = {}
+    if lq_axis():   # 유동성 2판: 옛 lq 가중치·지표는 그림자 전용 — 바꾸지 않는다(심리 tc·심리 비중만 점검 대상)
+        cl, nl = WM.norm(cur["lq"]), WM.norm(cand.get("lq") or cur["lq"])
+        if set(cl) != set(nl) or any(abs(cl[k] - nl[k]) >= 0.05 for k in cl):
+            errs.append("lq: 유동성은 2판(scripts/liq2.py, 6지표 같은 비중) — 옛 lq 가중치는 그림자 전용이라 바꾸지 않습니다. lq는 지금 값 그대로 두세요")
+        if any(x.get("group") == "lq" for x in (com or {}).get("adds", []) + (com or {}).get("removes", [])):
+            errs.append("lq: 유동성 2판 동안 옛 lq 지표 넣기·빼기는 하지 않습니다(바꾸려면 liq2.py 판 변경 — 허브 decision)")
     L = (rules.get("levels") or {}).get(level)
     if not L:
         return False, [f"level '{level}' 없음 — weekly | monthly | quarterly"], {}

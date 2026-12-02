@@ -134,6 +134,17 @@ window.META = (function () {
       src: FRED("DGS10"), freq: "매일 (하루 늦게 공개)" },
   ];
 
+  // 유동성 2판(2026-12-03 한국 아침 판 = 시리즈 날짜 2026-12-02부터, 선생님 2026-12-02 "안 움직이면 의미가 없으니 지표를 바꾸자") — scripts/liq2.py
+  // 값 = 3개월(60영업일) 변화(원래 부호), 점수 s_lq2_<키> = 그 변화가 최근 3년 중 어디쯤인가(돈이 풀리는 쪽 5), 비중은 모두 같음.
+  const LQ2_FROM = "2026-12-02";
+  const lq2 = [
+    { key: "credit", name: "신용 스프레드 3개월 변화", unit: "%p", dec: 2, easy: "회사채(Baa) 금리 − 10년물. 넓어지면 돈 빌리기 어려워짐(점수↓)", src: FRED("BAA10Y") },
+    { key: "fci", name: "금융여건(NFCI) 3개월 변화", unit: "", dec: 3, easy: "시카고 연준 금융여건지수. 오르면 금융 여건이 빡빡해짐(점수↓)", src: FRED("NFCI") },
+    { key: "dollar", name: "달러 3개월 변화", unit: "%", dec: 2, easy: "광의 달러지수. 달러가 강해지면 세계 돈줄이 조여짐(점수↓)", src: FRED("DTWEXBGS") },
+    { key: "pol2y", name: "2년물 금리 3개월 변화", unit: "bp", dec: 0, easy: "기준금리 기대를 담는 금리. 오르면 인하 기대가 줄어듦(점수↓)", src: FRED("DGS2") },
+    { key: "netliq", name: "연준 순유동성 3개월 변화", unit: "%", dec: 2, easy: "연준 총자산 − 재무부 계좌(TGA) − 역레포. 늘면 시중에 돈이 풀림(점수↑)", src: FRED("WALCL") },
+    { key: "y10", name: "10년물 금리 3개월 변화", unit: "bp", dec: 0, easy: "장기 금리. 오르면 주식 할인율 부담(점수↓)", src: FRED("DGS10") },
+  ];
   const LQ_CATS = { A: "유동성의 양", B: "유동성의 가격", C: "유동성의 활용", D: "유동성의 결과", E: "경기·물가 (새 팩터)" };
   // 카테고리를 쉬운 말로: 질문 · 점수가 높을 때 / 낮을 때
   const LQ_CAT_EASY = {
@@ -238,5 +249,5 @@ window.META = (function () {
     corr_roll: "전체 기간이 아니라 최근 26주(약 6개월)씩만 끊어서 같은 관계를 다시 잰 것입니다. 관계가 언제나 같았는지, 시기마다 달랐는지 볼 수 있습니다. 0 아래(빨강)면 '점수가 높을수록 그 뒤 수익이 낮았던' 시기, 0 위(초록)면 반대였던 시기입니다. 색이 자주 바뀌면 그만큼 덜 믿을 만하다는 뜻입니다.",
   };
 
-  return { tc, lq, TC_LABELS, LQ_LABELS, TC_ACTION, LQ_STANCE, LQ_CATS, LQ_CAT_EASY, EASY5, IND_KO, board, WIND, EXPLAIN };
+  return { tc, lq, lq2, LQ2_FROM, TC_LABELS, LQ_LABELS, TC_ACTION, LQ_STANCE, LQ_CATS, LQ_CAT_EASY, EASY5, IND_KO, board, WIND, EXPLAIN };
 })();

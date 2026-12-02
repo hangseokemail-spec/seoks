@@ -19,7 +19,7 @@
 > | 06:25 | **CNN 공포·탐욕 굳힘**(O-hq-12월2일준비 ④): 이때까지 그날 값이 manual.json에 없으면 전날 값(화면 'M/D 기준' 자동)으로 간다. 06:25 뒤에 찾은 그날 값은 아침 흐름에서 넣지 않고 **수정판도 내지 않는다**(저녁 seoks-fg 18:15가 기록으로 채움) |
 > | **06:28:30** | **8-a 숫자판 푸시(무조건)** — `git pull --rebase --autostash`(06:20 다시 만든 숫자판 받기) → `export_db.py` → 해설 없이 data 저장·푸시 → 9단계 알림(풍향계 점수·구간·wind.verdict는 코드 값) |
 > | **06:35** | 7단계 검사. 반송은 06:36까지 보낼 수 있을 때 한 번(2분 안), 아니면 그대로 |
-> | **06:38:30** | **8-b 해석 푸시** — `python3 scripts/late_fix.py <날짜>`(해석 속 VIX·10년물 숫자를 06:20 숫자판 값으로 — 문장은 그대로) → 코멘트 저장·푸시(06:40 공개) |
+> | **06:38:30** | **8-b 해석 푸시** — `python3 scripts/late_fix.py <날짜>`(해석 속 **숫자판 숫자 전부**(지수·시장체력·신고가 수·섹터·산업·종목 등락)를 06:20 숫자판 값으로 — 문장은 그대로, 12/2 허브 신호 편지로 넓힘) → 코멘트 저장·푸시(06:40 공개) |
 > | 06:40 | 사이트 반영 확인(GitHub Pages 1분 안팎) → 9-1·10·11단계 |
 > - **공포·탐욕(fg)은 아래 06:15 알림 대상이 아니다**(CNN 값은 보통 미국 마감 약 11시간 뒤 기사에 나온다 — 06:25 굳힘 규칙대로 전날 값으로 정시 발간, O-hq-12월2일준비 ④).
 - 웹 지표를 06:15까지 못 찾으면 **그 자리에서 곧바로 선생님께 PushNotification**(선생님 지시 2026-11-28 06:48 "만에 하나 못 찾은 지표가 있으면 바로 나한테 알리고.. 값주면 바로 반영하면 되니까.. 시간 엄수해주고")을 보내고, **가장 최근 값('M/D 기준')으로 정시 발간**한다. 선생님이 값을 주시면 `scripts/put_value.py`로 바로 반영(3단계 4).
@@ -186,10 +186,12 @@ python3 scripts/check_comments.py <날짜> --tidy
 git pull -q --rebase --autostash   # 서버 작업이 먼저 올린 data(06:20 다시 만든 숫자판 포함)를 받는다 — export_db 전에
 python3 scripts/export_db.py      # 날짜별 기록 DB(data/db.csv) 갱신 → 구글 시트 'Seoks 날짜별 기록'이 자동으로 읽음
 git add data ':!data/comments' && git commit -m "data: <날짜> 숫자판" && git -c push.negotiate=true push      # 8-a
-git pull -q --rebase --autostash && python3 scripts/late_fix.py <날짜>   # 8-b 전: 해석 속 VIX·10년물을 새 숫자판 값으로(바뀐 칸 수·경고 한 줄)
+git pull -q --rebase --autostash && python3 scripts/late_fix.py <날짜>   # 8-b 전: 해석 속 숫자판 숫자를 새 숫자판 값으로(바뀐 칸 수·경고 한 줄)
 git add data && git commit -m "data: <날짜> 해석" && git pull -q --rebase && git -c push.negotiate=true push    # 8-b
 ```
 - `late_fix.py`가 `warn`에 '등락 방향이 바뀜'을 내면(드묾) 그 문장은 Fable에 한 번 고치게 하거나 정시가 우선이면 그대로 내고 수정판으로 고친다.
+- `late_fix.py`는 첫 자료 묶음이 읽은 숫자판(`data/raw/brief_<날짜>.board.json`, brief.py가 그날 처음 묶을 때 한 번 남김)과 06:20 숫자판을 대조한다. 그래서 **자료 묶음은 06:15에 한 번만** 만든다 — 다시 만들어도 대조는 첫 값으로 하지만, Fable이 새 묶음을 다시 읽게 하지는 않는다(12/2 06:21 재생성으로 대조가 '같음'으로 끝난 일).
+- `warn`의 '대표 신고가 목록이 바뀜'(새로 들어온 종목)·'못 바꾼 옛 숫자가 해석에 남음'(종목을 한글 이름으로만 쓴 문장 등)은 06:36 전이면 같은 Fable에 그 숫자만 고치게 하고, 아니면 그대로 내고 수정판으로 고친다(판단·점수는 그대로).
 (`data/raw/`는 .gitignore 대상이라 자료 묶음·사실 조사 파일은 올라가지 않는다.)
 GitHub Pages가 1분 안에 반영한다: https://hangseokemail-spec.github.io/seoks/
 

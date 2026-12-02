@@ -319,6 +319,9 @@ def main():
     path = os.path.join(RAW, f"brief_{date}.json")
     import jsonfmt
     jsonfmt.dump(out, path)   # 정보는 그대로, 모양만 줄여 저장(효율화 2026-11-26)
+    snap = os.path.join(RAW, f"brief_{date}.board.json")
+    if board and not os.path.exists(snap):   # 그날 첫 묶음이 읽은 숫자판을 한 번만 남김 — late_fix.py가 06:20 숫자판과 대조(허브 신호 20261202-0645)
+        jsonfmt.dump(board, snap)
     print(json.dumps({"brief": os.path.relpath(path, ROOT), "풍향계": w_now, "트렌드캐치": tc, "유동성": lq,
                       "대표신고가": len((out.get("현황판") or {}).get("대표_신고가") or []),
                       "이전코멘트_재사용후보": len(out.get("대표_신고가_이전코멘트") or {}),

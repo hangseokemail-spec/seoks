@@ -31,6 +31,18 @@
   "src": "11/25 증시현황판 해설의 대표 신고가 실적(그날 조사 자료)",
   "checked": "2026-11-25"
  },
+ "AMGN": {
+  "period": "2026년 3분기(9월 마감)",
+  "date": "2026-11-03",
+  "facts": [
+   "3Q 매출 $104억 (+8%)",
+   "비GAAP EPS $6.45 (+14%), GAAP EPS $7.08 (+19%)",
+   "2026년 전망: 매출 $389억~$397억, 비GAAP EPS $22.90~$23.70"
+  ],
+  "src": "회사 3Q 실적 발표 8-K (11/3)",
+  "url": "https://www.sec.gov/Archives/edgar/data/0000318154/000031815426000153/amgn-20260930earningsrelea.htm",
+  "checked": "2026-12-02"
+ },
  "AWK": {
   "period": "3분기",
   "date": null,
@@ -75,6 +87,18 @@
   "url": "https://finviz.com/news/395411/costco-wholesale-corporation-reports-fourth-quarter-and-fiscal-year-2026-operating-results",
   "checked": "2026-11-27"
  },
+ "DGX": {
+  "period": "2026년 3분기(9월 마감)",
+  "date": "2026-10-22",
+  "facts": [
+   "3Q 매출 $31.0억 (+10.0%)",
+   "조정 EPS $3.00 (+15.4%), GAAP EPS $2.78 (+28.7%)",
+   "연간 가이던스 상향: 매출 $120.65억~$121.05억(종전 $119.5억~$120.5억), 조정 EPS $11.25~$11.35(종전 $11.05~$11.25)"
+  ],
+  "src": "회사 3Q 실적 발표 8-K (10/22)",
+  "url": "https://www.sec.gov/Archives/edgar/data/0001022079/000102207926000097/dgx093020268-kex991.htm",
+  "checked": "2026-12-02"
+ },
  "DIS": {
   "period": "4분기(10/3 마감)",
   "date": null,
@@ -96,6 +120,30 @@
   "src": "회사 1분기 실적 발표 (9/24)",
   "url": "https://finviz.com/news/395084/darden-restaurants-reports-fiscal-2027-first-quarter-results-declares-quarterly-dividend-and-reaffirms-fiscal-2027-outlook",
   "checked": "2026-11-27"
+ },
+ "EXPD": {
+  "period": "2026년 3분기(9월 마감)",
+  "date": "2026-11-03",
+  "facts": [
+   "3Q 매출 $41억 (+42%)",
+   "희석 EPS $2.65 (+62%), 영업이익 $4.45억 (+55%)",
+   "공식 가이던스 없음 — 해상 혼잡·공급망 차질이 2026년 남은 기간 이어질 것으로 예상"
+  ],
+  "src": "회사 3Q 실적 발표 8-K (11/3)",
+  "url": "https://www.sec.gov/Archives/edgar/data/0000746515/000119312526444872/expd-ex99_1.htm",
+  "checked": "2026-12-02"
+ },
+ "LH": {
+  "period": "2026년 3분기(9월 마감)",
+  "date": "2026-10-28",
+  "facts": [
+   "3Q 매출 $38.1억 (+6.9%)",
+   "조정 EPS $4.78 (+14.5%), GAAP EPS $3.22 (+3.3%)",
+   "연간 가이던스 상향: 매출 증가율 5.9~6.7%(종전 5.4~6.3%), 조정 EPS $18.30~$18.70(종전 $18.10~$18.55)"
+  ],
+  "src": "회사 3Q 실적 발표 8-K (10/28)",
+  "url": "https://www.sec.gov/Archives/edgar/data/0000920148/000092014826000213/form8-kexhibit9913q26.htm",
+  "checked": "2026-12-02"
  },
  "LYV": {
   "period": "2026년 3분기(9월 마감)",
@@ -186,6 +234,18 @@
   "src": "회사 3Q 실적 발표 (SEC 8-K, 10/22)",
   "url": "https://www.sec.gov/Archives/edgar/data/0001014473/000101447326000038/q32026earningsrelease.htm",
   "checked": "2026-11-30"
+ },
+ "WAT": {
+  "period": "2026년 3분기(10월 3일 마감)",
+  "date": "2026-11-03",
+  "facts": [
+   "3Q 매출 $17.67억 (+121%, 인수 사업 포함) — 기존 사업 $8.71억 (+9%, 고정환율 +10%)",
+   "조정 EPS $4.10 (+21%), GAAP EPS $0.82 (전년 $2.50, 인수 관련 비용)",
+   "연간 가이던스 상향: 총매출 $64.79억~$64.97억(중간값 +$4,300만), 조정 EPS $14.60~$14.70"
+  ],
+  "src": "회사 3Q 실적 발표 (11/3, PR Newswire 재게재)",
+  "url": "https://finviz.com/news/413950/waters-corporation-nyse-wat-reports-third-quarter-2026-financial-results",
+  "checked": "2026-12-02"
  },
  "WM": {
   "period": "3분기",

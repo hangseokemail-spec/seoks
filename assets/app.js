@@ -98,6 +98,8 @@
     history.replaceState(null, "", "?" + p.toString());
   }
   function setDate(d) { S.date = d; S.calOpen = false; render(); }
+  // Bridge 머리줄 '지난 호'(그 호 = 한국 날짜)에 맞춰 그 직전 미국 마감일로(12/2 20:36 선생님 "지난 호를 바꾸면 보던 탭에 그대로")
+  window.WIND_SET = (ed) => { const ds = D().filter((x) => x < ed); if (ds.length) setDate(ds[ds.length - 1]); };
   function step(n) { const i = idxOf(S.date) + n; if (i >= 0 && i < D().length) setDate(D()[i]); }
   function goTab(t) { S.tab = t; render(); window.scrollTo({ top: 0, behavior: "smooth" }); }
 
@@ -722,9 +724,18 @@
       <div class="indg"><div class="indb good"><div class="ih">▲ 강한 산업</div>${top.map((x) => row(x, true)).join("")}</div>
         <div class="indb bad"><div class="ih">▼ 약한 산업</div>${bot.map((x) => row(x, false)).join("")}</div></div></div>`;
   }
-  function t40Body(b) {
+  // 신고가 TOP40은 두 단(12/2 20:34 선생님 "빈 공간이 많은데 스크롤할 이유 없음") — 정렬은 40개 전체로 한 뒤 1~20 | 21~40
+  function t40Tables(b) {
+    const rows = t40Sorted(b), h = Math.ceil(rows.length / 2);
+    return [rows.slice(0, h), rows.slice(h)].filter((x) => x.length).map((x) => `<table class="st one t40">${t40Head()}${t40Rows(x)}</table>`).join("");
+  }
+  function t40Sorted(b) {
     const { k, dir } = S.t40, arr = b.top40.map((r, n) => Object.assign({ rank: n + 1 }, r));
     arr.sort((a, c) => { const x = a[k], y = c[k]; if (typeof x === "string" || typeof y === "string") return dir * String(x || "").localeCompare(String(y || ""), "ko"); return dir * ((x ?? -1e15) - (y ?? -1e15)); });
+    return arr;
+  }
+  function t40Body(b) { return t40Rows(t40Sorted(b)); }
+  function t40Rows(arr) {
     return arr.map((r) => `<tr><td class="r muted">${r.rank}</td><td class="t">${r.t}${r.sp ? '<span class="badge-sp">S&P</span>' : ""}</td><td class="ds">${esc(descOf(r))}</td><td class="hs">${esc(r.sector)}</td><td class="r num hs2">$${r.mcap >= 1000 ? n2(r.mcap / 1000, 1) + "B" : n2(r.mcap, 0) + "M"}</td><td class="r ${cls(r.chg)} num">${sgn(r.chg, 2, "%")}</td></tr>`).join("");
   }
   function t40Head() {
@@ -736,7 +747,7 @@
     const bind = () => tb.querySelectorAll("th[data-sort]").forEach((th) => th.onclick = () => {
       const key = th.dataset.sort;
       if (S.t40.k === key) S.t40.dir *= -1; else { S.t40.k = key; S.t40.dir = (key === "t" || key === "sector") ? 1 : -1; }
-      tb.innerHTML = t40Head() + t40Body(b); bind();
+      tb.innerHTML = t40Tables(b); bind();
     });
     bind();
   }
@@ -933,10 +944,15 @@
     const F = cm.features || {};
     const cards = b.features.map((f) => {
       const c = F[f.t], sk = f.spark || [], r3 = sk.length > 1 ? (sk[sk.length - 1] / sk[0] - 1) * 100 : null;
-      const body = c ? `<div><div class="k">무슨 회사 (BM)</div>${esc(c.bm)}</div><div class="hr"></div>
+      // 왜 신고가인가(12/2 20:34 선생님 "왜 이게 신고가인지 포인트를 2~3줄") — 해석 담당이 쓴 why, 없으면 가격 자료로 두 줄
+      const mx = sk.length > 2 ? Math.max(...sk.slice(0, -1)) : null, ov = mx ? (sk[sk.length - 1] / mx - 1) * 100 : null;
+      const auto = r3 == null ? "" : `석 달 ${sgn(r3, 1, "%")} 오른 끝에${ov != null && ov > 0 ? ` 석 달 고점(${n2(mx, 2)}달러)을 ${n2(ov, 1)}% 넘어섰습니다` : ov != null ? ` 장중 52주 고점을 새로 썼습니다(종가는 석 달 고점보다 ${n2(-ov, 1)}% 아래)` : " 52주 고점에 닿았습니다"}. 오늘 ${sgn(f.chg, 2, "%")}.`;
+      const why = (c && c.why) || auto;
+      const whyB = why ? `<div class="why"><div class="k">왜 신고가인가</div>${esc(why)}</div>` : "";
+      const body = c ? `${whyB}<div><div class="k">무슨 회사 (BM)</div>${esc(c.bm)}</div><div class="hr"></div>
           <div><div class="k2">최근 실적·신고가 배경</div>${esc(c.e1)}<br><span class="sub">${esc(c.e2 || "")}</span></div><div class="hr"></div>
           <div class="pt"><b>포인트</b>${esc(c.point)}</div><div class="ct"><b>주의</b>${esc(c.caution)}</div>`
-        : `<div class="pend">코멘트 준비 중</div><div class="sub">${esc(descOf(f))} · 시총 $${n2(f.mcap / 1000, 1)}B</div>`;
+        : `${whyB}<div class="pend">코멘트 준비 중</div><div class="sub">${esc(descOf(f))} · 시총 $${n2(f.mcap / 1000, 1)}B</div>`;
       return `<div class="fc"><div class="top"><span>${f.t}</span><span class="${cls(f.chg)} num">${sgn(f.chg, 2, "%")}</span></div>
         ${sk.length > 1 ? `<div class="fsp">${spark(sk, (r3 ?? 0) >= 0 ? GOOD : BAD)}<span>3개월 <b class="${cls(r3)}">${sgn(r3, 1, "%")}</b></span></div>` : ""}
         <div class="bd">${body}</div></div>`;
@@ -946,7 +962,7 @@
       ${b.features.length ? `<div class="grid g3f">${cards}</div>` : `<div class="empty">이날 S&P500 종목 중 52주 신고가가 없었습니다.</div>`}</div>`;
     // 신고가 TOP40 표
     html += `<div class="card sec"><h3>신고가 TOP${top} 종목</h3><div class="cap">제목(티커·섹터·시총·등락)을 누르면 오름차순·내림차순으로 정렬 · S&P = S&P500 구성종목 · 회사 설명은 Claude 작성</div>
-      <table class="st one t40" id="t40">${t40Head()}${t40Body(b)}</table></div>
+      <div class="t40w" id="t40">${t40Tables(b)}</div></div>
       <div class="note">미국 ${short(b.date)} 정규장 기준 · 실적은 그날 상승의 단일 원인으로 단정하지 않음 · 생성 ${esc(b.generated)}</div>`;
     $("#view").innerHTML = html;
     killChart("donut");

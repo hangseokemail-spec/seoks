@@ -105,7 +105,7 @@ def matches(x, d, pool):
 READ = {"문장_권장": 70, "문장_최대": 90, "괄호_최대": 2, "숫자_최대": 5, "쉼표_최대": 3, "같은_끝말_연속": 3}
 # 여러 문장으로 된 '문단' 칸 — 존댓말(합쇼체) 끝맺음·마침표를 본다. 제목·한 줄·숫자 칸은 길이·공백만 본다.
 PROSE = re.compile(r"^(?:(?:wind\.points|tc_points|lq_points)\[\d+\]\.t|market\.cards\[\d+\]\.back|market\.news\[\d+\]|market\.leaders"
-                   r"|tc_summary|lq_summary|tc_conclusion|lq_conclusion|quad(?:\[\d+\])?|tc|lq|wind\.guide\.(?:buy|hold|watch)|wind\.scenarios\[\d+\]\.then)$")
+                   r"|features\.[A-Z0-9.\-]+\.why|tc_summary|lq_summary|tc_conclusion|lq_conclusion|quad(?:\[\d+\])?|tc|lq|wind\.guide\.(?:buy|hold|watch)|wind\.scenarios\[\d+\]\.then)$")
 SENT = re.compile(r"(?<![A-Za-z][.])(?<=[.?!])\s+(?=\S)")   # Wall St.·W.R. 같은 영문 약어에서는 나누지 않음
 POLITE = ("니다", "니까", "세요", "시오")
 SRC_ONLY = re.compile(r"^\([^()]*\)\.?$")          # (Reuters · Yahoo Finance) 같은 출처 괄호
@@ -330,6 +330,17 @@ def main():
                     continue
                 for k in FEAT_KEYS:
                     need_str(e, k, f"features.{t}", LIMITS["feature.tag" if k == "tag" else "feature"])
+                # why(2026-12-02 20:34 선생님 "왜 이게 신고가인지 포인트를 2~3줄"): 2~3문장, 매매 권유 금지. 첫 주는 없으면 경고(화면은 가격 자료로 대신 씀)
+                wy = str(e.get("why") or "").strip()
+                if not wy:
+                    warns.append(f"features.{t}.why 없음 — '왜 신고가인가' 2~3문장(FABLE.md)")
+                else:
+                    if len(wy) > 230:
+                        warns.append(f"features.{t}.why {len(wy)}자 — 230자 안으로")
+                    if wy.count(".") + wy.count("다.") // 2 < 2 and len(wy) < 80:
+                        warns.append(f"features.{t}.why 너무 짧음 — 2~3문장")
+                    if ADVICE.search(wy):
+                        errors.append(f"features.{t}.why: 매매 권유 문장 금지 — 왜 신고가에 닿았는지(재료·가격)만")
                 for k in ("e1", "e2"):   # 선생님 지시 2026-11-26: 실적은 검색해서 채운다
                     if "확인된 자료가 없" in str(e.get(k, "")) or "자료가 없어" in str(e.get(k, "")):
                         errors.append(f"features.{t}.{k}: '확인된 자료가 없음' 금지 — 자료 묶음의 대표_신고가_실적을 쓸 것")

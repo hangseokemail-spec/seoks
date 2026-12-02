@@ -725,3 +725,11 @@ details.lq12>summary h3{margin:0}
 .lqfold::after{content:"접기 ▲";font-size:12.5px;font-weight:700;color:var(--muted);border:1px solid var(--line2);border-radius:999px;padding:3px 10px}
 details.lq12:not([open])>summary .lqfold::after{content:"펼치기 ▼"}
 .lqbar{display:flex;justify-content:flex-end;margin:6px 0 2px}
+
+/* ---- 대표 신고가 '왜 신고가인가'·신고가 TOP40 두 단(2026-12-02 20:34 선생님) ---- */
+.fc .why{background:rgba(245,207,106,.10);border-left:3px solid var(--gold);border-radius:6px;padding:8px 10px;line-height:1.6;font-size:14px}
+.fc .why .k{margin-bottom:3px}
+.t40w{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,470px),1fr));gap:0 22px;align-items:start}
+.t40w table.st.one.t40{margin:0}
+@media (min-width:1000px){.t40w table.st.one.t40 td.hs,.t40w table.st.one.t40 th:nth-child(4){display:none}}
+@media (min-width:700px){.t40w table.st.one.t40 th:nth-child(1){width:2.7em}.t40w table.st.one.t40 th:nth-child(2){width:7.8em}.t40w table.st.one.t40 th:nth-child(5){width:6.4em}.t40w table.st.one.t40 th:nth-child(6){width:6em}.t40w table.st.one.t40 td.t{white-space:nowrap;overflow:visible}}

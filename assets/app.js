@@ -1016,13 +1016,13 @@
     let b;
     try { b = await (await fetch("../core/series/us_macro_board.json?t=" + Math.floor(Date.now() / 600000))).json(); }
     catch (e) { try { b = await (await fetch("https://raw.githubusercontent.com/hangseokemail-spec/hangseokemail-spec.github.io/main/core/series/us_macro_board.json")).json(); } catch (e2) { box.innerHTML = `<div class="cap">매크로 보조판을 읽지 못했습니다.</div>`; return; } }
-    const pos = (p) => p == null ? "" : `<span class="w">3년 중 ${Math.round(p)}%</span>`;
+    const pos = (p) => p == null ? "" : ` <span class="w">3년 중 ${Math.round(p)}%</span>`;
     const ch = (c) => c.chg_1w == null ? "—" : `<span class="${c.chg_1w > 0 ? "up" : c.chg_1w < 0 ? "down" : "flat"}">${sgn(c.chg_1w, Math.abs(c.chg_1w) < 1 ? 2 : 1, c.chg_1w_kind === "%" ? "%" : "")}</span>`;
     const dt = (d) => d ? `<span class="ob">${short(String(d).slice(0, 10))} 기준</span>` : "";
-    const val = (v, u) => v == null ? "—" : n2(v, Math.abs(v) >= 100 ? 0 : Math.abs(v) >= 10 ? 1 : 2) + (u && u.length <= 3 ? u : "");
+    const val = (v, u) => v == null ? "—" : n2(v, Math.abs(v) >= 100 ? 0 : Math.abs(v) >= 10 ? 1 : 2) + (u === "%" || u === "배" ? u : "");
     const tile = (c) => {
       let body = `<div class="v num">${val(c.value, c.unit)}</div>`, sub = `1주 전보다 ${ch(c)}`;
-      if (c.id === "us_nowcast.gdpnow") sub = `4주 변화 ${c.chg_4w == null ? "—" : sgn(c.chg_4w, 2, "%p")} · ${esc(c.quarter || "")} 분기`;
+      if (c.id === "us_nowcast.gdpnow") sub = `4주 변화 ${c.chg_4w == null ? "—" : sgn(c.chg_4w, 2, "%p")}${c.quarter ? ` · ${c.quarter.slice(0, 4)}년 ${Math.floor((+c.quarter.slice(5, 7) - 1) / 3) + 1}분기` : ""}`;
       if (c.id && c.id.startsWith("us_cot.")) {
         const l = c.lev_net_pct || {}, a = c.am_net_pct || {};
         body = `<div class="v num">${sgn(l.value, 1, "%")}</div>`;

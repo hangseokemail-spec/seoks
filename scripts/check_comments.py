@@ -30,6 +30,13 @@ LIMITS = {  # 화면에서 넘치지 않게 (글자 수, 넘으면 경고)
 VAGUE = ["주시할 필요", "유의할 필요", "신중한 접근", "지켜볼 필요", "관심이 필요"]
 STRONG = ["매수하세요", "매도하세요", "사세요", "파세요", "사야 합니다", "팔아야 합니다", "무조건", "반드시 오", "확실히 오",
           "확실히 내", "추천합니다", "지금 당장", "올인", "finviz", "Finviz"]
+# 코멘트 관점(2026-12-02 선생님, 주문 O-seoks-코멘트관점): 핵심·심리·유동성 코멘트는 '무엇을 볼까 → 무슨 뜻인가 → 해석'.
+# 매매 권유 문장은 오류(판단은 Bridge Brief 한 곳), 과거 성적·옛 이름 '트렌드캐치'는 경고.
+PTS = re.compile(r"^(?:wind\.points|tc_points|lq_points)\[\d+\]\.(?:h|t)$")
+ADVICE = re.compile(r"사라[.!'’\s]|사라$|사지 마|미루세요|미루는 편|나눠 사|나눠서 사|조금씩 사|사 모으|사 모을|사들일 때|살 때입니다|사기 좋은 때|"
+                    r"팔 때입니다|파는 편|줄이세요|줄일 때|줄이는 편|늘리세요|늘릴 때|담으세요|담을 때|기다리세요|기다릴 때|매수할 때|매도할 때|"
+                    r"비중을 (?:줄|늘)")
+PAST = ["과거", "60거래일 뒤", "거래일 뒤", "그때마다"]
 NAMES = ["S&P500", "S&P 500", "나스닥100", "나스닥 100", "다우30", "코스피200", "M2", "10년물", "2년물", "200일선", "50일선",
          "20일선", "200일", "50일", "20일", "RSI(14일)", "RSI(14)", "FY", "1~5"]
 
@@ -253,7 +260,8 @@ def main():
         errors.append(f"date가 {date}가 아님 ({cm.get('date')})")
     W = cm.get("wind") or {}
     need_str(W, "headline", "wind", LIMITS["wind.headline"])
-    need_str(W, "verdict", "wind", LIMITS["wind.verdict"])
+    if W.get("verdict"):   # 총평은 Bridge Wind에서 숨김 — 비워도 됨(12/2 O-seoks-코멘트관점)
+        need_str(W, "verdict", "wind", LIMITS["wind.verdict"])
     G = W.get("guide")
     if not isinstance(G, dict):
         errors.append("wind.guide 없음 ({buy, hold, watch})")
@@ -283,14 +291,17 @@ def main():
                 errors.append(f"market.cards[{j}].tone은 up/down/flat 중 하나")
             for k in ("tag", "title", "num", "back"):
                 need_str(cd, k, f"market.cards[{j}]", LIMITS[f"card.{k}"])
+    # 종합의견·결론·판단 보조는 Bridge Wind에서 숨김 — 비워도 됨(화면이 자동 문장으로 채움, 12/2 O-seoks-코멘트관점). 쓰면 형식만 본다
     for k in ("tc_summary", "lq_summary"):
-        need_str(cm, k, "", LIMITS[k])
-    # 종합의견 최종 결론 한 줄(화면에서 색을 달리함, 선생님 지시 2026-11-26)
+        if cm.get(k):
+            need_str(cm, k, "", LIMITS[k])
     for k in ("tc_conclusion", "lq_conclusion"):
-        need_str(cm, k, "", LIMITS["conclusion"])
-    # 판단 보조: 문장 단위 번호 목록(4~6개, 한 항목 = 한 문장)
+        if cm.get(k):
+            need_str(cm, k, "", LIMITS["conclusion"])
     Q = cm.get("quad")
-    if isinstance(Q, str):
+    if Q in (None, "", []):
+        pass
+    elif isinstance(Q, str):
         errors.append("quad: 문장 하나씩 나눈 목록(4~6개)이어야 함 — 화면에 1. 2. 3. 4.로 나옴")
     elif not isinstance(Q, list) or not 4 <= len(Q) <= 6 or not all(isinstance(x, str) and x.strip() for x in Q):
         errors.append("quad: 4~6개 문장 목록이어야 함")
@@ -345,6 +356,20 @@ def main():
         for w in VAGUE:
             if w in s:
                 warns.append(f"{p}: '{w}' — 뜬구름 표현, 숫자 기준과 행동으로 바꿀 것")
+
+    # 코멘트 관점: 핵심·심리·유동성 코멘트에 매매 권유 문장 금지, 과거 성적은 접음
+    for p, s in walk_strings(cm):
+        if not PTS.match(p):
+            continue
+        m = ADVICE.search(s)
+        if m:
+            errors.append(f"{p}: '{m.group(0).strip()}' — 코멘트에 매매 권유 금지(무엇을 볼까·무슨 뜻인가로, 판단은 Bridge Brief)")
+        for w in PAST:
+            if w in s:
+                warns.append(f"{p}: '{w}' — 코멘트에서 과거 성적 이야기는 접음(오늘 볼 숫자·문턱과 그 뜻으로)")
+                break
+        if "트렌드캐치" in s:
+            warns.append(f"{p}: '트렌드캐치' — 새 글은 '심리'로")
 
     # 숫자 대조
     unverified = []

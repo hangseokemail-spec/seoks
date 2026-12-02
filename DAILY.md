@@ -160,9 +160,9 @@ python3 scripts/brief.py        # → data/raw/brief_<날짜>.json (research 포
 Agent(subagent_type: "general-purpose", model: "fable", description: "Seoks 해석·편집", run_in_background: false,
       prompt: "당신은 Seoks 증시현황판의 해석·편집 담당입니다. /home/claude/seoks/FABLE.md 를 읽고 그대로 따르세요.
                날짜: <YYYY-MM-DD>. 자료 묶음: /home/claude/seoks/data/raw/brief_<YYYY-MM-DD>.json.
-               할 일: data/comments/<YYYY-MM-DD>.json 작성·편집(총평·행동 가이드·시나리오 포함, 카드 4~8장, 맨 위 summary = 가판대 카드 한 문장 — FABLE.md '가판대 카드 요약'), data/notes/companies.json 회사 설명 추가, check_comments.py 자체 검사.
+               할 일: data/comments/<YYYY-MM-DD>.json 작성·편집(행동 가이드·시나리오 포함 — 총평·종합의견·결론·판단 보조는 비워도 됨, 카드 4~8장, 맨 위 summary = 가판대 카드 한 문장 — FABLE.md '가판대 카드 요약'), data/notes/companies.json 회사 설명 추가, check_comments.py 자체 검사.
                문단 모양·문장 가독성(FABLE.md 5-1절)을 지키고, 자체 검사의 readability(가독성) 목록을 모두 고치세요.
-               독자는 초보입니다. 좋다/나쁘다, 사기/기다리기/줄이기, 조심할 것을 숫자 기준과 함께 분명하게 쓰세요.
+               독자는 초보입니다. 핵심·심리·유동성 코멘트는 FABLE.md 맨 위 ★절대로 '오늘 무엇을 봐야 하나(숫자·문턱) → 그게 무슨 뜻인가 → 해석'으로 쓰고, 매매 권유 문장과 과거 성적 이야기는 쓰지 마세요(판단은 Bridge Brief 몫). 새 글은 '트렌드캐치' 대신 '심리'.
                웹검색은 하지 말고 자료 묶음의 사실·숫자만 쓰세요. 끝나면 FABLE.md 6절 형식으로 짧게 보고하세요.")
 ```
 - 결과 파일: `data/comments/<날짜>.json`, `data/notes/companies.json` (추가분).
@@ -198,7 +198,7 @@ GitHub Pages가 1분 안에 반영한다: https://hangseokemail-spec.github.io/s
 ## 9. 다른 사람들 휴대폰 알림 (OneSignal 웹 푸시) — Opus가 GitHub 작업에 맡김
 `data/notify/latest.json`에 제목·내용을 쓰고(`<...>` 채우기), 위 '맡기는 법'대로 `echo "send $(date -u +%FT%TZ)" > .github/triggers/notify` 와 함께 **한 번만** 푸시한다.
 ```json
-{"date": "<YYYY-MM-DD>", "heading": "Seoks <M/D> 마감", "contents": "풍향계 <n> <구간> · <wind.verdict>",
+{"date": "<YYYY-MM-DD>", "heading": "Seoks <M/D> 마감", "contents": "풍향계 <n> <구간> · <wind.verdict — 비었으면 wind.headline>",
  "url": "https://hangseokemail-spec.github.io/seoks/"}
 ```
 - 끝나면 `git pull` 후 `data/notify/result.json`을 본다(`status`, `id`, `errors`).
@@ -217,7 +217,7 @@ python3 scripts/guide_export.py build      # "changed": false 면 끝
 300자 이내, 이 형식 그대로:
 ```
 Seoks <M/D> 마감 | 풍향계 <n> <구간> | S&P <±x.xx%> 나스닥 <±x.xx%> | 트렌드캐치 <x.x> <판단> · 유동성 <x.x> <판단>
-총평: <wind.verdict>
+총평: <wind.verdict — 비었으면 wind.headline>
 조심: <wind.guide.watch>
 https://hangseokemail-spec.github.io/seoks/
 ```

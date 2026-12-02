@@ -21,6 +21,49 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(ROOT, "data")
 RAW = os.path.join(DATA, "raw")
 
+
+def hub_json(rel):
+    """허브 파일(공동 데이터 풀) 읽기 — 서버는 RUNNER_HUB, 아니면 옆 폴더, 그래도 없으면 공개 주소(O-hq-핵심매크로-즉시)."""
+    for b in (os.environ.get("RUNNER_HUB"), os.path.join(ROOT, "..", "hangseokemail-spec.github.io"), os.path.join(ROOT, "..", "hub")):
+        if b and os.path.exists(os.path.join(b, rel)):
+            try:
+                return json.load(open(os.path.join(b, rel), encoding="utf-8"))
+            except (OSError, ValueError):
+                return None
+    try:
+        import urllib.request
+        u = "https://raw.githubusercontent.com/hangseokemail-spec/hangseokemail-spec.github.io/main/" + rel
+        return json.loads(urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "seoks-brief"}), timeout=20).read())
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def macro_aux():
+    """'매크로_보조'·'사건_확률' — 화면·해석 재료(점수 밖). 사실·숫자만, 매매 권유 없음."""
+    out = {}
+    b = hub_json("core/series/us_macro_board.json") or {}
+    if b.get("cards"):
+        keep = ("name", "unit", "date", "report_date", "value", "chg_1w", "chg_1w_kind", "pos_3y", "chg_4w", "quarter", "chg_13w_pct", "max_60d", "days_used_20d", "read")
+        cards = []
+        for c in b["cards"]:
+            d = {k: c[k] for k in keep if c.get(k) is not None}
+            if c.get("lev_net_pct"):
+                d["헤지펀드_순포지션%"] = {k: c["lev_net_pct"].get(k) for k in ("value", "pos_3y", "chg_1w")}
+                d["운용사_순포지션%"] = {k: c["am_net_pct"].get(k) for k in ("value", "pos_3y", "chg_1w")}
+            if c.get("items"):
+                d["최근입찰"] = c["items"][:4]
+            cards.append(d)
+        out["매크로_보조"] = {"설명": "풍향계 점수에 안 들어가는 참고 지표(12/3 시험 통과 0). pos_3y = 최근 3년 중 위치(0~100). 해석에 쓸 때는 사실·숫자만, 점수와 섞지 않는다",
+                          "기준": b.get("updated"), "카드": cards, "원자재": b.get("cmdty_brief")}
+    o = hub_json("core/data/odds.json") or {}
+    if o.get("questions"):
+        qs = []
+        for q in o["questions"]:
+            qs.append({k: q.get(k) for k in ("q", "kind", "unit", "now", "1d", "1w", "chg_1d_pp", "chg_1w_pp", "chg_1d", "chg_1w", "main", "vol24", "gap_pp", "big_move") if q.get(k) is not None})
+        out["사건_확률"] = {"설명": "Kalshi·Polymarket 시장이 매기는 확률(확률은 0~1, 중앙 예상은 그 단위). 하루 ±10%p 넘게 움직인 질문은 big_move. 점수에 안 씀",
+                         "기준": o.get("updated"), "질문": qs}
+    return out
+
 TC_ITEMS = [  # key, 이름, 기준일 키(latest.asof / series obs_*), 단위
     ("fg", "공포탐욕(CNN Fear & Greed)", "fg", ""),
     ("aaii", "AAII 강세−약세 스프레드", "aaii", "%p"),
@@ -255,6 +298,10 @@ def main():
         "지수_최근10거래일_일별등락%": recent,
         "웹지표_최신": {k: (manual.get(k) or [None])[-1] for k in ("fg", "aaii", "pc", "margin")},
     }
+    try:  # 매크로 보조판·사건 확률판(O-hq-핵심매크로-즉시, 점수 밖) — 실패해도 묶음은 그대로
+        out.update(macro_aux())
+    except Exception as ex:  # noqa: BLE001
+        print(f"! 매크로 보조 읽기 실패: {ex}")
 
     if board:
         def tick(r):

@@ -341,6 +341,9 @@ def main():
                         warns.append(f"features.{t}.why 너무 짧음 — 2~3문장")
                     if ADVICE.search(wy):
                         errors.append(f"features.{t}.why: 매매 권유 문장 금지 — 왜 신고가에 닿았는지(재료·가격)만")
+                for k in ("point", "caution"):   # 12/2 21:04 선생님: 주의·포인트도 사실만("신고가 근처라 하루 변동이 큽니다"처럼)
+                    if ADVICE.search(str(e.get(k, ""))):
+                        errors.append(f"features.{t}.{k}: 매매 권유 문장 금지 — 사실만(예: '신고가 근처라 하루 변동이 큽니다')")
                 for k in ("e1", "e2"):   # 선생님 지시 2026-11-26: 실적은 검색해서 채운다
                     if "확인된 자료가 없" in str(e.get(k, "")) or "자료가 없어" in str(e.get(k, "")):
                         errors.append(f"features.{t}.{k}: '확인된 자료가 없음' 금지 — 자료 묶음의 대표_신고가_실적을 쓸 것")

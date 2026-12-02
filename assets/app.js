@@ -1002,7 +1002,7 @@
     const i = idxOf(S.date), cm = (await comments(D()[i])) || {}, on = lq2On(i);
     const byCat = lqCats().map((c) => `<div class="catlb">${c}. ${M.LQ_CAT_EASY[c].name} — ${M.LQ_CATS[c]}</div><div class="grid tg">${tiles("lq", M.lq.filter((m) => m.cat === c), i)}</div>`).join("");
     // 2026-12-02 18:07 선생님 "그래도 11개 지표는 지금처럼 계속 보이게" — 1판 11지표는 접지 않고 그대로, 제목만 바꿈
-    const oldBlock = `<div class="card sec"><h3 class="lqh">${M.lq.length + (mmTile(i) ? 1 : 0)}개 지표${on ? " — 1판 11지표는 계속 계산해 보여 줌(공식 점수에는 12/3부터 안 들어감) + 은행 단기자금 경보" : ""}</h3><div class="cap">타일을 누르면 지난 값 차트와 계산 방법·의미가 나옵니다 · 점수 5 = 풍부, 1 = 경색 · 타일의 % = 가중치</div>${byCat}${mmTile(i)}
+    const oldBlock = `<div class="card sec"><h3 class="lqh">${M.lq.length + (mmTile(i) ? 1 : 0)}개 지표${on ? " — 1판 11지표는 계속 계산해 보여 줌(공식 점수에는 12/3부터 안 들어감) + 은행 단기자금 경보" : ""}</h3><div class="cap">타일을 누르면 지난 값 차트와 계산 방법·의미가 나옵니다 · 점수 5 = 풍부, 1 = 경색 · 타일의 % = 가중치 · <a href="/seoks/liq12.html" target="_blank" rel="noopener" style="font-weight:700">12지표 × 나스닥100 차트 보기 →</a></div>${byCat}${mmTile(i)}
       ${on ? `<div class="note" style="margin-top:8px">1판 11지표 종합(옛 방식): <b>${at("lq_old", i) ?? "—"}</b> · 공식 유동성(2판): <b>${at("lq", i) ?? "—"}</b></div>` : ""}</div>
       <div class="sec">${heatmap("lq", M.lq, i)}</div>`;
     const p2 = at("lq2_pct", i);

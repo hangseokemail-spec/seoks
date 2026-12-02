@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>유동성 12지표 × 나스닥100 · 증시 풍향계</title>
+<style>
+:root{--bg:#eef2f3;--panel:#fff;--line:#dde4e7;--line2:#cbd5d9;--text:#14232e;--sub:#3a4852;--muted:#5b6b75;--a:#2456c8;--n:#c2410c;--grid:#e6ecef;--ref:#8a99a3}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Pretendard","Apple SD Gothic Neo","Noto Sans KR",sans-serif;font-size:15px;line-height:1.55}
+.wrap{max-width:1200px;margin:0 auto;padding:22px 18px 40px}
+.top{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px}
+h1{font-family:Georgia,"Noto Serif KR",serif;font-weight:700;font-size:26px;margin:0}
+.back{font-size:13px;color:var(--a);text-decoration:none}
+.lede{margin:10px 0 14px;font-size:15.5px}
+.lede b{font-variant-numeric:tabular-nums}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin:0 0 14px;font-size:13px;color:var(--sub)}
+.bar select{font:inherit;padding:5px 28px 5px 10px;border:1px solid var(--line2);border-radius:8px;background:#fff;color:var(--text)}
+.sw{display:inline-block;width:18px;height:3px;border-radius:2px;vertical-align:middle;margin-right:6px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-left:5px solid #94a3b8;border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.card h3{margin:0;font-size:16px;font-weight:700}
+.card h3 small{font-size:12px;color:var(--muted);font-weight:500;margin-left:6px}
+.mean{margin:0;font-size:12.5px;color:var(--sub)}
+.now{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 10px;font-variant-numeric:tabular-nums}
+.now .v{font-size:28px;font-weight:800}
+.now .u{font-size:12px;color:var(--muted)}
+.now .c{font-size:12px;color:var(--sub)}
+.now .d{font-size:11px;font-weight:700;color:#7a4b00;background:#ffedc2;border-radius:4px;padding:1px 6px}
+.pill{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12.5px;font-weight:700}
+.l1{background:#9a3412;color:#fff}.l2{background:#f5a400;color:#1f1300}.l3{background:#cfd8e3;color:#14232e;box-shadow:inset 0 0 0 1px #8493ab}.l4{background:#12b5cb;color:#03181f}.l5{background:#0b6e86;color:#fff}
+.b1{border-left-color:#9a3412}.b2{border-left-color:#f5a400}.b3{border-left-color:#94a3b8}.b4{border-left-color:#12b5cb}.b5{border-left-color:#0b6e86}
+.up{color:#12703f;font-weight:700}.down{color:#b3261e;font-weight:700}
+.chart{position:relative;width:100%;height:200px}
+.chart svg{display:block;width:100%;height:200px;overflow:visible}
+.chart text{font-size:11px;fill:#56656e}
+.tip{position:absolute;top:4px;pointer-events:none;background:#fff;border:1px solid var(--line2);box-shadow:0 4px 14px rgba(20,35,46,.12);border-radius:8px;padding:6px 9px;font-size:12px;line-height:1.5;white-space:nowrap;font-variant-numeric:tabular-nums}
+.tip .dd{color:var(--muted)}
+.foot{margin-top:18px;font-size:12.5px;color:var(--sub)}
+.foot details{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.foot summary{cursor:pointer;font-weight:600}
+.err{background:#fff;border:1px dashed var(--line2);border-radius:12px;padding:18px;color:#b3261e}
+@media (max-width:560px){h1{font-size:22px}.now .v{font-size:24px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><h1>유동성 12지표 × 나스닥100</h1><a class="back" href="./?tab=lq">← 증시 풍향계 유동성 탭</a></div>
+  <p class="lede" id="lede">자료를 불러오는 중입니다.</p>
+  <div class="bar">
+    <label>기간 <select id="range"><option value="252">최근 1년</option><option value="504" selected>최근 2년</option><option value="all">전체(2023년~)</option></select></label>
+    <span><i class="sw" style="background:var(--a)"></i>지표(왼쪽 눈금)</span>
+    <span><i class="sw" style="background:var(--n);opacity:.85"></i>나스닥100(오른쪽 눈금)</span>
+    <span>점선 = 기준선</span>
+  </div>
+  <div class="grid" id="grid"></div>
+  <div class="foot">
+    <details><summary>점수와 자료에 대해</summary>
+      <p>값과 점수(1~5)는 증시 풍향계가 화~토 아침마다 새로 받아 계산한 것입니다. 이 페이지는 열 때마다 풍향계의 최신 자료(data/series.json)를 그대로 읽으므로 따로 고칠 일이 없습니다. 점수 1 = 돈이 매우 빠듯, 3 = 보통, 5 = 매우 넉넉. 12/3부터 풍향계의 공식 유동성 점수는 '2판'(6지표 3개월 변화)이고, 이 11지표는 계속 계산해 함께 보여 줍니다.</p>
+      <p>SOFR−IORB는 점수가 없고, 5일 평균으로 0 아래 '평온', 0~10bp '빠듯', 10bp 이상 '경색 신호'로 표시합니다. SOFR는 하루 늦게 발표되어 전날 관측값입니다. 월간 자료(M2·신용융자)는 다음 발표 전까지 같은 값입니다.</p>
+    </details>
+    <p id="asof"></p>
+  </div>
+</div>
+<script>
+(function () {
+  const IND = [
+    { k: 'fed', col: 'lq_fed', s: 's_lq_fed', name: '연준 총자산', sub: '3개월 변화', unit: '%', dec: 2, refs: [0],
+      mean: '연준이 국채·주택담보증권을 사들이면(양적완화) 늘고, 거둬들이면(양적긴축) 줄어듭니다. 플러스면 시중에 돈을 푸는 중, 마이너스면 돈을 회수하는 중이라는 뜻입니다.' },
+    { k: 'nl', col: 'lq_nl', s: 's_lq_nl', name: '순유동성', sub: '3개월 변화', unit: '%', dec: 2, refs: [0],
+      mean: '연준 자산에서 정부 계좌(TGA)와 역레포에 묶인 돈을 뺀, 금융시장이 실제로 굴릴 수 있는 돈입니다. 늘면 주식·채권으로 흘러갈 돈이 많아지고, 줄면 시장에서 돈이 빠져나간다는 뜻입니다.' },
+    { k: 'm2', col: 'lq_m2', s: 's_lq_m2', name: 'M2 통화량', sub: '1년 증가율', unit: '%', dec: 2, refs: [0],
+      mean: '현금·예금·MMF를 합친 경제 전체의 돈의 양입니다. 빠르게 늘면 경제 곳곳에 돈이 넉넉하다는 뜻이고, 0 아래로 줄면 돈이 마르는 드문 상황입니다.' },
+    { k: 'effr', col: 'lq_effr', s: 's_lq_effr', name: '기준금리(EFFR)', sub: '3개월 변화', unit: '%p', dec: 2, refs: [0],
+      mean: '연준이 정책금리를 올렸는지 내렸는지입니다. 마이너스(인하)면 돈 빌리는 비용이 싸져 주식에 우호적이고, 플러스(인상)면 돈줄을 죄는 중이라는 뜻입니다.' },
+    { k: 'hy', col: 'lq_hy', s: 's_lq_hy', name: '하이일드 스프레드', sub: '', unit: '%', dec: 2, refs: [],
+      mean: '신용이 약한 회사가 돈을 빌릴 때 국채보다 더 내야 하는 이자입니다. 좁으면 투자자들이 위험을 기꺼이 지고 돈이 잘 돈다는 뜻, 넓어지면 돈줄이 마르고 부도 걱정이 커진다는 뜻입니다.' },
+    { k: 'dxy', col: 'lq_dxy', s: 's_lq_dxy', name: '달러인덱스', sub: '6개월 변화', unit: '%', dec: 2, refs: [0],
+      mean: '달러가 강해지면 세계 곳곳의 달러 빚 부담이 커져 금융회사들이 위험을 질 여력이 줄어듭니다. 플러스(달러 강세)는 돈이 조이는 쪽, 마이너스(달러 약세)는 돈이 잘 도는 쪽입니다.' },
+    { k: 'margin', col: 'lq_margin', s: 's_lq_margin', name: '신용융자', sub: '1년 증가율', unit: '%', dec: 1, refs: [0],
+      mean: '개인이 증권사에서 돈을 빌려 산 주식 잔고입니다. 늘면 빚까지 낼 만큼 돈과 자신감이 넘친다는 뜻, 줄면 빚을 갚으며 시장에서 돈이 빠져나간다는 뜻입니다. 너무 빨리 늘면 과열의 흔적이기도 합니다.' },
+    { k: 'bank', col: 'lq_bank', s: 's_lq_bank', name: '은행 대출(상업은행 신용)', sub: '1년 증가율', unit: '%', dec: 2, refs: [0],
+      mean: '은행이 기업과 가계에 돈을 얼마나 빌려주고 있는지입니다. 늘면 실물경제에 돈이 돌고 있다는 뜻, 줄면 은행이 몸을 사리며 대출을 조인다는 뜻입니다.' },
+    { k: 'vol', col: 'lq_vol', s: 's_lq_vol', name: '거래량', sub: '20일 평균 대비', unit: '%', dec: 0, refs: [100],
+      mean: '미국 주식 전체(VTI)의 하루 거래량이 평소(최근 20일 평균)보다 많은지입니다. 100보다 크면 평소보다 돈이 많이 오간 날 — 오르는 날이면 매수세가 들어온 것이고, 내리는 날이면 투매일 수 있어 지수 방향과 함께 봅니다.' },
+    { k: 'nfci', col: 'lq_nfci', s: 's_lq_nfci', name: '금융여건지수(NFCI)', sub: '', unit: '', dec: 3, refs: [0],
+      mean: '시카고 연준이 금리·신용·주식 변동성·은행 대출 조건 등 100여 개 지표를 하나로 묶은 값입니다. 0보다 낮을수록 돈 빌리기 쉬운 느슨한 상태, 0 위로 올라가면 빡빡한 상태입니다.' },
+    { k: 'y10', col: 'lq_y10', s: 's_lq_y10', name: '미 국채 10년물 금리', sub: '', unit: '%', dec: 2, refs: [],
+      mean: '주택담보대출·회사채 금리의 기준이 되는 금리입니다. 오르면 돈 빌리는 비용이 커지고 주식의 미래 이익 가치가 깎여 부담, 내리면 숨통이 트입니다.' },
+    { k: 'mm', col: 'mm_sofr_iorb', s: null, name: 'SOFR − IORB', sub: '은행 단기자금 압박', unit: 'bp', dec: 0, refs: [0, 10],
+      mean: '국채를 맡기고 하룻밤 돈을 빌리는 금리(SOFR)에서, 은행이 연준에 돈을 맡기면 받는 이자(IORB)를 뺀 값입니다. 0 아래면 은행에 현금이 넉넉하다는 뜻, 0 위로 올라 며칠 이어지면 은행 시스템에 현금이 빠듯하다는 경고입니다. 월말·분기말에는 하루이틀 튀기도 합니다.' },
+  ];
+  const EASY = { 1: '1 매우 빠듯', 2: '2 빠듯한 편', 3: '3 보통', 4: '4 넉넉한 편', 5: '5 매우 넉넉' };
+  const NS = 'http://www.w3.org/2000/svg';
+  const $ = (s) => document.querySelector(s);
+  const mk = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag); for (const a in attrs) e.setAttribute(a, attrs[a]); if (parent) parent.appendChild(e); return e; };
+  const fmt = (v, d) => v == null || isNaN(v) ? '—' : (+v).toLocaleString('ko-KR', { minimumFractionDigits: d, maximumFractionDigits: d });
+  const sgn = (v, d) => v == null || isNaN(v) ? '—' : (v > 0 ? '+' : v < 0 ? '−' : '') + fmt(Math.abs(v), d);
+  const lastIdx = (a) => { for (let i = a.length - 1; i >= 0; i--) if (a[i] != null) return i; return -1; };
+  const niceTicks = (lo, hi, n) => {
+    if (lo === hi) { lo -= 1; hi += 1; }
+    const raw = (hi - lo) / n, p = Math.pow(10, Math.floor(Math.log10(raw))), m = raw / p;
+    const step = (m >= 5 ? 10 : m >= 2 ? 5 : m >= 1 ? 2 : 1) * p;
+    const a = Math.floor(lo / step) * step, b = Math.ceil(hi / step) * step, t = [];
+    for (let x = a; x <= b + step / 2; x += step) t.push(+x.toFixed(10));
+    return t;
+  };
+  const tickTxt = (t) => Math.abs(t) >= 1000 ? (t / 1000).toLocaleString('ko-KR', { maximumFractionDigits: 1 }) + 'K' : (+t.toFixed(3)).toString();
+  let S = null, RANGE = '504';
+
+  function card(ind) {
+    const el = document.createElement('section'); el.className = 'card'; el.id = 'card-' + ind.k;
+    el.innerHTML = `<h3></h3><p class="mean"></p><div class="now"><span class="v"></span><span class="u"></span><span class="pill"></span><span class="c"></span><span class="d" hidden></span></div><div class="chart"></div>`;
+    el.querySelector('h3').textContent = ind.name;
+    if (ind.sub) { const sm = document.createElement('small'); sm.textContent = ind.sub; el.querySelector('h3').appendChild(sm); }
+    el.querySelector('.mean').textContent = ind.mean;
+    el.querySelector('.u').textContent = ind.unit;
+    return el;
+  }
+
+  function fillNow(el, ind) {
+    const D = S.dates, v = S.cols[ind.col] || [], li = lastIdx(v);
+    if (li < 0) { el.querySelector('.v').textContent = '—'; return; }
+    const val = v[li], prev = li >= 5 ? v[li - 5] : null;
+    el.querySelector('.v').textContent = ind.k === 'mm' ? sgn(val, 0) : fmt(val, ind.dec);
+    const ch = prev == null ? null : val - prev, c = el.querySelector('.c');
+    c.textContent = '1주 전보다 ';
+    const sp = document.createElement('span'); sp.className = ch > 0 ? 'up' : ch < 0 ? 'down' : '';
+    sp.textContent = ch == null ? '—' : (ch === 0 ? '변화 없음' : sgn(ch, ind.dec) + (ind.unit ? ' ' + ind.unit : '')); c.appendChild(sp);
+    const pill = el.querySelector('.pill'); let lv;
+    if (ind.s) {
+      const sc = (S.cols[ind.s] || [])[li];
+      if (sc != null) { lv = Math.max(1, Math.min(5, Math.round(sc))); pill.className = 'pill l' + lv; pill.textContent = EASY[lv]; } else pill.hidden = true;
+    } else {
+      const v5 = (S.cols.mm_sofr_iorb_5d || [])[li], b = v5 == null ? val : v5, z = b < 0 ? 0 : b < 10 ? 1 : 2;
+      lv = [4, 2, 1][z]; pill.className = 'pill l' + lv; pill.textContent = ['평온', '빠듯', '경색 신호'][z] + (v5 == null ? '' : ` · 5일 평균 ${sgn(v5, 1)}bp`);
+      const d = new Date(D[li] + 'T00:00:00'), last = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
+      if (d.getDate() <= 1 || d.getDate() >= last - 2) { const t = el.querySelector('.d'); t.hidden = false; t.textContent = '월말 효과 가능'; }
+    }
+    el.classList.add('b' + (lv || 3));
+  }
+
+  function draw(el, ind) {
+    const box = el.querySelector('.chart'); box.replaceChildren();
+    const n = S.dates.length, st = RANGE === 'all' ? 0 : Math.max(0, n - +RANGE);
+    const ds = S.dates.slice(st), vs = (S.cols[ind.col] || []).slice(st), ns = (S.cols.ndx || []).slice(st);
+    const W = Math.max(260, box.clientWidth), H = 200, m = { t: 10, r: 46, b: 22, l: 46 };
+    const vv = vs.filter((x) => x != null).concat(ind.refs), nn = ns.filter((x) => x != null);
+    if (!vv.length) { box.textContent = '자료 없음'; return; }
+    const yt = niceTicks(Math.min(...vv), Math.max(...vv), 4), nt = niceTicks(Math.min(...nn), Math.max(...nn), 4);
+    const y0 = yt[0], y1 = yt[yt.length - 1], n0 = nt[0], n1 = nt[nt.length - 1];
+    const X = (i) => m.l + (ds.length > 1 ? i / (ds.length - 1) : 0) * (W - m.l - m.r);
+    const Y = (v) => H - m.b - (v - y0) / (y1 - y0) * (H - m.t - m.b);
+    const YN = (v) => H - m.b - (v - n0) / (n1 - n0) * (H - m.t - m.b);
+    const svg = mk('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': `${ind.name}와 나스닥100 추이` }, box);
+    for (const t of yt) { mk('line', { x1: m.l, x2: W - m.r, y1: Y(t), y2: Y(t), stroke: '#e6ecef' }, svg); const tx = mk('text', { x: m.l - 6, y: Y(t) + 4, 'text-anchor': 'end' }, svg); tx.textContent = tickTxt(t); }
+    for (const t of nt) { const tx = mk('text', { x: W - m.r + 6, y: YN(t) + 4, 'text-anchor': 'start' }, svg); tx.textContent = tickTxt(t); }
+    for (const r of ind.refs) mk('line', { x1: m.l, x2: W - m.r, y1: Y(r), y2: Y(r), stroke: '#8a99a3', 'stroke-dasharray': '4 3' }, svg);
+    const nx = W < 380 ? 3 : 5;
+    for (let j = 0; j < nx; j++) { const i = Math.round(j * (ds.length - 1) / (nx - 1)); const tx = mk('text', { x: X(i), y: H - 5, 'text-anchor': j === 0 ? 'start' : j === nx - 1 ? 'end' : 'middle' }, svg); tx.textContent = ds[i].slice(2, 7).replace('-', '.'); }
+    const path = (arr, f) => { let d = '', pen = false; arr.forEach((v, i) => { if (v == null) { pen = false; return; } d += (pen ? 'L' : 'M') + X(i).toFixed(1) + ' ' + f(v).toFixed(1); pen = true; }); return d; };
+    mk('path', { d: path(ns, YN), fill: 'none', stroke: '#c2410c', 'stroke-width': 1.4, opacity: .8 }, svg);
+    mk('path', { d: path(vs, Y), fill: 'none', stroke: '#2456c8', 'stroke-width': 2.2 }, svg);
+    const vl = mk('line', { y1: m.t, y2: H - m.b, stroke: '#8a99a3', visibility: 'hidden' }, svg);
+    const dv = mk('circle', { r: 3.5, fill: '#2456c8', visibility: 'hidden' }, svg), dn = mk('circle', { r: 3, fill: '#c2410c', visibility: 'hidden' }, svg);
+    const tip = document.createElement('div'); tip.className = 'tip'; tip.hidden = true; box.appendChild(tip);
+    const hit = mk('rect', { x: m.l, y: m.t, width: W - m.l - m.r, height: H - m.t - m.b, fill: 'transparent' }, svg);
+    const show = (ev) => {
+      const r = svg.getBoundingClientRect(), px = (ev.clientX - r.left) * (W / r.width);
+      const i = Math.max(0, Math.min(ds.length - 1, Math.round((px - m.l) / (W - m.l - m.r) * (ds.length - 1)))), cx = X(i);
+      vl.setAttribute('x1', cx); vl.setAttribute('x2', cx); vl.setAttribute('visibility', 'visible');
+      if (vs[i] != null) { dv.setAttribute('cx', cx); dv.setAttribute('cy', Y(vs[i])); dv.setAttribute('visibility', 'visible'); } else dv.setAttribute('visibility', 'hidden');
+      if (ns[i] != null) { dn.setAttribute('cx', cx); dn.setAttribute('cy', YN(ns[i])); dn.setAttribute('visibility', 'visible'); } else dn.setAttribute('visibility', 'hidden');
+      tip.replaceChildren();
+      const a = document.createElement('div'); a.className = 'dd'; a.textContent = ds[i];
+      const b = document.createElement('div'); b.textContent = `${ind.name} ${vs[i] == null ? '—' : (+vs[i]).toFixed(ind.dec)}${ind.unit ? ' ' + ind.unit : ''}`;
+      const c = document.createElement('div'); c.textContent = `나스닥100 ${ns[i] == null ? '—' : Math.round(ns[i]).toLocaleString('ko-KR')}`;
+      tip.append(a, b, c); tip.hidden = false;
+      const bw = box.clientWidth, tw = tip.offsetWidth, left = cx / W * bw;
+      tip.style.left = Math.max(0, Math.min(bw - tw, left + 10 + tw > bw ? left - tw - 10 : left + 10)) + 'px';
+    };
+    const hide = () => { tip.hidden = true; vl.setAttribute('visibility', 'hidden'); dv.setAttribute('visibility', 'hidden'); dn.setAttribute('visibility', 'hidden'); };
+    hit.addEventListener('pointermove', show); hit.addEventListener('pointerdown', show); hit.addEventListener('pointerleave', hide);
+  }
+
+  function lede() {
+    const D = S.dates, li = lastIdx(S.cols.ndx || []);
+    let tight = 0, loose = 0;
+    for (const ind of IND) if (ind.s) { const sc = (S.cols[ind.s] || [])[lastIdx(S.cols[ind.col] || [])]; if (sc != null) { if (sc <= 2) tight++; if (sc >= 4) loose++; } }
+    const mm = S.cols.mm_sofr_iorb || [], mi = lastIdx(mm), nd = S.cols.ndx, ch = li >= 21 ? (nd[li] / nd[li - 21] - 1) * 100 : null;
+    const d = new Date(D[li] + 'T00:00:00');
+    $('#lede').textContent = `${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일 기준, 점수가 있는 11개 지표 중 ${tight}개가 돈이 빠듯한 쪽(1~2점), ${loose}개가 넉넉한 쪽(4~5점)입니다. 은행 단기자금 압박(SOFR−IORB)은 ${mi < 0 ? '—' : sgn(mm[mi], 0)}bp, 나스닥100은 최근 한 달 ${sgn(ch, 1)}%입니다.`;
+    $('#asof').textContent = `자료: 증시 풍향계 ${D[D.length - 1]} 판(data/series.json) · 화~토 아침 06:30 무렵 새 값으로 바뀝니다.`;
+  }
+
+  function render() {
+    const g = $('#grid'); g.replaceChildren();
+    const cards = IND.map((ind) => { const el = card(ind); g.appendChild(el); fillNow(el, ind); return [el, ind]; });
+    cards.forEach(([el, ind]) => draw(el, ind));
+    lede();
+  }
+
+  $('#range').addEventListener('change', (e) => { RANGE = e.target.value; document.querySelectorAll('.card').forEach((el, i) => draw(el, IND[i])); });
+  let rt = 0; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => document.querySelectorAll('.card').forEach((el, i) => draw(el, IND[i])), 150); });
+  fetch('data/series.json', { cache: 'no-cache' }).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then((s) => { S = s; render(); })
+    .catch((e) => { $('#grid').innerHTML = ''; const p = document.createElement('div'); p.className = 'err'; p.textContent = `풍향계 자료를 불러오지 못했습니다(${e}). 잠시 뒤 새로 고쳐 주세요.`; $('#grid').appendChild(p); $('#lede').textContent = ''; });
+})();
+</script>
+</body>
+</html>

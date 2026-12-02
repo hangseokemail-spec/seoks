@@ -8,6 +8,7 @@
 - 날짜 칩·달력으로 과거 보기, 모든 수치는 눌러서 계산 방법 확인, 나스닥100·S&P500·코스피와의 상관
 
 ## 구조
+- `liq12.html` — 「유동성 12지표 × 나스닥100」 차트 페이지(https://seoks.app/seoks/liq12.html, O-seoks-12지표차트): 열 때마다 `data/series.json`을 직접 읽어 11지표 `lq_<키>`+SOFR−IORB `mm_sofr_iorb`에 나스닥100을 겹쳐 그림(외부 라이브러리 없음). 유동성 탭 '12개 지표' 줄의 링크로 연다 — 따로 갱신할 일 없음
 - `.github/workflows/keys-work.yml` + `scripts/actions_run.py` — 열쇠가 필요한 일. **매일 수집(`auto`)은 아침 작업의 깨우기(`.github/triggers/auto`)나 시간 예약(화~토 06:05부터 여러 번) 중 먼저 온 쪽이 한 번**, `data/manual.json`이 푸시되면 점수만 다시 계산(`recalc`), 그 밖에 알림·열쇠 확인·새 팩터 받기는 `.github/triggers/<일>` 신호로
 - `scripts/toss_shadow.py` — 토스·한투 자료(허브 `core/toss/read.py`로만)의 그림자 기록 → `data/shadow/toss_kis.jsonl`(미국 거래일 한 줄, 계산 결과만 — 기록만, 점수에 안 씀). `auto`가 수집 뒤 부른다
 - `scripts/wait_collect.py` — 아침 작업이 수집을 깨우고(`kick`) 결과를 기다림

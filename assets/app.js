@@ -76,6 +76,19 @@
     if (v == null || !S.wind) return { name: "자료 없음", act: "—", color: "#475569" };
     let z = S.wind.zones[0]; S.wind.zones.forEach((x) => { if (v >= x.from) z = x; }); return z;
   }
+  // 유동성 극단 꼬리표(2026-12-03 O-seoks-유동성2판평균, 선생님 "극단적인 값은 애매") — wind.json liq_ext(3년 최저권/최고권) + 지표별 점수
+  function lqExt(i) {
+    if (!S.wind || !S.wind.liq_ext || i < 0) return "";
+    const k = S.windIdx.get(D()[i]);
+    return (k == null ? null : S.wind.liq_ext[k]) || "";
+  }
+  function lqExtLine(i) {
+    const t = lqExt(i);
+    if (!t) return "";
+    const nm = { credit: "신용", fci: "금융여건", dollar: "달러", pol2y: "2년물", netliq: "순유동성", y10: "10년물" };
+    const xs = Object.keys(nm).map((k) => [nm[k], at("s_lq2_" + k, i)]).filter((x) => x[1] != null).sort((a, b) => a[1] - b[1]);
+    return `<b>${t}</b> — 지표는 엇갈림: ${xs.map((x) => `${x[0]} ${x[1]}`).join(" · ")}`;
+  }
   // 최근 3년 중 백분위(통합 계획 W-H-1b) — 계산·가중치·구간은 그대로, 지난 3년 안에서 어디쯤인지만 함께 보여 준다
   function pctText(i) {
     if (!S.wind || !S.wind.pct3y || i < 0) return "";
@@ -519,7 +532,7 @@
     const autoPts = [
       { h: `풍향계 ${v ?? "—"}점, '${z.name}'`, t: `${z.act} 구간입니다. 높을수록(순풍) 이후 지수가 좋았고, 낮을수록(역풍) 조심할 때였습니다.` },
       { h: `심리 ${tcv ?? "—"} ${labelTC(tcv) || ""}`, t: (cm.tc_summary || (typeof cm.tc === "string" ? cm.tc : "")) || "트렌드캐치 탭에서 지표별로 볼 수 있습니다." },
-      { h: `유동성 ${lqv ?? "—"} ${labelLQ(lqv) || ""}`, t: (cm.lq_summary || (typeof cm.lq === "string" ? cm.lq : "")) || "유동성 탭에서 지표별로 볼 수 있습니다." },
+      { h: `유동성 ${lqv ?? "—"} ${labelLQ(lqv) || ""}${lqExt(i) ? ` · ${lqExt(i)}` : ""}`, t: (cm.lq_summary || (typeof cm.lq === "string" ? cm.lq : "")) || "유동성 탭에서 지표별로 볼 수 있습니다." },
     ];
     const W = S.wmode || "same";
     let html = `<div class="grid g2 wtop">
@@ -816,7 +829,7 @@
     const j = i - 5, v0 = at(kind, j), Z = kind === "tc" ? TC_Z : LQ_Z, CC = kind === "tc" ? TCC : LQC;
     const act = kind === "tc" ? M.TC_ACTION[lab] : M.LQ_STANCE[lab];
     const pos = v == null ? null : Math.max(0, Math.min(100, (v - 1) / 4 * 100));
-    const cov = kind === "tc" ? `9개 중 ${at("tc_n", i) ?? 0}개 지표로 계산` : lq2On(i) ? `2판 · 6개 지표 3개월 변화 · 최근 3년 백분위 ${n2(at("lq2_pct", i), 0)}` : `가중치 ${n2(at("lq_w", i), 1)}% 반영`;
+    const cov = kind === "tc" ? `9개 중 ${at("tc_n", i) ?? 0}개 지표로 계산` : lq2On(i) ? (lqExt(i) ? lqExtLine(i) : `2판 · 6개 지표 3개월 변화 점수의 평균`) : `가중치 ${n2(at("lq_w", i), 1)}% 반영`;
     const op = (cm && (kind === "tc" ? cm.tc_summary : cm.lq_summary)) || autoOpinion(kind, i);
     return `<div class="card"><h3 class="${kind}h click" data-info="${kind}:_comp" data-db="${kind}">${kind === "tc" ? "트렌드캐치" : "유동성"} 종합 · ${short(D()[i])}</h3>
       <div class="click" data-info="${kind}:_comp" data-db="${kind}"><div style="display:flex;align-items:center;gap:12px;margin-top:8px"><span class="big num ink ${lvCls(lab)}">${v ?? "—"}</span>
@@ -1094,7 +1107,7 @@
       ${on ? `<div class="note" style="margin-top:8px">1판 11지표 종합(옛 방식): <b>${at("lq_old", i) ?? "—"}</b> · 공식 유동성(2판): <b>${at("lq", i) ?? "—"}</b></div>` : ""}</details>
       <div class="sec">${heatmap("lq", M.lq, i)}</div>`;
     const p2 = at("lq2_pct", i);
-    const top = on ? `<div class="note" style="margin:0 2px 10px"><b>2026-12-03부터 유동성은 '지금 돈이 풀리는 쪽으로 가나'를 3개월 변화로 봅니다(2판).</b> 6개 지표의 3개월 변화가 최근 3년 중 어디쯤인지(백분위)를 평균해 1~5로 바꿉니다.${p2 == null ? "" : ` 오늘 종합은 최근 3년 중 하위 ${n2(p2, 0)}% 자리입니다.`}</div>` : "";
+    const top = on ? `<div class="note" style="margin:0 2px 10px"><b>2026-12-03부터 유동성은 '지금 돈이 풀리는 쪽으로 가나'를 3개월 변화로 봅니다(2판).</b> 6개 지표의 3개월 변화가 최근 3년 중 어디쯤인지(백분위)를 평균해 1~5로 바꿉니다.${lqExt(i) ? ` 오늘은 ${lqExtLine(i)}.` : p2 == null ? "" : ` 오늘 종합(평균)은 최근 3년 중 하위 ${n2(p2, 0)}% 자리입니다.`}</div>` : "";
     const newBlock = on ? `<div class="card sec"><h3 class="lqh">2판 6지표 — 공식 유동성 점수</h3><div class="cap">값 = 3개월(60영업일) 사이 변화 · 점수 1~5 = 그 변화가 최근 3년 중 어디쯤인가(돈이 풀리는 쪽이 5) · 비중은 모두 같음(16.7%) · 자료: FRED</div><div class="grid tg">${lq2Tiles(i)}</div></div>` : "";
     $("#view").innerHTML = `${top}<div class="grid g2">${compositeCard("lq", i, cm)}${catCards(i)}</div>
       ${pointsBlock("유동성 코멘트", asPoints(cm.lq_points, cm.lq), "lq")}

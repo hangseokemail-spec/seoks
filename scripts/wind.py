@@ -88,7 +88,19 @@ def build(series_path=None, out_path=None):
     # 최근 3년 중 백분위(통합 계획 W-H-1b, 2026-11-26): 그날까지의 최근 3년(달력 기준) 풍향계 값 가운데
     # 그날보다 낮았던 날의 비율(같은 값은 절반). 계산·가중치·구간은 그대로이고 화면에 함께 보여 주는 값일 뿐이다.
     # 기록이 3년이 안 되는 날은 기록 시작 뒤 값으로 계산하고(화면이 '기록 시작 이후'로 표시), 250일보다 짧으면 비운다.
-    out["pct3y"] = pct_3y(w)
+    # 같은 판끼리 비교(2026-12-03 O-seoks-유동성2판평균 ④): 오늘 풍향계(유동성 2판)를 과거 1판 풍향계와 비교하면 다른 판끼리라
+    # 바늘이 과장된다(12/2 0). 비교 이력은 과거 날짜도 지금 공식(2판 평균판, series.json lq2)으로 다시 계산한 풍향계다.
+    # lq2가 없는 날은 공식 lq로 채운다. 화면의 풍향계 점수(w)는 그대로 — 바뀌는 것은 백분위(방향 바늘)뿐.
+    lq_cmp = (df["lq2"].astype(float).fillna(lq) if "lq2" in df else lq)
+    w_cmp, _, _, _ = WM.wind_parts(tc, lq_cmp, W=Wt)
+    out["pct3y"] = pct_3y(w_cmp)
+    out["pct3y_basis"] = "과거도 지금 공식(유동성 2판 평균판)으로 다시 계산한 풍향계 이력과 비교(2026-12-03~)"
+    # 유동성 극단 꼬리표(선생님 12/3 "극단적인 값은 애매"): 3년 최저권/최고권 — desk 방향 바늘 note·화면이 그대로 씀
+    import liq2 as L2
+    p2 = df["lq2_pct"].astype(float) if "lq2_pct" in df else pd.Series(index=df.index, dtype=float)
+    on2 = df.index >= pd.Timestamp(L2.SWITCH)   # 공식 유동성이 2판인 날만
+    out["liq_ext"] = [L2.ext_tag(None if pd.isna(a) else a, None if pd.isna(b) else b) if o else None
+                      for a, b, o in zip(p2.values, lq.values, on2)]
     # 그림자(유동성 2판 전환, 허브 결정 D-seoks-2026-12-02-1): 옛 11지표 유동성(lq_old)으로 같은 식의 풍향계 — review_on(2027-03-03)까지 비교용.
     # lq_old가 없는 옛 날짜는 공식 lq로 채운다. 화면·해석은 공식 w만 쓴다.
     lq_old = (df["lq_old"].astype(float) if "lq_old" in df else lq).fillna(lq)

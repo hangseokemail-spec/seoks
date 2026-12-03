@@ -471,7 +471,7 @@ def build_series():
         for k in L2.KEYS:
             col[f"lq2_{k}"] = o["raw"][k]
             col[f"s_lq2_{k}"] = o["score"][f"s_lq2_{k}"]
-        col["lq2"], col["lq2_pct"] = o["lq"], o["pct"]
+        col["lq2"], col["lq2_pct"], col["lq2_v3"] = o["lq"], o["pct"], o["lq_v3"]   # lq2 = 평균판(12/3~), lq2_v3 = 이중 백분위판 그림자
         sw = dates >= pd.Timestamp(L2.SWITCH)
         col["lq"] = comp["lq"].where(~sw, o["lq"])
         print("  유동성 2판 관측일: " + ", ".join(f"{s} {F2[s].dropna().index[-1]:%m/%d}" for s in L2.SERIES), flush=True)

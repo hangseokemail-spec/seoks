@@ -8,7 +8,11 @@
   pol2y   2년물 60일 변화(−)                     Bernanke·Kuttner(2005), Cieslak·Pang(2021)
   netliq  연준 자산−TGA−역레포 60일 변화율(+)    연준 대차대조표 유동성
   y10     10년물 60일 변화(−)
-점수: 지표마다 최근 3년(756영업일) 백분위 → 6개 평균 → 그 평균을 다시 최근 3년 백분위 → 1~5(1 + 4 × 백분위/100).
+점수(평균판, 2026-12-03 O-seoks-유동성2판평균 — 선생님 12/3 08:49 승인): 지표마다 최근 3년(756영업일) 백분위 → 6개(4개 이상) 평균 m → 1 + 4 × m/100.
+  (12/2까지 쓴 '이중 백분위'판 = 평균 m을 다시 3년 백분위로 바꿔 1~5 — 3년 중 4.9%의 날이 1.0 바닥에 붙어 지표가 엇갈려도 0이 됐다.
+   그림자 열 lq2_v3로 계속 계산. lq2_pct = 평균 m의 최근 3년 백분위 — 극단 꼬리표(5 이하 '3년 최저권', 95 이상 '3년 최고권')에만 쓴다.)
+  평균판 시험(같은 잣대, 허브 core/factors/liq2_avg_test_2026-12-03.json): 방향 관문 통과(2009~ NDX 60일 +0.21, 2023-09~ S&P500 60일 +0.25),
+  하루 움직임 1.46→0.76점(1판 0.57), 2023-09~ 범위 1.99~4.69(바닥 1.0 붙음 8.9% → 0%).
 지표별 화면 점수 s_lq2_<키> = 1 + 4 × 그 지표 백분위/100 (소수 첫째 자리).
 시험(2026-12-02 지휘 본부, 허브 기록): 2009~ NDX 20·60일 뒤 순위상관 +0.13·+0.19, 2023-09~ S&P500 +0.14·+0.31
 (옛 판 2023-09~ −0.16·−0.29), 풍향계 기여 하루 움직임 1.36점(옛 0.57), 20일 범위 9.3점(옛 3.0).
@@ -60,8 +64,9 @@ def build(F, dates):
     c = raw_changes(F, end=pd.Timestamp(dates[-1]))
     p = c.apply(_rpct)
     m = p.mean(axis=1).where(p.notna().sum(axis=1) >= 4)
-    pc = _rpct(m)
-    lq = 1 + 4 * pc / 100
+    pc = _rpct(m)                 # 평균의 3년 백분위 — 극단 꼬리표용(점수에는 안 씀)
+    lq = 1 + 4 * m / 100          # 평균판(공식)
+    lq_v3 = 1 + 4 * pc / 100      # 이중 백분위판(12/2까지, 그림자)
     d = pd.DatetimeIndex(dates)
     pick = lambda x: x.reindex(x.index.union(d)).ffill(limit=3).reindex(d)
     show = pd.DataFrame({  # 화면용 원값(돈이 풀리는 쪽 부호를 원래 부호로 되돌림)
@@ -69,4 +74,15 @@ def build(F, dates):
         "pol2y": -c["pol2y"], "netliq": c["netliq"], "y10": -c["y10"]})
     score = pd.DataFrame({f"s_lq2_{k}": np.round(1 + 4 * p[k] / 100, 1) for k in KEYS})
     return {"raw": show.apply(pick), "score": score.apply(pick), "lq": np.round(np.round(pick(lq), 9), 1),
-            "pct": pick(pc).round(0)}
+            "pct": pick(pc).round(0), "lq_v3": np.round(np.round(pick(lq_v3), 9), 1)}
+
+
+def ext_tag(pct, lq=None):
+    """극단 꼬리표(선생님 12/3 "극단적인 값은 애매"): 3년 백분위 5 이하·점수 1.0 → '3년 최저권', 95 이상·5.0 → '3년 최고권'."""
+    if pct is None and lq is None:
+        return None
+    if (pct is not None and pct <= 5) or (lq is not None and lq <= 1.0):
+        return "3년 최저권"
+    if (pct is not None and pct >= 95) or (lq is not None and lq >= 5.0):
+        return "3년 최고권"
+    return None

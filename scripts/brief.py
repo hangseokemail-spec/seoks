@@ -237,7 +237,7 @@ def main():
             cats.setdefault(it["카테고리"], []).append((it["점수"], it["가중치"]))
     cat_avg = {k: round(sum(a * b for a, b in xs) / sum(b for _, b in xs), 2) for k, xs in cats.items()}
 
-    # 유동성 2판(scripts/liq2.py, 2026-12-03~): 공식 유동성 = 6지표 3개월 변화의 최근 3년 백분위. 해석은 이 6개로 쓴다.
+    # 유동성 2판(scripts/liq2.py, 2026-12-03~ 평균판): 공식 유동성 = 6지표 3개월 변화의 최근 3년 백분위 평균. 해석은 이 6개로 쓴다.
     import liq2 as L2
     lq2_on = date >= L2.SWITCH and v("lq2") is not None
     U2 = {"credit": "%p", "fci": "", "dollar": "%", "pol2y": "bp", "netliq": "%", "y10": "bp"}
@@ -284,8 +284,12 @@ def main():
                    "1주전": tcw, "반영_지표수": v("tc_n"), "종합_예측력": a13("tc"),
                    "현재구간_과거성적": zone_stats(corr, "tc", label(tc, TC_LABELS)), "지표": tc_items},
         "유동성": ({"값": lq, "판단": label(lq, LQ_LABELS), "1주전": lqw,
-                 "방식": "2판(2026-12-03~): 신용 스프레드·금융여건(NFCI)·달러·2년물·연준 순유동성·10년물의 3개월 변화를 최근 3년 백분위로(1~5). 해석은 '지표' 6개로 쓴다",
+                 "방식": "2판 평균판(2026-12-03~): 신용 스프레드·금융여건(NFCI)·달러·2년물·연준 순유동성·10년물의 3개월 변화를 지표마다 최근 3년 백분위로 바꿔 6개 평균(1~5). 해석은 '지표' 6개로 쓴다",
                  "3년_백분위": v("lq2_pct"), "지표": lq2_items,
+                 "극단": ({"꼬리표": L2.ext_tag(v("lq2_pct"), lq), "지표별_점수": " · ".join(f"{L2.LABELS[k].split(' 3개월')[0]} {v(f's_lq2_{k}')}" for k in L2.KEYS),
+                         "쓰는 법": "'0'·'최악'이라 쓰지 말고 '3년 중 가장 낮은 축, 지표는 엇갈림'처럼 지표별 점수와 함께 쓴다"}
+                        if L2.ext_tag(v("lq2_pct"), lq) else None),
+                 "숫자_출처": "2년물·10년물·달러 3개월 변화는 '지표'의 값_3개월변화(화면 표 lq2_* 그날 값)만 쓴다 — 다시 계산하지 않는다",
                  **({"첫판_안내(이번 한 번만)": f"오늘부터 유동성 2판이다. summary나 유동성 코멘트 첫 장에 숫자로 한 줄: 풍향계가 크게 내려간 데는 계산 방식이 바뀐 몫이 크다 — 옛 판(1판 11지표)이었다면 풍향계 약 {wv('w_old', wi)}, 유동성 {v('lq_old')}"}
                     if date == L2.SWITCH else {}),
                  "자금시장_경보": {"SOFR−IORB_bp": v("mm_sofr_iorb"), "5일평균_bp": v("mm_sofr_iorb_5d"), "TGCR−IORB_bp": v("mm_tgcr_iorb"),

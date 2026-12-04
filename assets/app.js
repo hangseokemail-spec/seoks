@@ -1052,10 +1052,17 @@
         <div class="cap" style="margin-top:4px">${esc(c.read || "")}</div></div>`;
     };
     const cm = Object.values(b.cmdty_brief || {}).map((x) => `${esc(x.name)} <b class="num">${n2(x.value, x.value >= 100 ? 0 : 2)}</b>${x.chg_1w_pct == null ? "" : ` <span class="${x.chg_1w_pct > 0 ? "up" : "down"}">${sgn(x.chg_1w_pct, 1, "%")}</span>`}${x.pos_3y == null ? "" : ` <span class="w">3년 중 ${Math.round(x.pos_3y)}%</span>`}`).join(" · ");
+    // 시장 폭·신용·옵션(O-hq-핵심매크로-보탬 12/4) — M10~M12 시험 탈락이라 점수 밖 표시 전용
+    const mb = (b.more_brief || []).map((x) => {
+      const v = x.signed ? sgn(x.value, 2, x.unit) : `${n2(x.value, Number.isInteger(x.value) ? 0 : Math.abs(x.value) >= 10 ? 1 : 2)}${x.unit === "%" ? "%" : x.unit ? " " + esc(x.unit) : ""}`;
+      const c = x.chg == null ? "" : ` <span class="${x.chg > 0 ? "up" : x.chg < 0 ? "down" : "flat"}">${esc(x.chg_label || "")} ${sgn(x.chg, 2, x.chg_unit || "")}</span>`;
+      return `${esc(x.name)} <b class="num">${v}</b>${c}${x.note ? ` <span class="w">${esc(x.note)}</span>` : ""}${x.date ? ` <span class="w">${String(x.date).length === 10 ? short(String(x.date)) : +String(x.date).slice(5, 7) + "월"}</span>` : ""}`;
+    }).join(" · ");
     box.innerHTML = `<h3 class="lqh">매크로 보조판 — 점수에는 안 들어갑니다</h3>
       <div class="cap">채권 변동성·VIX 기간구조·기대인플레·성장 실시간 추정·선물 포지션·은행 지준·세계 중앙은행·국채 공급을 한눈에. 값 · 1주 변화 · 최근 3년 중 위치(100에 가까울수록 3년 중 높은 쪽). 풍향계 점수에 넣을지는 미리 정한 잣대로 시험해서 통과한 것만 — 12/3 시험에서는 통과한 지표가 없어 모두 참고용입니다(${esc(b.updated || "")}).</div>
       <div class="grid tg" style="margin-top:8px">${(b.cards || []).map(tile).join("")}</div>
       ${cm ? `<div class="note" style="margin-top:8px"><b>원자재</b> · ${cm}</div>` : ""}
+      ${mb ? `<div class="note" style="margin-top:8px"><b>시장 폭·신용·옵션</b> <span class="w">표시 전용</span> · ${mb}</div>` : ""}
       <div class="cap" style="margin-top:6px">시장이 매기는 사건 확률(다음 FOMC·침체·물가·지정학)은 <a href="/desk/#odds">Seok's Bridge 사건 확률판</a>에 있습니다.</div>`;
   }
   // 자금시장 경보(SOFR−IORB, 점수 밖 — 2026-12-02 선생님): 5일 평균으로 판단, 월말·월초 튐 꼬리표, 90일 꺾은선

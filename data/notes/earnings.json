@@ -145,6 +145,18 @@
   "url": "https://finviz.com/news/415189/emerson-reports-fourth-quarter-and-full-year-2026-results-provides-initial-2027-outlook",
   "checked": "2026-12-03"
  },
+ "EW": {
+  "period": "2026년 3분기(9월 마감)",
+  "date": "2026-11-04",
+  "facts": [
+   "3Q 매출 $17.2억 (+10.5%, 고정환율 +11.2%), TMTT +44%",
+   "조정 EPS $0.80 (+19%)",
+   "연간 매출 성장 전망 약 11.5%로 상향, 조정 EPS $2.97~3.05(하단 상향)"
+  ],
+  "src": "회사 3Q 실적 발표 (11/4, SEC 8-K 첨부)",
+  "url": "https://www.sec.gov/Archives/edgar/data/0001099800/000109980026000053/ex-991q32026.htm",
+  "checked": "2026-12-04"
+ },
  "EXPD": {
   "period": "2026년 3분기(9월 마감)",
   "date": "2026-11-03",
@@ -156,6 +168,18 @@
   "src": "회사 3Q 실적 발표 8-K (11/3)",
   "url": "https://www.sec.gov/Archives/edgar/data/0000746515/000119312526444872/expd-ex99_1.htm",
   "checked": "2026-12-02"
+ },
+ "GEN": {
+  "period": "2027회계연도 2분기(10/2 마감)",
+  "date": "2026-10-28",
+  "facts": [
+   "2Q 매출 $13.7억 (+12%)",
+   "조정 EPS $0.74 (+19%)",
+   "연간 매출 가이던스 $54.65~55.15억, 조정 EPS $2.93~2.98로 상향"
+  ],
+  "src": "회사 2Q FY27 실적 발표 (10/28, SEC 8-K 첨부)",
+  "url": "https://www.sec.gov/Archives/edgar/data/0000849399/000084939926000081/ex9901q2fy27.htm",
+  "checked": "2026-12-04"
  },
  "LH": {
   "period": "2026년 3분기(9월 마감)",
@@ -270,6 +294,30 @@
   "src": "회사 3분기 실적 발표 (10/30)",
   "url": "https://investor.regeneron.com/news-releases/news-release-details/regeneron-reports-third-quarter-2026-financial-and-operating",
   "checked": "2026-11-27"
+ },
+ "SJM": {
+  "period": "2027회계연도 2분기(10월 마감)",
+  "date": "2026-11-24",
+  "facts": [
+   "2Q 매출 $22.8억 (-2%)",
+   "조정 EPS $3.20 (+52%, 관세 환급 $0.22 포함)",
+   "연간 조정 EPS 가이던스 $10.80~11.20로 상향, 매출 전망(-2~-1%)은 유지"
+  ],
+  "src": "회사 2Q FY27 실적 발표 (11/24, PR Newswire)",
+  "url": "https://finviz.com/news/426631/the-jm-smucker-co-announces-fiscal-year-2027-second-quarter-results-and-updates-full-year-fiscal-2027-outlook",
+  "checked": "2026-12-04"
+ },
+ "SN": {
+  "period": "2026년 3분기(9월 마감)",
+  "date": "2026-11-04",
+  "facts": [
+   "3Q 매출 $19.8억 (+21.2%)",
+   "조정 EPS $2.34 (+56%)",
+   "연간 매출 성장 18~19%, 조정 EPS $6.65~6.75로 상향"
+  ],
+  "src": "회사 3Q 실적 발표 (11/4, Business Wire)",
+  "url": "https://www.morningstar.com/news/business-wire/20261104916217/sharkninja-reports-third-quarter-2026-results",
+  "checked": "2026-12-04"
  },
  "TECH": {
   "period": "2027 회계연도 1분기(2026년 9월 마감)",

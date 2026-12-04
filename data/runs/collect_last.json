@@ -1,12 +1,14 @@
 {
- "started": "2026-12-05 06:05:00 KST",
- "args": [],
+ "started": "2026-12-05 06:20:28 KST",
+ "args": [
+  "--force-board"
+ ],
  "collect_rc": 0,
  "result": {
   "date": "2026-12-04",
   "tc": 3.1,
   "tc_n": 10,
-  "lq": 2.0,
+  "lq": 1.9,
   "lq_w": 100.0,
   "board": true
  },
@@ -41,15 +43,15 @@
  "log_tail": [
   "[1/4] 시세·거시 데이터 수집",
   "[2/4] 점수 계산",
-  "  유동성 2판 관측일: BAA10Y 12/02, NFCI 11/27, DTWEXBGS 11/27, DGS2 12/02, DGS10 12/02, WALCL 12/02, WTREGEN 12/02, RRPONTSYD 12/04",
+  "  유동성 2판 관측일: BAA10Y 12/02, NFCI 11/27, DTWEXBGS 11/27, DGS2 12/03, DGS10 12/03, WALCL 12/02, WTREGEN 12/02, RRPONTSYD 12/04",
   "[4/4] 현황판 2026-12-04 (finviz)",
   "[1/4] 시세·거시 데이터 수집",
   "[2/4] 점수 계산",
-  "  유동성 2판 관측일: BAA10Y 12/02, NFCI 11/27, DTWEXBGS 11/27, DGS2 12/02, DGS10 12/02, WALCL 12/02, WTREGEN 12/02, RRPONTSYD 12/04",
+  "  유동성 2판 관측일: BAA10Y 12/02, NFCI 11/27, DTWEXBGS 11/27, DGS2 12/03, DGS10 12/03, WALCL 12/02, WTREGEN 12/02, RRPONTSYD 12/04",
   "[3/4] 지수 상관 계산",
-  "풍향계 {\"date\": \"2026-12-04\", \"wind\": 38.5, \"zone\": \"역풍\"}",
-  "{\"차트DB_새값\": {\"spx\": 1, \"ixic\": 1, \"dji\": 1, \"ndx\": 1, \"kospi\": 1, \"vix\": 2, \"dxy\": 2, \"us10y\": 1, \"tc\": 1, \"lq\": 2, \"tc_vix\": 2, \"tc_hy\": 1, \"tc_rsi\": 1, \"tc_dev\": 1, \"tc_a200\": 1, \"tc_fg\": 1, \"tc_pc\": 1, \"tc_aaii\": 1, \"tc_margin\": 1, \"lq_fed\": 2, \"lq_nl\": 2, \"lq_m2\": 1, \"lq_effr\": 1, \"lq_hy\": 1, \"lq_dxy\": 2, \"lq_margin\": 1, \"lq_bank\": 1, \"lq_vol\": 2, \"lq_nfci\": 1, \"lq_y10\": 1, \"tc_vixts\": 1, \"adv\": 1, \"dec\": 1, \"nh\": 1, \"nl\": 1, \"above50\": 1, \"above200\": 1, \"sp500_above50\": 1, \"sp500_above200\": 1, \"sectors\": 1}}",
-  "{\"date\": \"2026-12-04\", \"tc\": 3.1, \"tc_n\": 10, \"lq\": 2.0, \"lq_w\": 100.0, \"board\": true}"
+  "풍향계 {\"date\": \"2026-12-04\", \"wind\": 37.5, \"zone\": \"역풍\"}",
+  "{\"차트DB_새값\": {\"vix\": 1, \"dxy\": 1, \"us10y\": 1, \"lq\": 1, \"tc_vix\": 1, \"lq_dxy\": 1, \"lq_bank\": 1, \"lq_vol\": 1, \"lq_y10\": 1, \"adv\": 1, \"dec\": 1, \"nh\": 1, \"nl\": 1, \"above50\": 1, \"above200\": 1}}",
+  "{\"date\": \"2026-12-04\", \"tc\": 3.1, \"tc_n\": 10, \"lq\": 1.9, \"lq_w\": 100.0, \"board\": true}"
  ],
  "analyze_rc": 0,
  "analyze_tail": [
@@ -62,5 +64,5 @@
   "tc         2023-09-22 w= 168 IC4=-0.224 IC13=-0.592 past13=0.654 선행 (뚜렷) · 후행 · 표본 3년 점수 높을 때 이후 수익률 ↓",
   "lq         2023-01-06 w= 205 IC4=-0.065 IC13=-0.159 past13=0.103 선행 (약함) · 표본 4년 점수 높을 때 이후 수익률 ↓"
  ],
- "finished": "2026-12-05 06:05:59 KST"
+ "finished": "2026-12-05 06:21:25 KST"
 }

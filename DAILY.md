@@ -127,7 +127,7 @@ git pull -q --rebase
 `data/runs/collect_last.json`의 `args`가 `["--no-board"]`이고 `result.date`가 오늘 미국 날짜면 정상. manual.json을 바꾸지 않았으면(빠진 값 없음) 이 단계는 건너뛴다.
 
 ## 4. 웹 사실 조사 (2~3분) — Opus → `data/raw/research_<날짜>.json`
-해석은 하지 않고 **확인된 사실만** 짧게 적는다 (한국어, 숫자 포함, 출처·주소 필수). 검색은 한 번에 병렬로.
+**전체 지침 '조사 중복 금지'(12/5 선생님)**: 이미 받은 자료(collect 결과·brief.py·사건풀·소화 카드)에 출처와 함께 있는 사실은 다시 찾지 않는다. 해석은 하지 않고 **확인된 사실만** 짧게 적는다 (한국어, 숫자 포함, 출처·주소 필수). 검색은 한 번에 병렬로.
 먼저 `python3 scripts/brief.py` 를 한 번 실행해 오늘 대표 신고가·강세주·약세주와 `대표_신고가_이전코멘트`를 확인한다.
 **기사도 출처를 여러 곳 둔다.** 한 매체가 안 열리면 같은 내용을 다룬 다른 매체로 바로 넘어간다 (11/20에 CNBC·Investing.com·GuruFocus가 막힘).
 - 시장 전체: Reuters (GV Wire·Fidelity 뉴스 등에 실린 글 포함) → AP (Inquirer 등에 실린 글 포함) → Yahoo Finance → Motley Fool·MarketWatch·Investopedia

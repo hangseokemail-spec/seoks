@@ -136,6 +136,12 @@ git pull -q --rebase
 - 장중 기사 숫자는 종가로 쓰지 않는다. 지수·종목 종가는 현황판(collect 결과)을 기준으로 한다.
 - **news**: 그날(미국 날짜) 시장 전체 흐름 기사 3~6건. 지수 등락의 보도된 이유, 큰 경제지표·연준 발언, 업종 이슈 등 (카드뉴스가 최대 8장이라 재료가 넉넉하면 좋다).
 - **movers**: S&P500 강세주·약세주 상위 3개씩과 시총 상위 중 ±3% 이상 움직인 종목 — 그날 날짜 기사로 원인이 확인된 것만. 못 찾으면 넣지 않는다.
+- **원인 카드 — 종목·섹터가 움직인 이유는 여기 한 곳에서만 찾는다(허브 주문 O-hq-원인카드, 2026-12-08 화요일 판부터, 선생님 12/5 "이유는 하나니까 한곳에서 한번만 찾고 나눠가지는 걸로")**: Picker '왜 움직였나'·Bridge·Paper는 이 카드를 읽기만 하고 다시 찾지 않는다.
+  1. 허브(없으면 `git clone --depth 1 https://github.com/hangseokemail-spec/hangseokemail-spec.github.io /home/claude/hub`)에서 `python3 core/tools/why_targets.py <us_date> --print` → 대상 목록 `core/data/why/targets/<us_date>.json`(① movers 규칙 ② S&P 500 신고가·신저가 각 최대 15 ③ Bridge 규칙 모델 종목 ±3% ④ 섹터 ETF). 목록 밖 종목은 찾지 않는다.
+  2. 대상마다 **한 번씩** 병렬로 위 '종목 원인' 출처 순서대로 찾는다(movers 조사와 같은 검색 — 따로 두 번 하지 않음). 실적 저장소·소화 카드에 출처와 함께 있으면 그대로 쓴다.
+  3. 허브 `core/data/why/<us_date>.json`에 카드 한 장(모양은 허브 `core/data/why/README.md`): `items`(t·chg·why 한 문장·src·kind·sure)와 `sectors`. `chg`는 현황판 숫자 그대로, 그날 기사로 확인 못 한 것은 `sure:"추정"`에 "뚜렷한 개별 뉴스 없음 — 추정: …". 허브 신원으로 커밋·`git pull --rebase`·푸시(06:20까지 — 늦어도 06:28:30 숫자판 푸시를 막지 않는다).
+  4. `research.movers`는 카드에서 `sure:"확인"`인 movers 대상만 옮겨 적는다(fact = 카드 why, src·url = 카드 src). Fable의 features.why 재료도 이 카드다.
+  5. 시간이 모자라면 ④ 섹터를 빼고 카드 `note`에 "섹터는 Picker 몫"이라 적는다(Picker가 sectors 없을 때만 직접 찾음). 허브를 못 쓰면 카드는 건너뛰고 movers만 예전대로, 마지막 메시지에 "원인 카드 못 씀" 한 줄.
 - **earnings** (선생님 지시 2026-11-26: "최근 실적은 확인된 자료가 없다고 하지 말고 간단하게 검색해서 적어줘"): `python3 scripts/earnings.py need <날짜>`의 `찾을_종목`만 검색한다(실적 저장소 `data/notes/earnings.json`에 발표일 100일 안의 실적이 있는 종목은 다시 찾지 않음). 종목마다 "<티커> quarterly results revenue EPS" 한두 번 검색으로 최근 분기 매출·EPS(전년 대비)·전망을 회사 발표·실적 기사에서 확인해 `facts` 2~3개로 적는다. 다 적은 뒤 `python3 scripts/earnings.py save <날짜>`로 저장소에 합치고, 저장소 파일도 커밋한다. 정말 못 찾은 종목만 notes에 남긴다.
   - **(시험 운영, 2026-11-26부터) 실적 검색은 하위 에이전트에게**: `찾을_종목`이 3개 이상이면 Opus 하위 에이전트(`model: "opus"`) 하나에게 맡긴다. 프롬프트에는 종목 목록, 위 earnings 형식, 실적 출처 순서만 주고(키·비밀값은 절대 넣지 않음), 결과를 `data/raw/earnings_found_<날짜>.json`에 JSON으로 쓰게 한다. 검색 결과 원문이 메인 대화에 쌓이지 않아 토큰이 준다. 메인 Opus는 그 파일의 숫자·출처·주소를 훑어 research의 earnings에 합친 뒤 `earnings.py save`를 돌린다. 결과가 비었거나 출처가 없으면 그 종목만 메인이 직접 검색한다. 마지막 메시지에 "실적 하위 에이전트: N종목, 직접 보충 M종목" 한 줄을 남긴다. 2주쯤 돌려 보고 품질이 그대로면 뉴스 조사로 넓힐지 선생님께 여쭌다.
 - **notes**: 못 구한 값, 이전 값을 유지한 지표 등.

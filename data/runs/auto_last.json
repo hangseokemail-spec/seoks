@@ -1,11 +1,16 @@
 {
- "started": "2026-12-05 06:20:28 KST",
+ "started": "2026-12-08 06:05:11 KST",
  "slot": "예약",
- "us_date": "2026-12-04",
+ "us_date": "2026-12-07",
  "calendar": "core/calendar.json (2026-11-26 판)",
- "action": "refresh",
- "reason": "VIX 최종값(16:15 ET) 뒤 숫자판 다시 만들기",
- "rc": 0,
+ "action": "collect",
+ "tries": [
+  {
+   "rc": 0,
+   "date": "2026-12-07",
+   "board": true
+  }
+ ],
  "ok": true,
- "finished": "2026-12-05 06:21:25 KST"
+ "finished": "2026-12-08 06:06:07 KST"
 }

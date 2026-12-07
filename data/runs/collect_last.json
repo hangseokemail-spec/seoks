@@ -1,14 +1,14 @@
 {
- "started": "2026-12-05 07:00:52 KST",
+ "started": "2026-12-08 05:58:54 KST",
  "args": [
   "--no-board"
  ],
  "collect_rc": 0,
  "result": {
-  "date": "2026-12-04",
+  "date": "2026-12-07",
   "tc": 3.1,
-  "tc_n": 10,
-  "lq": 1.9,
+  "tc_n": 9,
+  "lq": 2.0,
   "lq_w": 100.0,
   "board": false
  },
@@ -43,11 +43,11 @@
  "log_tail": [
   "[1/4] 시세·거시 데이터 수집",
   "[2/4] 점수 계산",
-  "  유동성 2판 관측일: BAA10Y 12/02, NFCI 11/27, DTWEXBGS 11/27, DGS2 12/03, DGS10 12/03, WALCL 12/02, WTREGEN 12/02, RRPONTSYD 12/04",
+  "  유동성 2판 관측일: BAA10Y 12/03, NFCI 11/27, DTWEXBGS 11/27, DGS2 12/03, DGS10 12/03, WALCL 12/02, WTREGEN 12/02, RRPONTSYD 12/07",
   "[3/4] 지수 상관 계산",
-  "풍향계 {\"date\": \"2026-12-04\", \"wind\": 37.5, \"zone\": \"역풍\"}",
-  "{\"차트DB_새값\": {\"vix\": 1, \"dxy\": 1, \"tc_vix\": 1, \"tc_pc\": 1, \"lq_dxy\": 1, \"lq_vol\": 1}}",
-  "{\"date\": \"2026-12-04\", \"tc\": 3.1, \"tc_n\": 10, \"lq\": 1.9, \"lq_w\": 100.0, \"board\": false}"
+  "풍향계 {\"date\": \"2026-12-07\", \"wind\": 38.5, \"zone\": \"역풍\"}",
+  "{\"차트DB_새값\": {\"spx\": 1, \"ixic\": 1, \"dji\": 1, \"ndx\": 1, \"kospi\": 1, \"vix\": 1, \"dxy\": 2, \"us10y\": 1, \"tc\": 1, \"lq\": 2, \"tc_vix\": 1, \"tc_hy\": 1, \"tc_rsi\": 1, \"tc_dev\": 1, \"tc_fg\": 2, \"tc_pc\": 2, \"tc_aaii\": 1, \"tc_margin\": 1, \"lq_fed\": 1, \"lq_nl\": 1, \"lq_m2\": 1, \"lq_effr\": 1, \"lq_hy\": 1, \"lq_dxy\": 2, \"lq_margin\": 1, \"lq_bank\": 1, \"lq_vol\": 2, \"lq_nfci\": 1, \"lq_y10\": 1, \"tc_vixts\": 1}}",
+  "{\"date\": \"2026-12-07\", \"tc\": 3.1, \"tc_n\": 9, \"lq\": 2.0, \"lq_w\": 100.0, \"board\": false}"
  ],
- "finished": "2026-12-05 07:02:17 KST"
+ "finished": "2026-12-08 05:59:18 KST"
 }

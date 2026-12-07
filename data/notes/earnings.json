@@ -65,6 +65,18 @@
   "url": "https://www.sec.gov/Archives/edgar/data/0000875045/000087504526000094/exhibit991-q32026pressrele.htm",
   "checked": "2026-11-30"
  },
+ "CBOE": {
+  "period": "2026년 3분기(9월 마감)",
+  "date": "2026-10-30",
+  "facts": [
+   "3Q 순매출 $7.12억 (+18%)",
+   "조정 EPS $3.63 (+36.0%)",
+   "전망: 2026년 유기적 순매출 성장 목표를 '10%대 후반'으로 세 분기 연속 상향, 조정 영업비용 가이던스 $8.30~8.45억으로 낮춤, Data Vantage 성장 목표 '10%대 중반'으로 상향"
+  ],
+  "src": "3Q 실적 기사 (10/30)",
+  "url": "https://finviz.com/news/412698/cboe-beats-and-raises-again-as-margin-gains-offset-slowing-revenue-growth",
+  "checked": "2026-12-07"
+ },
  "CDW": {
   "period": "3분기",
   "date": null,
@@ -203,6 +215,18 @@
   "src": "Live Nation 3Q 2026 실적 발표 · Music Business Worldwide",
   "url": "https://musicbusinessworldwide.com/live-nation-generated-10-1b-in-q3-up-19-yoy-as-international-markets-overtook-the-us-in-fan-attendance-this-year",
   "checked": "2026-12-01"
+ },
+ "MA": {
+  "period": "2026년 3분기(9월 마감)",
+  "date": "2026-10-29",
+  "facts": [
+   "3Q 순매출 $98억 (+14%, 통화 영향 제외도 +14%)",
+   "조정 EPS $5.31 (+21%, 전년 $4.38)",
+   "전망: 실적 발표문에 수치 전망 없음"
+  ],
+  "src": "회사 3Q 실적 발표 (10/29)",
+  "url": "https://s25.q4cdn.com/479285134/files/content_files/3Q26-Mastercard-Earnings-Release.pdf",
+  "checked": "2026-12-07"
  },
  "MRSH": {
   "period": "3분기",

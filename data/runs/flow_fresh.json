@@ -1,0 +1,137 @@
+{
+ "at": "2026-12-08 18:01 KST",
+ "last_us_day": "2026-12-07",
+ "late": [
+  "fg",
+  "pc"
+ ],
+ "rows": {
+  "us10y": {
+   "obs": "2026-12-04",
+   "gap_days": 1,
+   "allow": 1,
+   "ok": true,
+   "src": "FRED 직접(풀이 늦음)",
+   "pool_last": "2026-12-03",
+   "why": null
+  },
+  "hy": {
+   "obs": "2026-12-04",
+   "gap_days": 1,
+   "allow": 1,
+   "ok": true,
+   "src": "공동 풀",
+   "pool_last": "2026-12-04",
+   "why": null
+  },
+  "lq_hy": {
+   "obs": "2026-12-04",
+   "gap_days": 1,
+   "allow": 1,
+   "ok": true,
+   "src": "공동 풀",
+   "pool_last": "2026-12-04",
+   "why": null
+  },
+  "effr": {
+   "obs": "2026-12-04",
+   "gap_days": 1,
+   "allow": 1,
+   "ok": true,
+   "src": "FRED 직접",
+   "pool_last": null,
+   "why": null
+  },
+  "vixts": {
+   "obs": "2026-12-07",
+   "gap_days": 0,
+   "allow": 0,
+   "ok": true,
+   "src": "공동 시세 풀 ^VIX÷^VIX3M",
+   "pool_last": "2026-12-07",
+   "why": null
+  },
+  "fg": {
+   "obs": "2026-12-04",
+   "gap_days": 1,
+   "allow": 0,
+   "ok": false,
+   "src": "fg_auto·손 입력(풀 없음)",
+   "pool_last": null,
+   "why": "원천 문제(풀·원천 모두 멈춤)"
+  },
+  "pc": {
+   "obs": "2026-12-04",
+   "gap_days": 1,
+   "allow": 0,
+   "ok": false,
+   "src": "공동 풀 us_cboe",
+   "pool_last": "2026-12-04",
+   "why": "원천 문제(풀·원천 모두 멈춤)"
+  },
+  "aaii": {
+   "obs": "2026-12-03",
+   "gap_days": 4,
+   "allow": 9,
+   "ok": true,
+   "src": "손 입력(풀 없음)",
+   "pool_last": null,
+   "why": null
+  },
+  "fed": {
+   "obs": "2026-12-02",
+   "gap_days": 5,
+   "allow": 9,
+   "ok": true,
+   "src": "공동 풀",
+   "pool_last": "2026-12-02",
+   "why": null
+  },
+  "nl": {
+   "obs": "2026-12-02",
+   "gap_days": 5,
+   "allow": 9,
+   "ok": true,
+   "src": "공동 풀",
+   "pool_last": "2026-12-02",
+   "why": null
+  },
+  "nfci": {
+   "obs": "2026-11-27",
+   "gap_days": 10,
+   "allow": 14,
+   "ok": true,
+   "src": "FRED 직접",
+   "pool_last": null,
+   "why": null
+  },
+  "bank": {
+   "obs": "2026-11-25",
+   "gap_days": 12,
+   "allow": 17,
+   "ok": true,
+   "src": "FRED 직접",
+   "pool_last": null,
+   "why": null
+  },
+  "m2": {
+   "obs": "2026-10-01",
+   "gap_days": 67,
+   "allow": 100,
+   "ok": true,
+   "src": "FRED 직접",
+   "pool_last": null,
+   "why": null
+  },
+  "margin": {
+   "obs": "2026-10-31",
+   "gap_days": 37,
+   "allow": 85,
+   "ok": true,
+   "src": "공동 풀 us_margin",
+   "pool_last": "2026-10",
+   "why": null
+  }
+ },
+ "rule": "허용 일수 = 발표 주기 + 공개 지연(FRED 일간은 하루 늦게 올라와 마지막 거래일 전날 값이 정상). 늦으면 허브 신선도 감시가 hq 편지"
+}

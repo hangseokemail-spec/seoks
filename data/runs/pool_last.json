@@ -1,0 +1,84 @@
+{
+ "at": "2026-12-08 18:01 KST",
+ "hub": true,
+ "series": {
+  "WALCL": {
+   "src": "공동 풀",
+   "last": "2026-12-02",
+   "pool_last": "2026-12-02",
+   "direct_last": "2026-12-02"
+  },
+  "WTREGEN": {
+   "src": "공동 풀",
+   "last": "2026-12-02",
+   "pool_last": "2026-12-02",
+   "direct_last": "2026-12-02"
+  },
+  "RRPONTSYD": {
+   "src": "공동 풀",
+   "last": "2026-12-07",
+   "pool_last": "2026-12-07",
+   "direct_last": "2026-12-07"
+  },
+  "M2SL": {
+   "src": "FRED 직접",
+   "last": "2026-10-01",
+   "pool": "없음"
+  },
+  "EFFR": {
+   "src": "FRED 직접",
+   "last": "2026-12-04",
+   "pool": "없음"
+  },
+  "BAMLH0A0HYM2": {
+   "src": "공동 풀",
+   "last": "2026-12-04",
+   "pool_last": "2026-12-04",
+   "direct_last": "2026-12-04"
+  },
+  "TOTBKCR": {
+   "src": "FRED 직접",
+   "last": "2026-11-25",
+   "pool": "없음"
+  },
+  "NFCI": {
+   "src": "FRED 직접",
+   "last": "2026-11-27",
+   "pool": "없음"
+  },
+  "DGS10": {
+   "src": "FRED 직접(풀이 늦음)",
+   "last": "2026-12-04",
+   "pool_last": "2026-12-03",
+   "direct_last": "2026-12-04"
+  },
+  "VIXCLS": {
+   "src": "공동 풀",
+   "last": "2026-12-04",
+   "pool_last": "2026-12-04",
+   "direct_last": "2026-12-04"
+  },
+  "pc": {
+   "src": "공동 풀 us_cboe",
+   "last": "2026-12-04",
+   "manual_last": "2026-11-23"
+  },
+  "margin": {
+   "src": "공동 풀 us_margin",
+   "last": "2026-10"
+  },
+  "aaii": {
+   "src": "손 입력(풀 없음)",
+   "last": "2026-12-03"
+  },
+  "fg": {
+   "src": "fg_auto·손 입력(풀 없음)",
+   "last": "2026-12-04"
+  },
+  "vixts": {
+   "src": "공동 시세 풀 ^VIX÷^VIX3M",
+   "last": "2026-12-07",
+   "value": 0.9765
+  }
+ }
+}

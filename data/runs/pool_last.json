@@ -1,5 +1,5 @@
 {
- "at": "2026-12-08 18:12 KST",
+ "at": "2026-12-08 18:17 KST",
  "hub": true,
  "series": {
   "_pool_only": [
@@ -91,7 +91,7 @@
   "pc": {
    "src": "공동 풀 us_cboe",
    "last": "2026-12-04",
-   "manual_last": "2026-11-23"
+   "manual_last": "2026-12-07"
   },
   "margin": {
    "src": "공동 풀 us_margin",
@@ -103,7 +103,7 @@
   },
   "fg": {
    "src": "fg_auto·손 입력(풀 없음)",
-   "last": "2026-12-04"
+   "last": "2026-12-07"
   },
   "vixts": {
    "src": "공동 시세 풀 ^VIX÷^VIX3M",

@@ -1,13 +1,14 @@
 {
  "what": "Flow(트렌드캐치·유동성) 지표 ↔ 허브 공동 풀 연결표 — collect.py가 풀을 먼저 읽고(풀이 더 새것이거나 같은 날이면 풀), 풀에 없을 때만 원래 원천(FRED 직접·manual.json 손 입력)을 쓴다. 계산식·가중치는 그대로, 원천과 시각만.",
- "by": "B 실행기 2026-12-08 (O-hq-Flow신선도, 허브 core/b/inbox/done/20261208-1705-Flow-지표-신선도.md)",
+ "by": "B 실행기 2026-12-08 (O-hq-Flow신선도, 허브 core/b/inbox/done/20261208-1705-Flow-지표-신선도.md) · B 실행기 2026-12-08 18:3x (O-hq-수치자동)",
  "rule": "풀 자리 원본은 허브 core/data/CATALOG.md. 코드 scripts/flowpool.py, 결과 기록 data/runs/pool_last.json",
  "map": {
   "us10y": {
    "fred": "DGS10",
    "pool": "fred:DGS10",
    "read": "ledger.get_series",
-   "board": "야후 ^TNX 그날 종가(숫자판, 기존 그대로)"
+   "board": "야후 ^TNX 그날 종가(숫자판, 기존 그대로)",
+   "last_day": "마지막 거래일 한 줄만 같은 날 값: FRED DGS10에 그날이 있으면 FRED, 없으면 공동 시세 풀 ^TNX(prices.get_daily allow_fetch=False) — 다음 회차에 FRED가 오면 FRED로(flowpool.tnx_last, O-hq-수치자동 3). lq_y10도 같은 열"
   },
   "hy": {
    "fred": "BAMLH0A0HYM2",
@@ -67,26 +68,29 @@
   },
   "pc": {
    "manual": "pc",
-   "pool": "core/series/us_cboe.json pc.total",
+   "pool": "core/series/us_cboe.json pc.total → (그날 없으면) core/series/us_sentiment.json pc.total(제미나이 시트)",
    "read": "json",
-   "note": "CBOE 장 뒤 공개 → 06:36·07:50 풀. 풀에 있으면 손 입력보다 먼저"
+   "note": "CBOE 장 뒤 공개 → macro-more 06:36·07:50 + gemini-sheet-sync 06:12·06:40·10:20·18:20·22:20(빈 날만 다시). Cboe가 시트보다 먼저, 손 입력은 새 날짜만"
   },
   "margin": {
    "manual": "margin",
-   "pool": "core/series/us_margin.json debit_mn",
+   "pool": "core/series/us_margin.json debit_mn · core/series/us_sentiment.json margin(시트 — 잔액+전년비)",
    "read": "json",
    "note": "FINRA 월간(다음 달 3주차 공개)"
   },
   "aaii": {
    "manual": "aaii",
-   "pool": "none",
-   "note": "macro_more aaii는 봇 차단(12/3 403) — 손 입력 그대로. 목 공개"
+   "pool": "core/series/us_sentiment.json aaii.bull·bear",
+   "read": "json",
+   "note": "제미나이 시트(기준일 = 설문 마감 수요일 → manual 날짜는 목 발표일로 +1). 손 입력보다 새 날짜만"
   },
   "fg": {
    "manual": "fg",
-   "pool": "none",
-   "note": "CNN Fear&Greed는 풀에 없음 — scripts/fg_auto.py 그대로"
+   "pool": "core/series/us_sentiment.json fg",
+   "read": "json",
+   "note": "제미나이 시트(CNN 값, 같은 기준일은 시트 나중 줄 = 마감치). scripts/fg_auto.py·손 입력과 함께 — 손 입력보다 새 날짜만"
   }
  },
- "pool_only": "12/8 O-hq-Flow신선도 2: collect.fred()가 scripts/flowpool.fred_first로 — 서버에서 허브 feed-macro가 5시간 안에 성공했고 풀에 FETCH_START(2021-06-01)부터 있으면 풀만 읽고 FRED를 부르지 않음(pool_last.json _pool_only·_direct). 아침 창·GitHub 작업·풀 미등록(SOFR·IORB·TGCRRATE·BAA10Y·DTWEXBGS 2012~ 등)은 직접 그대로."
+ "pool_only": "12/8 O-hq-Flow신선도 2: collect.fred()가 scripts/flowpool.fred_first로 — 서버에서 허브 feed-macro가 5시간 안에 성공했고 풀에 FETCH_START(2021-06-01)부터 있으면 풀만 읽고 FRED를 부르지 않음(pool_last.json _pool_only·_direct). 아침 창·GitHub 작업·풀 미등록(SOFR·IORB·TGCRRATE·BAA10Y·DTWEXBGS 2012~ 등)은 직접 그대로.",
+ "sentiment": "12/8 O-hq-수치자동: 허브 서버 gemini-sheet-sync가 시트·Cboe → us_sentiment.json. flowpool.merge_sentiment가 manual.json보다 새 날짜만 더함(같은 날 다르면 pool_last.json _warn). seoks에는 서버 작업이 쓰지 않음"
 }

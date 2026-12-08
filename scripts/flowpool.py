@@ -152,10 +152,126 @@ def merge_manual(manual):
                     old[mon] = {"month": mon, "value": v, "src": "FINRA 신용잔고(공동 풀 us_margin)"}
             manual["margin"] = [old[k] for k in sorted(old)]
             LOG["margin"] = {"src": "공동 풀 us_margin", "last": max(mv)}
+    try:
+        merge_sentiment(manual)
+    except Exception as ex:  # noqa: BLE001
+        LOG.setdefault("_err", []).append(f"us_sentiment 합치기 실패(손 입력 그대로): {ex}")
     for k in ("aaii", "fg"):
         it = manual.get(k) or []
-        LOG[k] = {"src": "손 입력(풀 없음)" if k == "aaii" else "fg_auto·손 입력(풀 없음)", "last": max([i["date"] for i in it] or [""]) or None}
+        if k not in LOG:
+            LOG[k] = {"src": "손 입력(풀 없음)" if k == "aaii" else "fg_auto·손 입력(풀 없음)", "last": max([i["date"] for i in it] or [""]) or None}
     return manual
+
+
+def _wed_to_thu(d):
+    """AAII 시트 기준일(설문 마감 수요일) → manual 날짜(발표 목요일)."""
+    import datetime as dt
+    x = dt.date.fromisoformat(d)
+    return (x + dt.timedelta(days=1)).isoformat() if x.weekday() == 2 else d
+
+
+def merge_sentiment(manual):
+    """허브 core/series/us_sentiment.json(서버 gemini-sheet-sync — 제미나이 시트·Cboe, O-hq-수치자동 12/8).
+    손 입력은 덮지 않는다: 손 입력 마지막 날짜보다 새 날짜만 더하고, 같은 날 값이 다르면 경고만(pool_last.json _warn)."""
+    S = hub_json("core/series/us_sentiment.json")
+    if not S or not S.get("data"):
+        return
+    D, warn = S["data"], LOG.setdefault("_warn", [])
+    src = "수치 조사_gemini 시트(공동 풀 us_sentiment, 서버 자동)"
+    # fg
+    fg = manual.setdefault("fg", [])
+    have = {i["date"]: i for i in fg}
+    top = max(have) if have else ""
+    add = 0
+    for d in sorted(D):
+        v = D[d].get("fg")
+        if v is None:
+            continue
+        if d in have:
+            if float(have[d].get("value", -1)) != float(v):
+                warn.append(f"fg {d}: 손 {have[d].get('value')} ≠ 풀 {v}(손 입력 그대로)")
+        elif d > top:
+            fg.append({"date": d, "value": int(v) if float(v).is_integer() else v, "src": src}); add += 1
+    if add:
+        fg.sort(key=lambda i: i["date"])
+        LOG["fg"] = {"src": "공동 풀 us_sentiment(+손 입력)", "last": fg[-1]["date"], "pool_last": (S.get("last") or {}).get("fg"), "added": add}
+    # aaii(시트 기준일 수 → 목 발표일)
+    aa = manual.setdefault("aaii", [])
+    have = {i["date"]: i for i in aa}
+    top = max(have) if have else ""
+    add = 0
+    for d in sorted(D):
+        a = D[d].get("aaii")
+        if not a or a.get("bull") is None or a.get("bear") is None:
+            continue
+        if d in have or _wed_to_thu(d) in have:
+            h = have.get(_wed_to_thu(d)) or have.get(d)
+            if abs(float(h.get("bull", 0)) - a["bull"]) > 0.05 or abs(float(h.get("bear", 0)) - a["bear"]) > 0.05:
+                warn.append(f"aaii {d}: 손 {h.get('bull')}/{h.get('bear')} ≠ 풀 {a['bull']}/{a['bear']}(손 입력 그대로)")
+            continue
+        k = _wed_to_thu(d)
+        if k > top:
+            aa.append({"date": k, "bull": a["bull"], "bear": a["bear"], "spread": round(a["bull"] - a["bear"], 1), "src": src}); add += 1
+    if add:
+        aa.sort(key=lambda i: i["date"])
+        LOG["aaii"] = {"src": "공동 풀 us_sentiment(+손 입력)", "last": aa[-1]["date"], "pool_last": (S.get("last") or {}).get("aaii"), "added": add}
+    # pc — us_cboe(원출처)에 없는 날만 시트 값
+    pcs = {i["date"]: i for i in (manual.get("pc") or [])}
+    top = max(pcs) if pcs else ""
+    add = 0
+    for d in sorted(D):
+        p = D[d].get("pc") or {}
+        if p.get("total") is None or d in pcs:
+            continue
+        if d > top:
+            pcs[d] = {"date": d, "value": p["total"], "src": D[d].get("pc_src") or src}; add += 1
+    if add:
+        manual["pc"] = [pcs[k] for k in sorted(pcs)]
+        LOG["pc"] = {**(LOG.get("pc") or {}), "src": "공동 풀 us_cboe·us_sentiment", "last": max(pcs), "sheet_added": add}
+    # margin — 손 입력·us_margin보다 새 달만, 전년비는 시트 값(발표 표기) 붙임
+    mg = S.get("margin") or {}
+    old = {i["month"]: i for i in (manual.get("margin") or [])}
+    for mon, v in mg.items():
+        if v.get("debit_mn") is None:
+            continue
+        if mon in old:
+            if old[mon].get("yoy") is None and v.get("yoy") is not None and "공동 풀" in str(old[mon].get("src", "")):
+                old[mon]["yoy"] = v["yoy"]
+            continue
+        if mon > (max(old) if old else ""):
+            old[mon] = {"month": mon, "value": v["debit_mn"], "yoy": v.get("yoy"), "src": src}
+            LOG["margin"] = {"src": "공동 풀 us_sentiment", "last": mon}
+    manual["margin"] = [old[k] for k in sorted(old)]
+
+
+def tnx_last(F_dgs10, dates):
+    """10년물 마지막 거래일 한 줄(O-hq-수치자동 3): FRED DGS10에 그날 값이 있으면 FRED, 없으면 공동 시세 풀 ^TNX 그날 종가.
+    돌려주는 것: (값, 출처) 또는 None. 과거 줄은 그대로(asof)."""
+    import pandas as pd
+    d = dates[-1]
+    try:
+        s = F_dgs10.dropna()
+        if d in s.index:
+            LOG["us10y_last"] = {"src": "FRED DGS10", "last": f"{d:%Y-%m-%d}"}
+            return float(s.loc[d]), "FRED DGS10"
+    except Exception:  # noqa: BLE001
+        pass
+    P = _mod("prices")
+    if not P:
+        return None
+    try:
+        if not P.pool_dir():
+            return None
+        rows = P.get_daily(["^TNX"], since=f"{d - pd.Timedelta(days=10):%Y-%m-%d}", allow_fetch=False).get("^TNX") or []
+        for x in rows:
+            if str(x.get("date"))[:10] == f"{d:%Y-%m-%d}" and x.get("close"):
+                v = float(x["close"])
+                v = v / 10 if v > 20 else v   # 옛 야후 ×10 표기 대비
+                LOG["us10y_last"] = {"src": "공동 시세 풀 ^TNX", "last": f"{d:%Y-%m-%d}", "value": round(v, 3)}
+                return v, "공동 시세 풀 ^TNX"
+    except Exception as ex:  # noqa: BLE001
+        LOG.setdefault("_err", []).append(f"^TNX 풀 실패(FRED 그대로): {ex}")
+    return None
 
 
 def vix_pair():

@@ -397,6 +397,12 @@ def build_series():
     nxt = kospi.index.searchsorted(dates, side="right")
     col["kospi_next"] = pd.Series([kospi.iloc[i] if i < len(kospi) else np.nan for i in nxt], index=dates)
     col["us10y"], obs["us10y"] = asof(F["DGS10"], dates, LAG["DGS10"], 7)
+    try:   # 마지막 거래일만 같은 날 값(FRED 있으면 FRED, 없으면 풀 ^TNX) — O-hq-수치자동 3, vixts와 같은 방식
+        t = POOL.tnx_last(F["DGS10"], dates)
+        if t is not None:
+            col["us10y"].iloc[-1], obs["us10y"].iloc[-1] = t[0], dates[-1]
+    except Exception as ex:  # noqa: BLE001
+        print(f"! 10년물 마지막 줄 풀 실패(FRED 그대로): {ex}", flush=True)
 
     # ---- 트렌드캐치 원값
     vix_live = idx["vix"].reindex(dates)

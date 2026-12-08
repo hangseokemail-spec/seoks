@@ -501,6 +501,10 @@ def build_series():
         print(f"! 자금시장 경보 계산 실패: {ex}", flush=True)
 
     try:
+        POOL.fresh(obs, dates[-1])   # 지표별 신선도 표 data/runs/flow_fresh.json
+    except Exception as ex:  # noqa: BLE001
+        print(f"! 신선도 표 실패: {ex}", flush=True)
+    try:
         POOL.save()
     except Exception:  # noqa: BLE001
         pass

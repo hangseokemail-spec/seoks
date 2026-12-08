@@ -182,3 +182,50 @@ def vixts_patch(FA, key, f, dates, v, sc, ob):
     except Exception as ex:  # noqa: BLE001
         LOG.setdefault("_err", []).append(f"vixts 마지막 줄 실패(FRED 그대로): {ex}")
     return v, sc, ob
+
+
+# 신선도 감시 — 지표마다 '마지막 거래일 대비 허용 일수'(발표 주기·공개 지연 포함). 넘으면 늦음.
+#   원천 문제 = 풀도 같은 날에 멈춤 / 연결 문제 = 풀에는 더 새 값이 있는데 풍향계가 못 씀
+ALLOW = {"us10y": 4, "hy": 4, "lq_hy": 4, "effr": 4, "vixts": 4, "fg": 4, "pc": 4,
+         "aaii": 9, "fed": 9, "nl": 9, "nfci": 14, "bank": 17, "m2": 100, "margin": 85}
+BD = {"us10y": 1, "hy": 1, "lq_hy": 1, "effr": 1, "vixts": 0, "fg": 0, "pc": 0}   # 일간 허용 영업일
+POOLKEY = {"us10y": "DGS10", "hy": "BAMLH0A0HYM2", "lq_hy": "BAMLH0A0HYM2", "effr": "EFFR", "fed": "WALCL",
+           "nl": "WALCL", "m2": "M2SL", "bank": "TOTBKCR", "nfci": "NFCI"}
+
+
+def fresh(obs, last):
+    """obs: {키: 날짜별 관측일 Series}, last: 마지막 거래일. data/runs/flow_fresh.json에 표 한 장."""
+    import datetime as dt
+    rows, late = {}, []
+    for k, lim in ALLOW.items():
+        s = obs.get(k)
+        try:
+            o = s.iloc[-1] if s is not None else None
+            o = None if o is None or str(o) in ("NaT", "nan") else o
+        except Exception:  # noqa: BLE001
+            o = None
+        if o is None:
+            gap = None
+        elif k in BD:      # 일간: 영업일로 센다(주말 빼고) — 같은 날 공개 0일, FRED 하루 늦음 1일
+            import numpy as np
+            gap = int(np.busday_count(o.date(), last.date()))
+            lim = BD[k]
+        else:
+            gap = (last - o).days
+        info = LOG.get(POOLKEY.get(k, k)) or {}
+        pl = info.get("pool_last") or (info.get("last") if str(info.get("src", "")).startswith("공동") else None)
+        ok = gap is not None and gap <= lim
+        why = None
+        if not ok:
+            why = "연결 문제(풀이 더 새것)" if pl and o is not None and pl > f"{o:%Y-%m-%d}" else "원천 문제(풀·원천 모두 멈춤)"
+            late.append(k)
+        rows[k] = {"obs": f"{o:%Y-%m-%d}" if o is not None else None, "gap_days": gap, "allow": lim, "ok": ok,
+                   "src": info.get("src"), "pool_last": pl, "why": why}
+    out = {"at": dt.datetime.now(dt.timezone(dt.timedelta(hours=9))).strftime("%Y-%m-%d %H:%M KST"),
+           "last_us_day": f"{last:%Y-%m-%d}", "late": late, "rows": rows,
+           "rule": "허용 일수 = 발표 주기 + 공개 지연(FRED 일간은 하루 늦게 올라와 마지막 거래일 전날 값이 정상). 늦으면 허브 신선도 감시가 hq 편지"}
+    p = os.path.join(ROOT, "data", "runs", "flow_fresh.json")
+    os.makedirs(os.path.dirname(p), exist_ok=True)
+    with open(p, "w", encoding="utf-8") as f:
+        json.dump(out, f, ensure_ascii=False, indent=1)
+    return out

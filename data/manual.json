@@ -224,6 +224,11 @@
    "date": "2026-12-04",
    "value": 0.91,
    "src": "수치 조사_gemini (구글 드라이브, Cboe 12/4 확정치, 12/6 기록)"
+  },
+  {
+   "date": "2026-12-07",
+   "value": 0.92,
+   "src": "Cboe 일간 시장 통계 12/7(Total 0.92 · Equity 0.60 · Index 1.03, cboe.com market-statistics daily?dt=2026-12-07 — 12/4 쪽 0.91 일치 확인)"
   }
  ],
  "margin": [

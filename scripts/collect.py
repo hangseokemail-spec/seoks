@@ -167,6 +167,11 @@ def vix_finalize(s):
     fin = bool(mt) and mt >= vix_final_ts(last) - 60
     if fin and mp and last in y.index:
         y.loc[last] = float(mp)
+    # 12/9: 06:27 다시 만들기에서 야후 meta 시각이 최종 전으로 남아 네이버 값(21.68, 최종 21.83)이 그대로 나감.
+    # 최종 시각 10분 뒤인데 야후 일봉에 그날 종가가 있으면 그 값을 최종으로 본다(일봉 종가는 16:15 ET 정산값).
+    if not fin and last in y.index and dt.datetime.now(dt.timezone.utc).timestamp() >= vix_final_ts(last) + 600:
+        fin = True
+        print(f"  VIX {last:%Y-%m-%d} 야후 meta 시각 최종 전 — 최종+10분 지나 일봉 종가 {y[last]:.2f} 채택")
     for d in s.index[-5:]:
         if d in y.index and (d != last or fin) and abs(y[d] / s[d] - 1) > 0.003:
             print(f"  VIX {d:%Y-%m-%d} 네이버 {s[d]} → 야후 최종 {y[d]:.2f}")

@@ -1,0 +1,184 @@
+"""flowpool — 허브 core/data/pool.py와 이름이 겹치지 않게. 공동 풀 먼저 읽기 (O-hq-Flow신선도, 2026-12-08 석스님 "공통 데이터 저장소에 가장 최신 수치 … 모두 최신 수치 기준으로").
+
+collect.py가 원천(FRED 직접·manual.json 손 입력)을 부르기 전에 허브 공동 풀을 본다. 짝은 data/pool_map.json.
+- FRED: 허브 core/data/ledger.py get_series(['fred:<ID>']) — 서버(RUNNER_ROOT/SEOKS_DATA_DIR)에서만 값이 있다.
+- 풋콜·신용잔고: 허브 core/series/us_cboe.json·us_margin.json (허브 폴더 없으면 공개 주소)
+- VIX 기간구조: 허브 core/data/prices.py get_daily(['^VIX','^VIX3M'], allow_fetch=False) — 서버 풀만, 새로 받지 않음.
+규칙: 풀이 더 새것이면 풀, 같은 날이면 풀. 풀이 없거나 실패하면 원래 원천 그대로(수집은 멈추지 않는다).
+계산식·가중치는 바꾸지 않는다. 쓴 것은 data/runs/pool_last.json 한 장에 남긴다.
+"""
+import json, os, sys, urllib.request
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+RAW = "https://raw.githubusercontent.com/hangseokemail-spec/hangseokemail-spec.github.io/main/"
+LOG = {}   # 지표 → {src, last, note}
+
+
+def hub():
+    for b in (os.environ.get("RUNNER_HUB"), os.path.join(ROOT, "..", "hangseokemail-spec.github.io"), os.path.join(ROOT, "..", "hub")):
+        if b and os.path.isdir(os.path.join(b, "core", "data")):
+            return os.path.abspath(b)
+    return None
+
+
+def _mod(name):
+    h = hub()
+    if not h:
+        return None
+    p = os.path.join(h, "core", "data")
+    if p not in sys.path:
+        sys.path.insert(0, p)
+    try:
+        return __import__(name)
+    except Exception as ex:  # noqa: BLE001
+        LOG.setdefault("_err", []).append(f"{name} 읽기 실패: {ex}")
+        return None
+
+
+def hub_json(rel):
+    h = hub()
+    try:
+        if h and os.path.exists(os.path.join(h, rel)):
+            with open(os.path.join(h, rel), encoding="utf-8") as f:
+                return json.load(f)
+        with urllib.request.urlopen(urllib.request.Request(RAW + rel, headers={"User-Agent": "Mozilla/5.0"}), timeout=30) as r:
+            return json.loads(r.read())
+    except Exception as ex:  # noqa: BLE001
+        LOG.setdefault("_err", []).append(f"{rel} 읽기 실패: {ex}")
+        return None
+
+
+def fred_pool(sid):
+    """풀의 fred:<sid> → {날짜: 값} (없으면 {})."""
+    L = _mod("ledger")
+    if not L:
+        return {}
+    try:
+        rows = L.get_series([f"fred:{sid}"]).get(f"fred:{sid}") or []
+    except Exception as ex:  # noqa: BLE001
+        LOG.setdefault("_err", []).append(f"fred:{sid} 풀 실패: {ex}")
+        return {}
+    out = {}
+    for r in rows:
+        try:
+            out[str(r["date"])[:10]] = float(r["value"])
+        except (TypeError, ValueError, KeyError):
+            pass
+    return out
+
+
+def merge_fred(F):
+    """F: {sid: pd.Series} (collect.fred 결과). 풀에 있는 계열은 풀 값을 덮어(같은 날이면 풀) 돌려준다."""
+    import pandas as pd
+    for sid in list(F):
+        p = fred_pool(sid)
+        if not p:
+            LOG[sid] = {"src": "FRED 직접", "last": _last(F[sid]), "pool": "없음"}
+            continue
+        ps = pd.Series({pd.Timestamp(k): v for k, v in p.items()}).sort_index()
+        base = F[sid].dropna() if F[sid] is not None else pd.Series(dtype=float)
+        m = pd.concat([base[~base.index.isin(ps.index)], ps]).sort_index()
+        F[sid] = m
+        LOG[sid] = {"src": "공동 풀" if _last(ps) >= _last(base) else "FRED 직접(풀이 늦음)",
+                    "last": _last(m), "pool_last": _last(ps), "direct_last": _last(base)}
+    return F
+
+
+def _last(s):
+    try:
+        s = s.dropna()
+        return f"{s.index[-1]:%Y-%m-%d}" if len(s) else None
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def merge_manual(manual):
+    """manual.json 사전에 풀 값을 더한다(같은 날·같은 달이면 풀). 손 입력은 풀에 없는 날만 남는다."""
+    c = hub_json("core/series/us_cboe.json")
+    if c and c.get("data"):
+        pc = {d: (v.get("pc") or {}).get("total") for d, v in c["data"].items()}
+        pc = {d: x for d, x in pc.items() if x is not None}
+        if pc:
+            keep = [i for i in (manual.get("pc") or []) if i.get("date") not in pc]
+            manual["pc"] = sorted(keep + [{"date": d, "value": x, "src": "CBOE 일별 옵션 통계(공동 풀 us_cboe)"} for d, x in pc.items()],
+                                  key=lambda i: i["date"])
+            LOG["pc"] = {"src": "공동 풀 us_cboe", "last": max(pc), "manual_last": max([i["date"] for i in keep] or [""]) or None}
+    m = hub_json("core/series/us_margin.json")
+    if m and m.get("data"):
+        mv = {d[:7]: v.get("debit_mn") for d, v in m["data"].items() if v.get("debit_mn") is not None}
+        if mv:
+            old = {i["month"]: i for i in (manual.get("margin") or [])}
+            top = max(old) if old else ""
+            for mon, v in mv.items():
+                if mon > top:     # 손 입력보다 새 달만 풀에서 — 지난 달(반올림·발표 전년비)은 그대로 두어 과거 점수를 흔들지 않음
+                    old[mon] = {"month": mon, "value": v, "src": "FINRA 신용잔고(공동 풀 us_margin)"}
+            manual["margin"] = [old[k] for k in sorted(old)]
+            LOG["margin"] = {"src": "공동 풀 us_margin", "last": max(mv)}
+    for k in ("aaii", "fg"):
+        it = manual.get(k) or []
+        LOG[k] = {"src": "손 입력(풀 없음)" if k == "aaii" else "fg_auto·손 입력(풀 없음)", "last": max([i["date"] for i in it] or [""]) or None}
+    return manual
+
+
+def vix_pair():
+    """공동 시세 풀 ^VIX·^VIX3M 종가 → (vix, vix3m) pd.Series. 서버 풀이 없으면 (None, None)."""
+    import pandas as pd
+    P = _mod("prices")
+    if not P:
+        return None, None
+    try:
+        if not P.pool_dir():
+            return None, None
+        r = P.get_daily(["^VIX", "^VIX3M"], since="2025-01-01", allow_fetch=False)
+        s = []
+        for t in ("^VIX", "^VIX3M"):
+            rows = r.get(t) or []
+            s.append(pd.Series({pd.Timestamp(x["date"]): x.get("close") for x in rows if x.get("close")}, dtype=float).sort_index())
+        return s[0], s[1]
+    except Exception as ex:  # noqa: BLE001
+        LOG.setdefault("_err", []).append(f"VIX 풀 실패: {ex}")
+        return None, None
+
+
+def vixts_last(col, dates):
+    """vixts 마지막 거래일 한 줄만 풀(야후 같은 날 종가)로 — 원값·관측일을 돌려준다(점수는 collect가 기존 함수로)."""
+    v, v3 = vix_pair()
+    if v is None or v3 is None or not len(v) or not len(v3):
+        return None
+    d = dates[-1]
+    if d not in v.index or d not in v3.index or not v3.loc[d]:
+        LOG["vixts"] = {"src": "FRED(풀에 그날 값 없음)"}
+        return None
+    x = float(v.loc[d] / v3.loc[d])
+    LOG["vixts"] = {"src": "공동 시세 풀 ^VIX÷^VIX3M", "last": f"{d:%Y-%m-%d}", "value": round(x, 4)}
+    return x
+
+
+def save():
+    import datetime as dt
+    out = {"at": dt.datetime.now(dt.timezone(dt.timedelta(hours=9))).strftime("%Y-%m-%d %H:%M KST"),
+           "hub": bool(hub()), "series": LOG}
+    p = os.path.join(ROOT, "data", "runs", "pool_last.json")
+    os.makedirs(os.path.dirname(p), exist_ok=True)
+    with open(p, "w", encoding="utf-8") as f:
+        json.dump(out, f, ensure_ascii=False, indent=1)
+
+
+def vixts_patch(FA, key, f, dates, v, sc, ob):
+    """factors.series_for 결과(v, sc, ob)의 마지막 줄만 풀 값으로. 점수는 factors의 같은 함수(transformed·scored)로 매긴다."""
+    x = vixts_last(None, dates)
+    if x is None:
+        return v, sc, ob
+    try:
+        d = dates[-1]
+        raw = FA.raw_series(key, f)
+        raw.loc[d] = x
+        raw = raw.sort_index()
+        tr = FA.transformed(f, raw)
+        s2 = FA.scored(f, tr, int(f.get("window_days") or 1095), int(f.get("min_n") or 20))
+        if d in tr.index and d in s2.index:
+            v, sc, ob = v.copy(), sc.copy(), ob.copy()
+            v.iloc[-1], sc.iloc[-1], ob.iloc[-1] = tr.loc[d], s2.loc[d], d
+    except Exception as ex:  # noqa: BLE001
+        LOG.setdefault("_err", []).append(f"vixts 마지막 줄 실패(FRED 그대로): {ex}")
+    return v, sc, ob

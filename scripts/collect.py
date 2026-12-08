@@ -364,6 +364,11 @@ def manual_series(manual, dates):
 def build_series():
     print("[1/4] 시세·거시 데이터 수집", flush=True)
     F = {s: fred(s) for s in LAG}
+    import flowpool as POOL   # 공동 풀 먼저(O-hq-Flow신선도, data/pool_map.json) — 풀이 더 새것·같은 날이면 풀
+    try:
+        F = POOL.merge_fred(F)
+    except Exception as ex:  # noqa: BLE001
+        print(f"! 공동 풀 FRED 실패 — 원천 그대로: {ex}", flush=True)
     idx = {k: naver_foreign(c) for k, c in
            [("spx", ".INX"), ("ixic", ".IXIC"), ("dji", ".DJI"), ("ndx", ".NDX"), ("vix", ".VIX"), ("dxy", ".DXY")]}
     idx["vix"] = vix_finalize(idx["vix"])
@@ -394,6 +399,10 @@ def build_series():
     a200 = jload(os.path.join(DATA, "hist", "sp500_a200.json"), {})
     col["tc_a200"] = pd.Series({pd.Timestamp(k): v for k, v in a200.items()}, dtype=float).reindex(dates)
     manual = jload(os.path.join(DATA, "manual.json"), {})
+    try:
+        manual = POOL.merge_manual(manual)   # 풋콜·신용잔고는 풀 먼저, 손 입력은 풀에 없는 날만
+    except Exception as ex:  # noqa: BLE001
+        print(f"! 공동 풀 손입력 지표 실패 — manual 그대로: {ex}", flush=True)
     ms, mobs = manual_series(manual, dates)
     col["tc_fg"], col["tc_pc"], col["tc_aaii"], col["tc_margin"] = ms["fg"], ms["pc"], ms["aaii"], ms["margin"]
     obs.update({"fg": mobs["fg"], "pc": mobs["pc"], "aaii": mobs["aaii"], "margin": mobs["margin"]})
@@ -448,6 +457,8 @@ def build_series():
         for k in FA.keys(R):
             f = R["factors"][k]
             v, sc, ob = FA.series_for(k, dates, f)
+            if k == "vixts":   # 마지막 거래일만 공동 시세 풀(야후 같은 날 종가) — 과거 줄은 그대로
+                v, sc, ob = POOL.vixts_patch(FA, k, f, dates, v, sc, ob)
             col[f"{f['group']}_{k}"], col[f"s_{f['group']}_{k}"] = v, sc
             obs[k] = ob
     except Exception as ex:  # noqa: BLE001
@@ -489,6 +500,10 @@ def build_series():
     except Exception as ex:  # noqa: BLE001
         print(f"! 자금시장 경보 계산 실패: {ex}", flush=True)
 
+    try:
+        POOL.save()
+    except Exception:  # noqa: BLE001
+        pass
     df = pd.DataFrame(col, index=dates)
     return df, obs, {"spy_last": spy.index[-1], "naver_last": dates[-1]}
 

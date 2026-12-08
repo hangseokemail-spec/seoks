@@ -1,5 +1,5 @@
 {
- "at": "2026-12-08 18:43 KST",
+ "at": "2026-12-08 22:44 KST",
  "last_us_day": "2026-12-07",
  "late": [],
  "rows": {
@@ -63,7 +63,7 @@
    "allow": 0,
    "ok": true,
    "src": "공동 풀 us_cboe",
-   "pool_last": "2026-12-04",
+   "pool_last": "2026-12-07",
    "why": null
   },
   "aaii": {

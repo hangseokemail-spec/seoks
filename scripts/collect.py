@@ -98,6 +98,16 @@ def rnd(v, n=2):
 
 
 def fred(sid, start=None):
+    """FRED 계열 — 허브 공동 풀 먼저(O-hq-Flow신선도 2, scripts/flowpool.fred_first): 서버에서 feed-macro가 방금 돌았고
+    풀에 있으면 풀만 읽고 FRED를 부르지 않는다. 아니면(아침 창·GitHub 작업·풀 미등록) 아래 직접 호출."""
+    try:
+        import flowpool as _P
+        return _P.fred_first(sid, start or FETCH_START, _fred_direct)
+    except ImportError:
+        return _fred_direct(sid, start)
+
+
+def _fred_direct(sid, start=None):
     u = (f"https://api.stlouisfed.org/fred/series/observations?series_id={sid}"
          f"&api_key={FRED_KEY}&file_type=json&observation_start={start or FETCH_START}")
     d = json.loads(http(u))

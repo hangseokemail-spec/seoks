@@ -67,6 +67,44 @@ def fred_pool(sid):
     return out
 
 
+POOL_ONLY_H = 5   # feed-macro(06:05·18:05)가 이 시간 안에 성공했으면 풀이 FRED와 같은 판 — 직접 부르지 않는다
+_FEED = {}
+
+
+def feed_fresh():
+    """허브 core/data/feeds/status.json feed-macro last_ok가 POOL_ONLY_H 시간 안이면 True (서버에서만 — 풀 값이 서버에만 있음)."""
+    if "ok" in _FEED:
+        return _FEED["ok"]
+    import datetime as dt
+    ok = False
+    h = hub()
+    try:
+        if h and _mod("ledger"):
+            st = json.load(open(os.path.join(h, "core", "data", "feeds", "status.json"), encoding="utf-8")).get("feed-macro") or {}
+            t = dt.datetime.fromisoformat(st.get("last_ok") or "")
+            ok = dt.timedelta(0) <= dt.datetime.now(t.tzinfo) - t <= dt.timedelta(hours=POOL_ONLY_H)
+            _FEED["last_ok"] = st.get("last_ok")
+    except Exception as ex:  # noqa: BLE001
+        LOG.setdefault("_err", []).append(f"feed-macro 상태 읽기 실패: {ex}")
+    _FEED["ok"] = ok
+    return ok
+
+
+def fred_first(sid, start, direct):
+    """풀 먼저(O-hq-Flow신선도 2): feed-macro가 방금(POOL_ONLY_H 안) 돌았고 풀에 start부터 있으면 풀만 — FRED 직접 호출 0.
+    아니면 direct(sid, start) 그대로(아침 창·GitHub 작업·풀 미등록 계열). 돌려주는 모양은 collect.fred와 같은 pd.Series."""
+    import pandas as pd
+    if feed_fresh():
+        p = fred_pool(sid)
+        if p and min(p) <= start:
+            if sid not in LOG.setdefault("_pool_only", []):
+                LOG["_pool_only"].append(sid)
+            return pd.Series({pd.Timestamp(k): v for k, v in p.items() if k >= start}, dtype=float).sort_index()
+    if sid not in LOG.setdefault("_direct", []):
+        LOG["_direct"].append(sid)
+    return direct(sid, start)
+
+
 def merge_fred(F):
     """F: {sid: pd.Series} (collect.fred 결과). 풀에 있는 계열은 풀 값을 덮어(같은 날이면 풀) 돌려준다."""
     import pandas as pd

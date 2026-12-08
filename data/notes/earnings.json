@@ -53,6 +53,17 @@
   "src": "11/25 증시현황판 해설의 대표 신고가 실적(그날 조사 자료)",
   "checked": "2026-11-25"
  },
+ "AZO": {
+  "period": "2027 회계연도 1분기(11월 마감)",
+  "date": "2026-12-08",
+  "facts": [
+   "1Q EPS $37.51 (전년 $31.04), 예상 $35.09 상회",
+   "매출 $49.6억 (+7.2%), 동일점포매출 +3.7% (예상 2.7%)"
+  ],
+  "src": "GuruFocus (12/8)",
+  "url": "https://www.gurufocus.com/news/9245380/autozone-azo-q1-profit-beats-estimates-as-samestore-sales-rise-37",
+  "checked": "2026-12-08"
+ },
  "BIIB": {
   "period": "2026년 3분기(9월 마감)",
   "date": "2026-10-28",

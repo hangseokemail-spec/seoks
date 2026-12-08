@@ -1,28 +1,21 @@
 {
- "at": "2026-12-08 22:44 KST",
+ "at": "2026-12-09 06:27 KST",
  "hub": true,
  "series": {
-  "_pool_only": [
+  "_direct": [
    "WALCL",
    "WTREGEN",
    "RRPONTSYD",
    "M2SL",
    "EFFR",
+   "BAMLH0A0HYM2",
    "TOTBKCR",
    "NFCI",
    "DGS10",
-   "VIXCLS"
-  ],
-  "_direct": [
-   "BAMLH0A0HYM2",
+   "VIXCLS",
    "BAA10Y",
-   "NFCI",
    "DTWEXBGS",
    "DGS2",
-   "DGS10",
-   "WALCL",
-   "WTREGEN",
-   "RRPONTSYD",
    "IOER",
    "IORB",
    "SOFR",
@@ -41,10 +34,10 @@
    "direct_last": "2026-12-02"
   },
   "RRPONTSYD": {
-   "src": "공동 풀",
-   "last": "2026-12-07",
+   "src": "FRED 직접(풀이 늦음)",
+   "last": "2026-12-08",
    "pool_last": "2026-12-07",
-   "direct_last": "2026-12-07"
+   "direct_last": "2026-12-08"
   },
   "M2SL": {
    "src": "공동 풀",
@@ -53,16 +46,16 @@
    "direct_last": "2026-10-01"
   },
   "EFFR": {
-   "src": "공동 풀",
-   "last": "2026-12-04",
+   "src": "FRED 직접(풀이 늦음)",
+   "last": "2026-12-07",
    "pool_last": "2026-12-04",
-   "direct_last": "2026-12-04"
+   "direct_last": "2026-12-07"
   },
   "BAMLH0A0HYM2": {
-   "src": "공동 풀",
-   "last": "2026-12-04",
+   "src": "FRED 직접(풀이 늦음)",
+   "last": "2026-12-07",
    "pool_last": "2026-12-04",
-   "direct_last": "2026-12-04"
+   "direct_last": "2026-12-07"
   },
   "TOTBKCR": {
    "src": "공동 풀",
@@ -77,20 +70,20 @@
    "direct_last": "2026-11-27"
   },
   "DGS10": {
-   "src": "공동 풀",
-   "last": "2026-12-04",
+   "src": "FRED 직접(풀이 늦음)",
+   "last": "2026-12-07",
    "pool_last": "2026-12-04",
-   "direct_last": "2026-12-04"
+   "direct_last": "2026-12-07"
   },
   "VIXCLS": {
-   "src": "공동 풀",
-   "last": "2026-12-04",
+   "src": "FRED 직접(풀이 늦음)",
+   "last": "2026-12-07",
    "pool_last": "2026-12-04",
-   "direct_last": "2026-12-04"
+   "direct_last": "2026-12-07"
   },
   "us10y_last": {
    "src": "공동 시세 풀 ^TNX",
-   "last": "2026-12-07",
+   "last": "2026-12-08",
    "value": 5.004
   },
   "pc": {
@@ -104,6 +97,8 @@
   },
   "_warn": [
    "fg 2026-11-24: 손 17 ≠ 풀 15.0(손 입력 그대로)",
+   "fg 2026-11-25: 손 16 ≠ 풀 15.0(손 입력 그대로)",
+   "fg 2026-11-24: 손 17 ≠ 풀 15.0(손 입력 그대로)",
    "fg 2026-11-25: 손 16 ≠ 풀 15.0(손 입력 그대로)"
   ],
   "aaii": {
@@ -116,8 +111,8 @@
   },
   "vixts": {
    "src": "공동 시세 풀 ^VIX÷^VIX3M",
-   "last": "2026-12-07",
-   "value": 0.9765
+   "last": "2026-12-08",
+   "value": 0.9526
   }
  }
 }

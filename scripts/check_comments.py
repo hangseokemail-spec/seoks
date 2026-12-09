@@ -353,6 +353,25 @@ def main():
                     if "확인된 자료가 없" in str(e.get(k, "")) or "자료가 없어" in str(e.get(k, "")):
                         errors.append(f"features.{t}.{k}: '확인된 자료가 없음' 금지 — 자료 묶음의 대표_신고가_실적을 쓸 것")
 
+    # 정보 없는 문장 금지(2026-12-10 석스님 "정보를 주지 못하는 내용은 첨가할 이유가 없어")
+    NOINFO = re.compile(r"확인된 (보도|자료|기사)가 없|(원인|이유)(은|는) (확인되지|확인된 보도가 없|알려지지|나오지)|뚜렷한 (개별 )?뉴스|확인하지 못했|확인 못 ?했|원인을 (찾지|확인하지) 못")
+    def _walk(o, p=""):
+        if isinstance(o, dict):
+            for k, v in o.items():
+                if not str(k).startswith("_"):
+                    yield from _walk(v, f"{p}.{k}" if p else str(k))
+        elif isinstance(o, list):
+            for i, v in enumerate(o):
+                yield from _walk(v, f"{p}[{i}]")
+        elif isinstance(o, str):
+            yield p, o
+    for _p, _s in _walk(cm):
+        if _p.startswith("revised"):
+            continue
+        _m = NOINFO.search(_s)
+        if _m:
+            errors.append(f"{_p}: 정보 없는 문장 금지('{_m.group(0)}') — 원인을 모르면 그 문장·종목을 뺄 것")
+
     # 회사 설명 누락
     notes = {}
     try:

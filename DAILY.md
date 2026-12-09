@@ -191,8 +191,10 @@ Agent(subagent_type: "general-purpose", model: "fable", description: "Seoks 해�
 
 ## 7. 검사 (1분) — Opus · **문장 가독성 확인 후 발간** (선생님 지시 2026-11-24)
 ```
+python3 scripts/numbind.py bind <날짜>      # 12/9 수치 코드화 — 글 속 숫자판 숫자를 코드 자리표로 묶음(코멘트 `_num`)
 python3 scripts/check_comments.py <날짜> --tidy
 ```
+- 화면 숫자 칸(카드·헤드라인·대표 신고가·가이드·시나리오)에 자료 묶음에 없는 숫자 = `errors`(12/9부터 오류). Fable이 자료에 있는 값으로 고치거나 빼게 한다. 늦은 최종값은 `late_fix.py`·허브 `fresh-propagate`가 `numbind.py render`로 다시 채운다.
 - `--tidy`는 빈칸 모양만 고친다(앞뒤 빈칸·줄바꿈·두 칸 빈칸·문장부호 앞 빈칸). 낱말과 문장은 바꾸지 않는다.
 - 결과의 `readability`는 문장 가독성·문단 모양 검사다: 90자 넘는 문장, 한 문장의 괄호 3개·숫자 6개·쉼표 4개 이상, 존댓말이 아닌 끝맺음, 마침표 없는 문단, 같은 끝말 3번 연속, 따옴표 모양 섞임, 빈칸·줄바꿈. `readability_summary`에 문장 수·평균 글자 수가 나온다.
 - `errors`가 있거나 `unverified_numbers`·`readability`가 남아 있으면 **SendMessage로 같은 Fable 에이전트에** 검사 결과를 한꺼번에 보내 고치게 한다 (한 번만, **06:36까지 보낼 수 있을 때만, 2분 안에 끝내게** — 06:38:30 해석 푸시는 무조건). 가독성은 "숫자·사실은 그대로 두고 문장만 나누거나 다듬기"로 고치게 한다.

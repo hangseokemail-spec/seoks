@@ -46,6 +46,8 @@ def walk_strings(o, path=""):
         yield path, o
     elif isinstance(o, dict):
         for k, v in o.items():
+            if isinstance(k, str) and k.startswith("_"):   # _num(자리표 원본, numbind.py) 등 화면 밖 칸
+                continue
             yield from walk_strings(v, f"{path}.{k}" if path else k)
     elif isinstance(o, list):
         for j, v in enumerate(o):
@@ -108,6 +110,9 @@ PROSE = re.compile(r"^(?:(?:wind\.points|tc_points|lq_points)\[\d+\]\.t|market\.
                    r"|features\.[A-Z0-9.\-]+\.why|tc_summary|lq_summary|tc_conclusion|lq_conclusion|quad(?:\[\d+\])?|tc|lq|wind\.guide\.(?:buy|hold|watch)|wind\.scenarios\[\d+\]\.then)$")
 SENT = re.compile(r"(?<![A-Za-z][.])(?<=[.?!])\s+(?=\S)")   # Wall St.·W.R. 같은 영문 약어에서는 나누지 않음
 POLITE = ("니다", "니까", "세요", "시오")
+# 화면에 숫자로 바로 보이는 칸 — 자료 묶음에 없는 숫자가 있으면 오류(12/9 수치 코드화)
+SCREEN_NUM = re.compile(r"^(?:summary|oneliner|market\.headline|market\.cards\[\d+\]\.(?:title|num|back)|features\.[A-Z0-9.\-]+\.(?:e1|e2|point|why)"
+                        r"|wind\.guide\.(?:buy|hold|watch)|wind\.scenarios\[\d+\]\.if|wind\.headline)$")
 SRC_ONLY = re.compile(r"^\([^()]*\)\.?$")          # (Reuters · Yahoo Finance) 같은 출처 괄호
 
 
@@ -395,19 +400,26 @@ def main():
             if s.startswith("오늘 볼 숫자"):
                 errors.append(f"{p}: '오늘 볼 숫자는 …' 되읽기 시작 금지 — 뜻부터")
 
-    # 숫자 대조
-    unverified = []
+    # 숫자 대조 — 12/9 14:30 석스님 "일간지가 수치를 틀리면 답이 없다"(허브 일감 수치-코드화-전수):
+    # 화면 숫자 칸(SCREEN_NUM)에서 자료 묶음에 없는 숫자 = 오류(판을 내보내기 전에 고침), 다른 글 칸은 경고.
+    unverified, unv_screen = [], []
     if brief:
-        pool = set(walk_numbers(brief))
+        pool = set(walk_numbers(brief)) | set(walk_numbers(board or {}))
         for p, s in walk_strings(cm):
-            if p in ("date", "author"):
+            if p in ("date", "author") or p.startswith("revised"):
                 continue
             for x, d, pos in nums_in(s):
                 if not matches(x, d, pool):
                     ctx = s[max(0, pos - 14): pos + 16].replace("\n", " ")
                     unverified.append(f"{p}: {x:g} … '{ctx}'")
+                    if SCREEN_NUM.match(p):
+                        unv_screen.append(f"{p}: {x:g} … '{ctx}'")
+    for u in unv_screen:
+        errors.append(f"화면 숫자 칸에 자료 묶음에 없는 숫자 — {u} (자료에 있는 값으로 고치거나 빼기, 숫자판 값이면 numbind 자리표)")
     if unverified:
-        warns.append(f"자료 묶음에서 찾지 못한 숫자 {len(unverified)}개 (계산값이면 근거 확인, 아니면 고치거나 삭제)")
+        warns.append(f"자료 묶음에서 찾지 못한 숫자 {len(unverified)}개 (화면 숫자 칸 {len(unv_screen)}개는 오류 — 나머지는 근거 확인)")
+    if not cm.get("_num"):
+        warns.append("숫자 자리표 없음 — 저장 전에 python3 scripts/numbind.py bind <날짜> (숫자판 숫자를 코드 칸으로 묶음, 늦은 최종값이 오면 코드가 다시 채움)")
     # 문장 가독성 · 문단 모양
     rd, rsum = readability(cm)
     if rd:

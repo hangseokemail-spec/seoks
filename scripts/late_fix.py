@@ -45,7 +45,7 @@ def jl(p):
 
 def walk(x, fn):
     if isinstance(x, dict):
-        return {k: walk(v, fn) for k, v in x.items()}
+        return {k: (v if k == "_num" else walk(v, fn)) for k, v in x.items()}   # 자리표 원본은 numbind 몫
     if isinstance(x, list):
         return [walk(v, fn) for v in x]
     if isinstance(x, str):
@@ -267,6 +267,14 @@ def main(date):
     except FileNotFoundError as e:
         print(json.dumps({"ok": True, "skip": f"파일 없음: {os.path.basename(e.filename)}"}, ensure_ascii=False))
         return 0
+    # 12/9 수치 코드화: 자리표로 묶인 칸(numbind.py, 코멘트 `_num`)은 코드가 새 숫자판으로 먼저 다시 채운다 — 아래 글 고치기는 나머지만
+    nbr = None
+    try:
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import numbind
+        nbr = numbind.render(date, note=None)
+    except Exception as e:  # noqa: BLE001 — 자리표가 없거나 깨져도 아래 옛 방식은 돈다
+        nbr = {"ok": False, "error": f"{type(e).__name__}: {e}"[:200]}
     olds = []
     sp = os.path.join(raw, f"brief_{date}.board.json")
     if os.path.exists(sp):
@@ -289,7 +297,7 @@ def main(date):
             if m not in warn:
                 warn.append(m)
     if not rules:
-        print(json.dumps({"ok": True, "changed": 0, "warn": warn,
+        print(json.dumps({"ok": True, "changed": 0, "warn": warn, "numbind_render": (nbr or {}).get("changed"),
                           "note": f"자료 묶음({'·'.join(s for s, _ in olds)})과 새 숫자판의 숫자가 같음"}, ensure_ascii=False))
         return 0
     ni = board.get("indices") or {}
@@ -325,8 +333,16 @@ def main(date):
     update_brief(brief, board)
     with open(os.path.join(raw, f"brief_{date}.json"), "w", encoding="utf-8") as f:
         json.dump(brief, f, ensure_ascii=False, indent=1)
+    nbb = None
+    if nbr is not None and "numbind" in sys.modules and count["n"]:
+        try:   # 글 고치기가 바꾼 칸은 자리표를 다시 묶어 둔다(다음 render가 '바뀐 칸'으로 건너뛰지 않게)
+            nbb = {k: v for k, v in sys.modules["numbind"].bind(date).items() if k in ("ok", "fields", "bound")}
+        except Exception as e:  # noqa: BLE001
+            nbb = {"ok": False, "error": f"{type(e).__name__}: {e}"[:200]}
     print(json.dumps({"ok": True, "changed": count["n"], "fields": sorted(hit),
-                      "rules": len(rules), "sources": [s for s, _ in olds], "warn": warn}, ensure_ascii=False))
+                      "rules": len(rules), "sources": [s for s, _ in olds], "warn": warn,
+                      "numbind": {"render": {k: nbr.get(k) for k in ("changed", "stale", "missing", "error") if nbr and k in nbr}, "rebind": nbb}},
+                     ensure_ascii=False))
     return 0
 
 

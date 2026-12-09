@@ -7,6 +7,9 @@ python3 scripts/macro_db.py          매일(서버 작업 seoks-macro-db): 파�
                                      겹치는 날은 새 값으로 고치고 새 날만 붙인다(마지막 하루는 장중 값일 수 있어 다음 실행이 고친다).
 python3 scripts/macro_db.py check    네 파일·목록이 맞는지 검사(인터넷 안 씀)
 
+시세는 허브 core/data/prices.py(공동 시세 풀)로 먼저 읽는다 — 풀에 없거나 묵었으면(stale) 아래 fetch()로 야후에서 직접(대비).
+(O-hq-공동시세풀-2, 2026-12-09 B 실행기: 그림자 12/5·12/8 네 종목 diff 0) 풀은 끝난 봉만 있어 오늘 장중 값은 넣지 않는다.
+
 날짜는 신문 수집(news-data tools/collect_markets.py hist)과 같게 야후 봉 시각을 한국 시간 날짜로 바꾼 것.
 목록(catalog.json)에는 group "macro"로 올린다. chartdb.py build가 목록을 새로 써도 macro 줄은 남긴다.
 """
@@ -18,6 +21,7 @@ import time
 import urllib.request
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 from chartdb import DB, KST, jload, jsave, now, rv  # noqa: E402
 
 # 열쇠: (야후 기호, 이름, 소수 자리) — news/assets/app.js SEOKS·news-data tools/seoks_series.py SERIES와 같게
@@ -53,6 +57,50 @@ def fetch(sym, since):
     raise OSError(f"{sym} 야후 일봉 못 받음: {err}")
 
 
+def hub():
+    for b in (os.environ.get("RUNNER_HUB"), os.path.join(ROOT, "..", "hangseokemail-spec.github.io"), os.path.join(ROOT, "..", "hub")):
+        if b and os.path.isdir(os.path.join(b, "core", "data")):
+            return os.path.abspath(b)
+    return None
+
+
+_P = None
+
+
+def prices_mod():
+    """허브 core/data/prices.py — 서버 풀이 있을 때만(없으면 None → 직접 받기)."""
+    global _P
+    if _P is None:
+        _P = False
+        h = hub()
+        if h:
+            p = os.path.join(h, "core", "data")
+            if p not in sys.path:
+                sys.path.insert(0, p)
+            try:
+                import prices as P  # noqa: E402
+                _P = P if P.pool_dir() else False
+            except Exception:  # noqa: BLE001
+                _P = False
+    return _P or None
+
+
+def fetch_pool(sym, since):
+    """공동 시세 풀 일봉 → [(날짜, 종가)]. 풀이 없거나 이 종목이 없거나 묵었으면 None(그때는 fetch로)."""
+    P = prices_mod()
+    if not P:
+        return None
+    try:
+        r = P.get_daily([sym], since=since, app="wind", allow_fetch=False)
+        b = r.get(sym)
+        if not b or getattr(b, "stale", True) or sym in r.meta.get("stale", []):
+            return None
+        out = [(x["date"], rv(x.get("close"), 4)) for x in b if x.get("close") is not None]
+        return [x for x in out if x[1] is not None] or None
+    except Exception:  # noqa: BLE001
+        return None
+
+
 def entry(key, obj):
     sym, name, nd = SERIES[key]
     return {"group": "macro", "file": f"data/db/{key}.json", "first": obj["d"][0], "last": obj["d"][-1],
@@ -63,13 +111,17 @@ def update():
     cat = jload(os.path.join(DB, "catalog.json"))
     if not cat:
         sys.exit("catalog.json이 없습니다 — 먼저 chartdb.py build")
-    out, fails = {}, []
+    out, fails, src = {}, [], {}
     for key, (sym, name, nd) in SERIES.items():
         path = os.path.join(DB, f"{key}.json")
         obj = jload(path)
         since = START if not obj or not obj.get("d") else (dt.date.fromisoformat(obj["d"][-1]) - dt.timedelta(days=92)).isoformat()
+        rows = None
+        if obj and obj.get("d"):  # 처음 쌓을 때(2010~)는 풀(90일 보관)로 안 되니 직접
+            rows = fetch_pool(sym, (dt.date.fromisoformat(obj["d"][-1]) - dt.timedelta(days=30)).isoformat())
+        src[key] = "풀" if rows else "직접"
         try:
-            rows = fetch(sym, since)
+            rows = rows or fetch(sym, since)
         except OSError as e:
             fails.append(str(e))
             continue
@@ -89,7 +141,7 @@ def update():
     if out:
         cat["updated"] = now()
         jsave(os.path.join(DB, "catalog.json"), cat)
-    print(json.dumps({"환율·원자재·코인 DB": out, "실패": fails or "없음"}, ensure_ascii=False))
+    print(json.dumps({"환율·원자재·코인 DB": out, "실패": fails or "없음", "받은 곳": src}, ensure_ascii=False))
     return 1 if fails and not out else 0
 
 

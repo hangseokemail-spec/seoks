@@ -1,0 +1,26 @@
+{
+ "about": "허브 core/tools/fresh_propagate.py wind 기록 — 허브 fresh-propagate가 core/fresh/propagate-<날짜>.json으로 옮김",
+ "runs": [
+  {
+   "day": "2026-12-10",
+   "at": "08:45",
+   "kind": "wind",
+   "app": "증시 풍향계",
+   "changes": [
+    {
+     "what": "VIX 종가",
+     "from": 20.66,
+     "to": 20.73
+    },
+    {
+     "what": "VIX 등락%",
+     "from": -5.36,
+     "to": -5.04
+    }
+   ],
+   "date_us": "2026-12-09",
+   "text_fixed": 0,
+   "numbind_fields": 3
+  }
+ ]
+}

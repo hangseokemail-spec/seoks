@@ -6,7 +6,7 @@
   python3 scripts/numbind.py selftest
 
 - 자리표 `⟦b:<경로>|<꼴>⟧`(숫자판 data/board/<날짜>.json) · `⟦r:<경로>|<꼴>⟧`(자료 묶음 data/raw/brief_<날짜>.json — 풍향계·심리·유동성·
-  구간 경계처럼 brief.py가 코드로 계산한 값). 경로는 '/'로 잇고, 목록은 t·key·name·이름 값으로 고른다(예 `b:top40/GEN/chg`).
+  구간 경계처럼 brief.py가 코드로 계산한 값, 12/9부터 대표 신고가 실적 `r:대표_신고가_실적/<티커>/facts/<i>/#<j>` = 그 사실 글의 j번째 숫자). 경로는 '/'로 잇고, 목록은 t·key·name·이름 값으로 고른다(예 `b:top40/GEN/chg`).
   꼴: 소수 자리 수 + 앞 표시 — `+2`(늘 부호) · `a2`(절댓값 — '0.48% 올랐다') · `,0`(천 단위 쉼표) · `2`(그대로) · `u`(마이너스를 −로).
 - Fable은 자리표를 직접 써도 되고(FABLE.md ★★), 숫자로 써도 bind가 같은 값의 칸을 찾아 자리표로 바꾼다. 화면 JSON의 글 칸은 늘
   채운 글이고, 자리표 원본은 코멘트 JSON `_num`(화면·가판대는 읽지 않음)에 둔다: `{"tpl": {칸: 자리표 글}, "last": {칸: 마지막으로 채운 글},
@@ -82,6 +82,12 @@ def get(src, path):
             if hit is None and seg.isdigit() and int(seg) < len(o):
                 hit = o[int(seg)]
             o = hit
+        elif isinstance(o, str) and re.fullmatch(r"#\d+", seg):   # 글 속 j번째 숫자(대표 신고가 실적 facts — 12/9 판정 1449)
+            ns = numbers(o)
+            j = int(seg[1:])
+            if j >= len(ns):
+                return None
+            o = -ns[j][3] if ns[j][2] in "-−" else ns[j][3]
         else:
             return None
         if o is None:
@@ -180,6 +186,13 @@ def raw_index(raw):
         if isinstance(q, dict) and isinstance(q.get("now"), (int, float)) and q.get("unit") == "확률":
             m = re.search(r"\(([A-Z0-9][A-Z0-9-]{5,})\)", q.get("q") or "")
             out.append((f"사건_확률/질문/{m.group(1) if m else i}/now", q["now"], ["확률"], "p"))   # 넷째 칸 'p' = ×100 꼴
+    # 대표 신고가 실적(earnings.for_brief — 오늘 조사 → data/notes/earnings.json): facts 글 속 숫자마다 한 칸, 낱말 = 티커·한글 이름
+    for t, e in (raw.get("대표_신고가_실적") or {}).items():
+        for i, f in enumerate((e or {}).get("facts") or [] if isinstance(e, dict) else []):
+            if not isinstance(f, str):
+                continue
+            for j, (_, _, sg, v, _, _) in enumerate(numbers(f)):
+                out.append((f"대표_신고가_실적/{t}/facts/{i}/#{j}", -v if sg in "-−" and sg else v, [t] + list(KO.get(t) or []), None))
     for part, words in (("트렌드캐치", ["심리"]), ("유동성", ["유동성", "돈줄"])):
         p = raw.get(part) or {}
         for k in ("1주전", "3년_백분위"):   # 오늘 값은 숫자판 tc·lq로(같은 값 두 칸이면 묶지 못함)
@@ -449,6 +462,17 @@ def selftest():
         assert any("bind 다시" in s for s in z["stale"]) and jl(cp)["market"]["cards"][1]["back"] == "고친 글 407개.", z
         # 두 번째 render는 그대로
         assert render("2026-12-08")["changed"] == 0
+        # 대표 신고가 실적(12/9 판정 1449): facts 글 속 숫자 → r:대표_신고가_실적 칸
+        r["대표_신고가_실적"] = {"ADP": {"facts": ["1분기(7~9월) 매출 54.9억 달러(+6%)", "조정 EPS 2.82달러(+13%)"]}}
+        wj(os.path.join(d, "raw", "brief_2026-12-08.json"), r)
+        c4 = jl(cp)
+        c4["features"] = {"ADP": {"e1": "1분기 매출 54.9억 달러(+6%), 조정 EPS 2.82달러로 13% 늘었다."}}
+        wj(cp, c4)
+        bind("2026-12-08")
+        t4 = jl(cp)["_num"]["tpl"]["features.ADP.e1"]
+        assert "⟦r:대표_신고가_실적/ADP/facts/0/#2|1⟧억" in t4 and "⟦r:대표_신고가_실적/ADP/facts/0/#3|+0⟧%" in t4, t4
+        assert "⟦r:대표_신고가_실적/ADP/facts/1/#0|2⟧달러" in t4 and "⟦r:대표_신고가_실적/ADP/facts/1/#1|0⟧%" in t4, t4
+        assert get(r, "대표_신고가_실적/ADP/facts/1/#9") is None
         # 꼴
         assert fmt(-6.15, "u2") == "−6.15" and fmt(3069, ",0") == "3,069" and fmt(0.0, "+2") == "0.00" and fmt(-0.48, "a2") == "0.48"
     finally:

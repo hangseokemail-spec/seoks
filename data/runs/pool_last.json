@@ -1,21 +1,28 @@
 {
- "at": "2026-12-09 06:42 KST",
+ "at": "2026-12-09 18:07 KST",
  "hub": true,
  "series": {
-  "_direct": [
+  "_pool_only": [
    "WALCL",
    "WTREGEN",
    "RRPONTSYD",
    "M2SL",
    "EFFR",
-   "BAMLH0A0HYM2",
    "TOTBKCR",
    "NFCI",
    "DGS10",
-   "VIXCLS",
+   "VIXCLS"
+  ],
+  "_direct": [
+   "BAMLH0A0HYM2",
    "BAA10Y",
+   "NFCI",
    "DTWEXBGS",
    "DGS2",
+   "DGS10",
+   "WALCL",
+   "WTREGEN",
+   "RRPONTSYD",
    "IOER",
    "IORB",
    "SOFR",
@@ -34,9 +41,9 @@
    "direct_last": "2026-12-02"
   },
   "RRPONTSYD": {
-   "src": "FRED 직접(풀이 늦음)",
+   "src": "공동 풀",
    "last": "2026-12-08",
-   "pool_last": "2026-12-07",
+   "pool_last": "2026-12-08",
    "direct_last": "2026-12-08"
   },
   "M2SL": {
@@ -46,15 +53,15 @@
    "direct_last": "2026-10-01"
   },
   "EFFR": {
-   "src": "FRED 직접(풀이 늦음)",
+   "src": "공동 풀",
    "last": "2026-12-07",
-   "pool_last": "2026-12-04",
+   "pool_last": "2026-12-07",
    "direct_last": "2026-12-07"
   },
   "BAMLH0A0HYM2": {
-   "src": "FRED 직접(풀이 늦음)",
+   "src": "공동 풀",
    "last": "2026-12-07",
-   "pool_last": "2026-12-04",
+   "pool_last": "2026-12-07",
    "direct_last": "2026-12-07"
   },
   "TOTBKCR": {
@@ -70,21 +77,20 @@
    "direct_last": "2026-11-27"
   },
   "DGS10": {
-   "src": "FRED 직접(풀이 늦음)",
-   "last": "2026-12-07",
-   "pool_last": "2026-12-04",
-   "direct_last": "2026-12-07"
+   "src": "공동 풀",
+   "last": "2026-12-08",
+   "pool_last": "2026-12-08",
+   "direct_last": "2026-12-08"
   },
   "VIXCLS": {
-   "src": "FRED 직접(풀이 늦음)",
+   "src": "공동 풀",
    "last": "2026-12-07",
-   "pool_last": "2026-12-04",
+   "pool_last": "2026-12-07",
    "direct_last": "2026-12-07"
   },
   "us10y_last": {
-   "src": "공동 시세 풀 ^TNX",
-   "last": "2026-12-08",
-   "value": 5.004
+   "src": "FRED DGS10",
+   "last": "2026-12-08"
   },
   "pc": {
    "src": "공동 풀 us_cboe",
@@ -110,7 +116,7 @@
   "vixts": {
    "src": "공동 시세 풀 ^VIX÷^VIX3M",
    "last": "2026-12-08",
-   "value": 0.9513
+   "value": 0.9505
   }
  }
 }

@@ -87,7 +87,7 @@ def get(src, path):
             j = int(seg[1:])
             if j >= len(ns):
                 return None
-            o = -ns[j][3] if ns[j][2] in "-−" else ns[j][3]
+            o = -ns[j][3] if ns[j][2] and ns[j][2] in "-−" else ns[j][3]
         else:
             return None
         if o is None:

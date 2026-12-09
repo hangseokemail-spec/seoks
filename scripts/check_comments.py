@@ -384,6 +384,16 @@ def main():
                 break
         if "트렌드캐치" in s:
             warns.append(f"{p}: '트렌드캐치' — 새 글은 '심리'로")
+        # 12/9 14:30 석스님 "그 수치를 다시 한번 그대로 읽어줄거면 의미가 없어.. 칸만 아까움": 코멘트는 해석만
+        if "문턱" in s:
+            errors.append(f"{p}: '문턱' — 내부 말 금지, '이 선을 넘으면 …' 식 뜻으로")
+        if p.endswith(".t") or p.endswith(".h"):
+            nn = count_nums(s)
+            ss = max(1, len(sentences(s)))
+            if (p.endswith(".h") and nn >= 2) or (p.endswith(".t") and nn > ss):
+                errors.append(f"{p}: 숫자 {nn}개 — 화면에 보이는 숫자를 되읽지 말고 뜻만(문장당 숫자 1개 이하, 제목은 1개 이하)")
+            if s.startswith("오늘 볼 숫자"):
+                errors.append(f"{p}: '오늘 볼 숫자는 …' 되읽기 시작 금지 — 뜻부터")
 
     # 숫자 대조
     unverified = []

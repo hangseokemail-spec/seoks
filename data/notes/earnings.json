@@ -43,6 +43,18 @@
   "url": "https://www.sec.gov/Archives/edgar/data/0000318154/000031815426000153/amgn-20260930earningsrelea.htm",
   "checked": "2026-12-02"
  },
+ "AVGO": {
+  "period": "회계 2026년 4분기(11/1 마감)",
+  "date": "2026-12-09",
+  "facts": [
+   "매출 $354.4억 (+97%), AI 반도체 매출 $223억 (+245%)",
+   "조정 EPS $3.91",
+   "다음 분기 매출 약 $387억·AI 반도체 약 $260억 전망, 분기 배당 $0.72(+11%)"
+  ],
+  "src": "회사 4분기 실적 발표 (12/9)",
+  "url": "https://investors.broadcom.com/news-releases/news-release-details/broadcom-inc-announces-fourth-quarter-and-fiscal-year-2026",
+  "checked": "2026-12-09"
+ },
  "AWK": {
   "period": "3분기",
   "date": null,

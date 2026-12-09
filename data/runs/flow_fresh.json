@@ -1,8 +1,7 @@
 {
- "at": "2026-12-10 06:22 KST",
+ "at": "2026-12-10 06:29 KST",
  "last_us_day": "2026-12-09",
  "late": [
-  "fg",
   "pc"
  ],
  "rows": {
@@ -52,13 +51,13 @@
    "why": null
   },
   "fg": {
-   "obs": "2026-12-08",
-   "gap_days": 1,
+   "obs": "2026-12-09",
+   "gap_days": 0,
    "allow": 0,
-   "ok": false,
+   "ok": true,
    "src": "fg_auto·손 입력(풀 없음)",
    "pool_last": null,
-   "why": "원천 문제(풀·원천 모두 멈춤)"
+   "why": null
   },
   "pc": {
    "obs": "2026-12-08",

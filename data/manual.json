@@ -234,6 +234,11 @@
    "date": "2026-12-07",
    "value": 0.92,
    "src": "Cboe 일간 시장 통계 12/7(Total 0.92 · Equity 0.60 · Index 1.03, cboe.com market-statistics daily?dt=2026-12-07 — 12/4 쪽 0.91 일치 확인)"
+  },
+  {
+   "date": "2026-12-08",
+   "value": 0.92,
+   "src": "CBOE 일별 옵션 통계(공동 풀 us_cboe)"
   }
  ],
  "margin": [

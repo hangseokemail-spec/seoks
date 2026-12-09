@@ -39,8 +39,10 @@ def put(name, row):
             lines = [x for x in f.read().splitlines() if x.strip()]
     lines = [x for x in lines if json.loads(x).get("day") != row["day"]]
     lines.append(json.dumps(row, ensure_ascii=False, separators=(",", ":")))
-    with open(p, "w", encoding="utf-8") as f:
+    tmp = p + ".tmp"   # 원자 쓰기(12/9 두 번째 시각)
+    with open(tmp, "w", encoding="utf-8") as f:
         f.write("\n".join(lines) + "\n")
+    os.replace(tmp, p)
 
 
 def last_db(key):

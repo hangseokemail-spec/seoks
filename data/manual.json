@@ -162,6 +162,13 @@
    "bear": 34.7,
    "spread": 8.0,
    "src": "AAII 공식 Sentiment Survey (12/2 마감 주간) · 수치 조사_gemini 같은 값"
+  },
+  {
+   "date": "2026-12-10",
+   "bull": 41.5,
+   "bear": 35.8,
+   "spread": 5.7,
+   "src": "FXStreet 12/10 기사 (AAII 12/9 마감 주간 인용 — 강세 41.5%·약세 35.8%)"
   }
  ],
  "pc": [

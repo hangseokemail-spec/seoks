@@ -21,6 +21,28 @@
    "date_us": "2026-12-09",
    "text_fixed": 0,
    "numbind_fields": 3
+  },
+  {
+   "day": "2026-12-11",
+   "at": "08:45",
+   "kind": "wind",
+   "app": "증시 풍향계",
+   "changes": [
+    {
+     "what": "VIX 종가",
+     "from": 26.34,
+     "to": 26.23
+    },
+    {
+     "what": "VIX 등락%",
+     "from": 27.06,
+     "to": 26.53
+    }
+   ],
+   "date_us": "2026-12-10",
+   "text_fixed": 0,
+   "numbind_fields": 5,
+   "numbind_error": "numbind render 남은 것: 못 채움 ['wind.scenarios[0].if: ⟦r:유동성/값|1⟧'] · 바뀐 칸 []"
   }
  ]
 }

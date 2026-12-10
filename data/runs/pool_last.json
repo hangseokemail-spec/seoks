@@ -1,21 +1,28 @@
 {
- "at": "2026-12-10 18:54 KST",
+ "at": "2026-12-10 19:15 KST",
  "hub": true,
  "series": {
-  "_direct": [
+  "_pool_only": [
    "WALCL",
    "WTREGEN",
    "RRPONTSYD",
    "M2SL",
    "EFFR",
-   "BAMLH0A0HYM2",
    "TOTBKCR",
    "NFCI",
    "DGS10",
-   "VIXCLS",
+   "VIXCLS"
+  ],
+  "_direct": [
+   "BAMLH0A0HYM2",
    "BAA10Y",
+   "NFCI",
    "DTWEXBGS",
    "DGS2",
+   "DGS10",
+   "WALCL",
+   "WTREGEN",
+   "RRPONTSYD",
    "IOER",
    "IORB",
    "SOFR",
@@ -73,7 +80,7 @@
    "src": "공동 풀",
    "last": "2026-12-09",
    "pool_last": "2026-12-09",
-   "direct_last": "2026-12-08"
+   "direct_last": "2026-12-09"
   },
   "VIXCLS": {
    "src": "공동 풀",

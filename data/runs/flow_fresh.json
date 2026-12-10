@@ -1,11 +1,15 @@
 {
- "at": "2026-12-10 22:56 KST",
- "last_us_day": "2026-12-09",
- "late": [],
+ "at": "2026-12-11 06:05 KST",
+ "last_us_day": "2026-12-10",
+ "late": [
+  "vixts",
+  "fg",
+  "pc"
+ ],
  "rows": {
   "us10y": {
    "obs": "2026-12-09",
-   "gap_days": 0,
+   "gap_days": 1,
    "allow": 1,
    "ok": true,
    "src": "공동 풀",
@@ -13,62 +17,62 @@
    "why": null
   },
   "hy": {
-   "obs": "2026-12-08",
+   "obs": "2026-12-09",
    "gap_days": 1,
    "allow": 1,
    "ok": true,
-   "src": "공동 풀",
+   "src": "FRED 직접(풀이 늦음)",
    "pool_last": "2026-12-08",
    "why": null
   },
   "lq_hy": {
-   "obs": "2026-12-08",
+   "obs": "2026-12-09",
    "gap_days": 1,
    "allow": 1,
    "ok": true,
-   "src": "공동 풀",
+   "src": "FRED 직접(풀이 늦음)",
    "pool_last": "2026-12-08",
    "why": null
   },
   "effr": {
-   "obs": "2026-12-08",
+   "obs": "2026-12-09",
    "gap_days": 1,
    "allow": 1,
    "ok": true,
-   "src": "공동 풀",
+   "src": "FRED 직접(풀이 늦음)",
    "pool_last": "2026-12-08",
    "why": null
   },
   "vixts": {
    "obs": "2026-12-09",
-   "gap_days": 0,
+   "gap_days": 1,
    "allow": 0,
-   "ok": true,
-   "src": "공동 시세 풀 ^VIX÷^VIX3M",
-   "pool_last": "2026-12-09",
-   "why": null
+   "ok": false,
+   "src": "FRED(풀에 그날 값 없음)",
+   "pool_last": null,
+   "why": "원천 문제(풀·원천 모두 멈춤)"
   },
   "fg": {
    "obs": "2026-12-09",
-   "gap_days": 0,
+   "gap_days": 1,
    "allow": 0,
-   "ok": true,
+   "ok": false,
    "src": "fg_auto·손 입력(풀 없음)",
    "pool_last": null,
-   "why": null
+   "why": "원천 문제(풀·원천 모두 멈춤)"
   },
   "pc": {
    "obs": "2026-12-09",
-   "gap_days": 0,
+   "gap_days": 1,
    "allow": 0,
-   "ok": true,
+   "ok": false,
    "src": "공동 풀 us_cboe",
    "pool_last": "2026-12-09",
-   "why": null
+   "why": "원천 문제(풀·원천 모두 멈춤)"
   },
   "aaii": {
    "obs": "2026-12-03",
-   "gap_days": 6,
+   "gap_days": 7,
    "allow": 9,
    "ok": true,
    "src": "손 입력(풀 없음)",
@@ -77,7 +81,7 @@
   },
   "fed": {
    "obs": "2026-12-02",
-   "gap_days": 7,
+   "gap_days": 8,
    "allow": 9,
    "ok": true,
    "src": "공동 풀",
@@ -86,7 +90,7 @@
   },
   "nl": {
    "obs": "2026-12-02",
-   "gap_days": 7,
+   "gap_days": 8,
    "allow": 9,
    "ok": true,
    "src": "공동 풀",
@@ -95,7 +99,7 @@
   },
   "nfci": {
    "obs": "2026-12-04",
-   "gap_days": 5,
+   "gap_days": 6,
    "allow": 14,
    "ok": true,
    "src": "공동 풀",
@@ -104,7 +108,7 @@
   },
   "bank": {
    "obs": "2026-11-25",
-   "gap_days": 14,
+   "gap_days": 15,
    "allow": 17,
    "ok": true,
    "src": "공동 풀",
@@ -113,7 +117,7 @@
   },
   "m2": {
    "obs": "2026-10-01",
-   "gap_days": 69,
+   "gap_days": 70,
    "allow": 100,
    "ok": true,
    "src": "공동 풀",
@@ -122,7 +126,7 @@
   },
   "margin": {
    "obs": "2026-10-31",
-   "gap_days": 39,
+   "gap_days": 40,
    "allow": 85,
    "ok": true,
    "src": "공동 풀 us_margin",

@@ -1,5 +1,5 @@
 {
- "at": "2026-12-11 06:35 KST",
+ "at": "2026-12-11 09:30 KST",
  "last_us_day": "2026-12-10",
  "late": [
   "pc"
@@ -78,21 +78,21 @@
    "why": null
   },
   "fed": {
-   "obs": "2026-12-02",
-   "gap_days": 8,
+   "obs": "2026-12-09",
+   "gap_days": 1,
    "allow": 9,
    "ok": true,
    "src": "공동 풀",
-   "pool_last": "2026-12-02",
+   "pool_last": "2026-12-09",
    "why": null
   },
   "nl": {
-   "obs": "2026-12-02",
-   "gap_days": 8,
+   "obs": "2026-12-09",
+   "gap_days": 1,
    "allow": 9,
    "ok": true,
    "src": "공동 풀",
-   "pool_last": "2026-12-02",
+   "pool_last": "2026-12-09",
    "why": null
   },
   "nfci": {

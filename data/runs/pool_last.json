@@ -1,5 +1,5 @@
 {
- "at": "2026-12-11 06:35 KST",
+ "at": "2026-12-11 09:30 KST",
  "hub": true,
  "series": {
   "_pool_only": [
@@ -30,15 +30,15 @@
   ],
   "WALCL": {
    "src": "공동 풀",
-   "last": "2026-12-02",
-   "pool_last": "2026-12-02",
-   "direct_last": "2026-12-02"
+   "last": "2026-12-09",
+   "pool_last": "2026-12-09",
+   "direct_last": "2026-12-09"
   },
   "WTREGEN": {
    "src": "공동 풀",
-   "last": "2026-12-02",
-   "pool_last": "2026-12-02",
-   "direct_last": "2026-12-02"
+   "last": "2026-12-09",
+   "pool_last": "2026-12-09",
+   "direct_last": "2026-12-09"
   },
   "RRPONTSYD": {
    "src": "공동 풀",
@@ -116,7 +116,7 @@
   "vixts": {
    "src": "공동 시세 풀 ^VIX÷^VIX3M",
    "last": "2026-12-10",
-   "value": 1.0194
+   "value": 1.0174
   }
  }
 }

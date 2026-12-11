@@ -1,5 +1,5 @@
 {
- "at": "2026-12-12 06:05 KST",
+ "at": "2026-12-12 06:25 KST",
  "last_us_day": "2026-12-11",
  "late": [
   "vixts",
@@ -107,11 +107,11 @@
    "why": null
   },
   "bank": {
-   "obs": "2026-11-25",
-   "gap_days": 16,
+   "obs": "2026-12-02",
+   "gap_days": 9,
    "allow": 17,
    "ok": true,
-   "src": "공동 풀",
+   "src": "FRED 직접(풀이 늦음)",
    "pool_last": "2026-11-25",
    "why": null
   },

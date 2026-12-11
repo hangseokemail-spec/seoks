@@ -369,6 +369,11 @@ def manual_series(manual, dates):
             if i.get("yoy") is not None:
                 yoy[me(i["month"])] = float(i["yoy"])
         out["margin"], obs["margin"] = asof(pd.Series(yoy).sort_index(), dates, 21, 120)
+        # 12/11 외부 검수(O-seoks-외부검수): 공개 지연 21일은 과거 점수의 미리보기 편향을 막는 가정이다. 마지막 날만은 '지금 이미 발표된 가장 최근 달'을 쓴다
+        # (FINRA가 11월 값을 낸 뒤에도 Flow 신용융자가 10월에 머물던 문제). 과거 줄은 그대로 — us10y·vixts 마지막 줄 보정과 같은 방식.
+        kmax = max(yoy)
+        if obs["margin"].iloc[-1] is pd.NaT or pd.isna(obs["margin"].iloc[-1]) or obs["margin"].iloc[-1] < kmax:
+            out["margin"].iloc[-1], obs["margin"].iloc[-1] = yoy[kmax], kmax
     else:
         out["margin"], obs["margin"] = pd.Series(np.nan, index=dates), pd.Series(pd.NaT, index=dates)
     return out, obs

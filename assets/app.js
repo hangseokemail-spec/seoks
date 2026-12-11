@@ -807,15 +807,19 @@
     const k2 = kind === "lq" && key === "hy" ? "lq_hy" : key === "y10" ? "us10y" : key;
     return S.latest.asof[k2] || null;
   }
-  // 12/11 석스님 "하이일드 스프레드 3.65면 과열이 아니라 위험해지는 거 아냐?": 점수는 수준(3~4% = 4점)만 보고 속도를 안 본다 —
-  // 3개월에 0.5%p 넘게 벌어지면 점수와 따로 경고 한 줄(점수 바꾸기는 시험 뒤 일요일 판단 — 허브 core/orders/sunday.md).
-  function hyWarn(kind, key, i) {
-    if (key !== "hy") return "";
-    const c = C(kind === "tc" ? "tc_hy" : "lq_hy"), v = c[i], v0 = c[i - 63]; if (v == null || v0 == null) return "";
-    const ch = (v - v0) * 100; if (ch < 50) return "";
-    const yr = c.slice(Math.max(0, i - 251), i + 1).filter((x) => x != null), top = yr.length > 200 && v >= Math.max(...yr) - 0.005;
-    return `<div class="hyw" style="margin-top:4px;font-size:12.5px;font-weight:800;color:#b42318">⚠ 3개월 +${Math.round(ch)}bp${top ? " · 1년 중 가장 넓음" : ""} — 빠르게 벌어지는 중(위험 신호)</div>`;
-  }
+  // 12/11 석스님 "하이일드 3.65면 과열이 아니라 위험해지는 거 아냐?" · 20:38 "다른 지표들과 판정이 매칭이 되는지 전체 다 확인하고 이상한 거 고쳐":
+  // 점수는 수준 구간만 본다 → 수준은 무난해도 방향·속도가 위험 쪽인 지표는 점수와 따로 빨간 줄로 알린다(점수 규칙 고치기는 시험 뒤 — 허브 B 일감 풍향계-판정-맞추기).
+  const WARN = {
+    hy: (kind, i) => { const c = C(kind === "tc" ? "tc_hy" : "lq_hy"), v = c[i], v0 = c[i - 63]; if (v == null || v0 == null) return "";
+      const ch = (v - v0) * 100; return ch >= 50 ? `3개월 +${Math.round(ch)}bp — 빠르게 벌어지는 중(돈줄이 조이는 신호)` : ""; },
+    vix: (kind, i) => { const v = C("tc_vix")[i]; return v != null && v >= 25 ? `${v.toFixed(1)} — 평소(17 안팎)보다 높다. 점수 '중립'이지만 겁이 커진 상태` : ""; },
+    vol: (kind, i) => { const v = C("lq_vol")[i], a = C("spx"), d1 = a[i] != null && a[i - 1] != null ? (a[i] / a[i - 1] - 1) * 100 : null;
+      return v != null && v >= 110 && d1 != null && d1 < -0.5 ? `지수가 ${d1.toFixed(1)}% 내린 날 거래량이 늘었다 — 돈이 들어온 게 아니라 파는 물량(분산)` : ""; },
+    margin: (kind, i) => { const c = C(kind === "tc" ? "tc_margin" : "lq_margin"), v = c[i], v0 = c[i - 63]; if (v == null || v0 == null) return "";
+      return v0 - v >= 10 ? `3개월 새 ${v0.toFixed(0)}% → ${v.toFixed(0)}% — 빚투 증가세가 빠르게 식는 중` : ""; },
+  };
+  function dirWarn(kind, key, i) { const f = WARN[key], t = f ? f(kind, i) : "";
+    return t ? `<div class="hyw" style="margin-top:4px;font-size:12.5px;font-weight:800;color:#b42318">⚠ ${t}</div>` : ""; }
   function tiles(kind, list, i) {
     const p = kind === "tc" ? "s_tc_" : "s_lq_", L = kind === "tc" ? M.TC_LABELS : M.LQ_LABELS, col = kind === "tc" ? (s) => TCC[s - 1] : (s) => LQC[s - 1];
     const j = i - 5;
@@ -824,7 +828,7 @@
       const arrow = s == null || s0 == null ? "" : s > s0 ? `<span class="up">▲${s - s0}</span>` : s < s0 ? `<span class="down">▼${s0 - s}</span>` : `<span class="flat">-</span>`;
       const ob = obsFor(kind, m.key, i), obTxt = ob && ob !== D()[i] ? `<span class="ob">${short(ob)} 기준</span>` : "";
       return `<div class="tile ${s == null ? "stale" : `band ${kind}${s}`}${kind === "tc" && s ? " hasface" : ""}" data-info="${kind}:${m.key}" data-db="${kind}_${m.key}">${kind === "tc" && s ? face(s, "ftile") : ""}<div class="n">${m.name}</div><div class="v num">${rawFmt(kind, m, i)}${obTxt}</div>
-        <div class="f">${s ? `<span class="pill ${kind}${s}">${s} ${L[s]}</span>` : pill(null)}<span>${kind === "lq" ? `<span class="w">${fmtW(wOf("lq", m.key, i))}% · </span>` : ""}1주 전 ${arrow || "—"}</span></div>${hyWarn(kind, m.key, i)}</div>`;
+        <div class="f">${s ? `<span class="pill ${kind}${s}">${s} ${L[s]}</span>` : pill(null)}<span>${kind === "lq" ? `<span class="w">${fmtW(wOf("lq", m.key, i))}% · </span>` : ""}1주 전 ${arrow || "—"}</span></div>${dirWarn(kind, m.key, i)}</div>`;
     }).join("");
   }
   function autoOpinion(kind, i) {
@@ -1144,7 +1148,7 @@
       const chg = d == null ? "—" : d === 0 ? "변화 없음" : `<span class="${d > 0 ? "up" : "down"}">${sgn(d, m.dec)}${m.unit}</span>`;
       return `<div class="tile lqcc ${r ? `band lq${r}` : "stale"}"><div class="lqh4 click" data-info="lq:${m.key}">${m.name} <span class="w">비중 ${fmtW(wOf("lq", m.key, i))}%</span></div>
         <div class="lqmean">${esc(m.desc || "")}</div>
-        <div class="lqnow"><span class="v num">${rawFmt("lq", m, i)}</span>${obTxt}${r ? `<span class="pill lq${r}">${r} ${M.LQ_LABELS[r]}</span>` : ""}<span class="lqchg">1주 전보다 ${chg}</span></div>
+        <div class="lqnow"><span class="v num">${rawFmt("lq", m, i)}</span>${obTxt}${r ? `<span class="pill lq${r}">${r} ${M.LQ_LABELS[r]}</span>` : ""}<span class="lqchg">1주 전보다 ${chg}</span></div>${dirWarn("lq", m.key, i)}
         <div class="lqch" data-col="lq_${m.key}" data-dec="${m.dec}" data-unit="${m.unit}" data-ref="${m.key}" data-nm="${esc(m.short || m.name)}"></div></div>`;
     };
     const cats = lqCats().map((c) => `<div class="catlb">${c}. ${M.LQ_CAT_EASY[c].name} — ${M.LQ_CATS[c]}</div><div class="grid lqcg">${M.lq.filter((m) => m.cat === c).map(card).join("")}</div>`).join("");
@@ -1355,7 +1359,7 @@
         const s = at((kind === "tc" ? "s_tc_" : "s_lq_") + key, i), L = kind === "tc" ? M.TC_LABELS : M.LQ_LABELS, col = kind === "tc" ? TCC : LQC;
         const obs = obsFor(kind, key, i);
         h = `<h2>${m.name}</h2><div class="sub">${kind === "tc" ? "트렌드캐치" : "유동성 · " + M.LQ_CAT_EASY[m.cat].name + " · 가중치 " + fmtW(wOf("lq", m.key, i)) + "%"}</div>
-          <div class="cur"><span class="v num">${rawFmt(kind, m, i)}</span>${s ? `<span class="pill ${kind}${s}">${s}점 · ${L[s]}</span>` : pill(null)}<span class="muted">${short(d)} 기준${obs ? ` · 관측일 ${obs}` : ""}</span></div>${hyWarn(kind, key, i)}${key === "hy" ? `<p class="muted" style="margin-top:6px">점수는 수준만 본다 — 3~4%는 지난 20년 평균(약 5%)보다 낮아 '${L[4]}' 쪽으로 매겨지지만, 빠르게 벌어지는 속도는 점수에 안 들어간다. 3개월에 0.5%p 넘게 벌어지면 위 빨간 줄로 따로 알린다.</p>` : ""}
+          <div class="cur"><span class="v num">${rawFmt(kind, m, i)}</span>${s ? `<span class="pill ${kind}${s}">${s}점 · ${L[s]}</span>` : pill(null)}<span class="muted">${short(d)} 기준${obs ? ` · 관측일 ${obs}` : ""}</span></div>${dirWarn(kind, key, i)}${key === "hy" ? `<p class="muted" style="margin-top:6px">점수는 수준만 본다 — 3~4%는 지난 20년 평균(약 5%)보다 낮아 '${L[4]}' 쪽으로 매겨지지만, 빠르게 벌어지는 속도는 점수에 안 들어간다. 3개월에 0.5%p 넘게 벌어지면 위 빨간 줄로 따로 알린다.</p>` : ""}
           <h4>무엇인가요</h4><p>${m.desc}</p><h4>계산 방법</h4><p>${m.formula}</p>
           <h4>점수 구간</h4><table>${m.bins.map(([r, sc]) => `<tr class="${sc === s ? "hit" : ""}"><td>${r}</td><td style="text-align:right">${sc == null ? "" : sc + "점 · " + L[sc]}</td></tr>`).join("")}</table>
           ${m.evidence ? `<div class="ev">${m.evidence}</div>` : ""}

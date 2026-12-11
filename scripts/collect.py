@@ -154,7 +154,26 @@ VIX_INFO = {}   # 숫자판 표시용: 마지막 날 VIX가 최종값(16:15 ET �
 
 def vix_finalize(s):
     """네이버 VIX 마지막 값이 마감 직후 값(12/1: 21.82, 최종 21.96)일 수 있다 — 야후 ^VIX가 그 날짜 최종값(regularMarketTime ≥ 16:14 ET)이면 그 값으로.
-    지난 날짜는 야후 일봉 종가와 0.3% 넘게 다를 때만 바꾼다."""
+    지난 날짜는 야후 일봉 종가와 0.3% 넘게 다를 때만 바꾼다.
+    12/12 석스님 "VIX 받아오는 곳 통일": 허브 VIX 한 원천(core/series/vix.json — 정산값·CBOE 공식)이 먼저다.
+    그 카드에 마지막 날이 있으면 그 값들로 맞추고 끝, 없을 때(정산 전)만 아래 옛 길."""
+    try:
+        import flowpool as _FP
+        one, one_src = _FP.vix_one()
+    except Exception as ex:  # noqa: BLE001
+        one, one_src = {}, None
+        print(f"  VIX 한 원천 못 읽음(옛 길): {ex}")
+    if one:
+        s = s.copy()
+        for d in s.index[-10:]:
+            w = one.get(f"{d:%Y-%m-%d}")
+            if w is not None and abs(w - float(s[d])) > 0.005:
+                print(f"  VIX {d:%Y-%m-%d} 네이버 {s[d]} → 한 원천 {w}")
+                s.loc[d] = w
+        last = s.index[-1]
+        if f"{last:%Y-%m-%d}" in one:
+            VIX_INFO.update({"final": True, "src": one_src, "market_time": None})
+            return s
     try:
         y, meta = yahoo_daily("^VIX")
     except Exception as ex:  # noqa: BLE001

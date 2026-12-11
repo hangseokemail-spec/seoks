@@ -807,6 +807,15 @@
     const k2 = kind === "lq" && key === "hy" ? "lq_hy" : key === "y10" ? "us10y" : key;
     return S.latest.asof[k2] || null;
   }
+  // 12/11 석스님 "하이일드 스프레드 3.65면 과열이 아니라 위험해지는 거 아냐?": 점수는 수준(3~4% = 4점)만 보고 속도를 안 본다 —
+  // 3개월에 0.5%p 넘게 벌어지면 점수와 따로 경고 한 줄(점수 바꾸기는 시험 뒤 일요일 판단 — 허브 core/orders/sunday.md).
+  function hyWarn(kind, key, i) {
+    if (key !== "hy") return "";
+    const c = C(kind === "tc" ? "tc_hy" : "lq_hy"), v = c[i], v0 = c[i - 63]; if (v == null || v0 == null) return "";
+    const ch = (v - v0) * 100; if (ch < 50) return "";
+    const yr = c.slice(Math.max(0, i - 251), i + 1).filter((x) => x != null), top = yr.length > 200 && v >= Math.max(...yr) - 0.005;
+    return `<div class="hyw" style="margin-top:4px;font-size:12.5px;font-weight:800;color:#b42318">⚠ 3개월 +${Math.round(ch)}bp${top ? " · 1년 중 가장 넓음" : ""} — 빠르게 벌어지는 중(위험 신호)</div>`;
+  }
   function tiles(kind, list, i) {
     const p = kind === "tc" ? "s_tc_" : "s_lq_", L = kind === "tc" ? M.TC_LABELS : M.LQ_LABELS, col = kind === "tc" ? (s) => TCC[s - 1] : (s) => LQC[s - 1];
     const j = i - 5;
@@ -815,7 +824,7 @@
       const arrow = s == null || s0 == null ? "" : s > s0 ? `<span class="up">▲${s - s0}</span>` : s < s0 ? `<span class="down">▼${s0 - s}</span>` : `<span class="flat">-</span>`;
       const ob = obsFor(kind, m.key, i), obTxt = ob && ob !== D()[i] ? `<span class="ob">${short(ob)} 기준</span>` : "";
       return `<div class="tile ${s == null ? "stale" : `band ${kind}${s}`}${kind === "tc" && s ? " hasface" : ""}" data-info="${kind}:${m.key}" data-db="${kind}_${m.key}">${kind === "tc" && s ? face(s, "ftile") : ""}<div class="n">${m.name}</div><div class="v num">${rawFmt(kind, m, i)}${obTxt}</div>
-        <div class="f">${s ? `<span class="pill ${kind}${s}">${s} ${L[s]}</span>` : pill(null)}<span>${kind === "lq" ? `<span class="w">${fmtW(wOf("lq", m.key, i))}% · </span>` : ""}1주 전 ${arrow || "—"}</span></div></div>`;
+        <div class="f">${s ? `<span class="pill ${kind}${s}">${s} ${L[s]}</span>` : pill(null)}<span>${kind === "lq" ? `<span class="w">${fmtW(wOf("lq", m.key, i))}% · </span>` : ""}1주 전 ${arrow || "—"}</span></div>${hyWarn(kind, m.key, i)}</div>`;
     }).join("");
   }
   function autoOpinion(kind, i) {
@@ -1346,7 +1355,7 @@
         const s = at((kind === "tc" ? "s_tc_" : "s_lq_") + key, i), L = kind === "tc" ? M.TC_LABELS : M.LQ_LABELS, col = kind === "tc" ? TCC : LQC;
         const obs = obsFor(kind, key, i);
         h = `<h2>${m.name}</h2><div class="sub">${kind === "tc" ? "트렌드캐치" : "유동성 · " + M.LQ_CAT_EASY[m.cat].name + " · 가중치 " + fmtW(wOf("lq", m.key, i)) + "%"}</div>
-          <div class="cur"><span class="v num">${rawFmt(kind, m, i)}</span>${s ? `<span class="pill ${kind}${s}">${s}점 · ${L[s]}</span>` : pill(null)}<span class="muted">${short(d)} 기준${obs ? ` · 관측일 ${obs}` : ""}</span></div>
+          <div class="cur"><span class="v num">${rawFmt(kind, m, i)}</span>${s ? `<span class="pill ${kind}${s}">${s}점 · ${L[s]}</span>` : pill(null)}<span class="muted">${short(d)} 기준${obs ? ` · 관측일 ${obs}` : ""}</span></div>${hyWarn(kind, key, i)}${key === "hy" ? `<p class="muted" style="margin-top:6px">점수는 수준만 본다 — 3~4%는 지난 20년 평균(약 5%)보다 낮아 '${L[4]}' 쪽으로 매겨지지만, 빠르게 벌어지는 속도는 점수에 안 들어간다. 3개월에 0.5%p 넘게 벌어지면 위 빨간 줄로 따로 알린다.</p>` : ""}
           <h4>무엇인가요</h4><p>${m.desc}</p><h4>계산 방법</h4><p>${m.formula}</p>
           <h4>점수 구간</h4><table>${m.bins.map(([r, sc]) => `<tr class="${sc === s ? "hit" : ""}"><td>${r}</td><td style="text-align:right">${sc == null ? "" : sc + "점 · " + L[sc]}</td></tr>`).join("")}</table>
           ${m.evidence ? `<div class="ev">${m.evidence}</div>` : ""}

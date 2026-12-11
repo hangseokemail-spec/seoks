@@ -1,5 +1,5 @@
 {
- "started": "2026-12-11 09:30:15 KST",
+ "started": "2026-12-11 18:10:57 KST",
  "args": [
   "--no-board"
  ],
@@ -21,7 +21,7 @@
   "retail": "ok",
   "payems": "ok",
   "wei": "ok",
-  "stlfsi": "실패",
+  "stlfsi": "ok",
   "realy": "ok",
   "igs": "ok",
   "umcsent": "ok",
@@ -30,7 +30,7 @@
   "a50": "ok",
   "krw": "ok",
   "permit": "ok",
-  "fsi_tc": "실패",
+  "fsi_tc": "ok",
   "btc": "ok",
   "oil": "ok",
   "gvz": "ok",
@@ -46,8 +46,8 @@
   "  유동성 2판 관측일: BAA10Y 12/09, NFCI 12/04, DTWEXBGS 12/04, DGS2 12/09, DGS10 12/09, WALCL 12/09, WTREGEN 12/09, RRPONTSYD 12/10",
   "[3/4] 지수 상관 계산",
   "풍향계 {\"date\": \"2026-12-10\", \"wind\": 41.5, \"zone\": \"역풍\"}",
-  "{\"차트DB_새값\": {\"vix\": 1, \"dxy\": 1, \"tc_vix\": 1, \"lq_fed\": 1, \"lq_nl\": 1, \"lq_dxy\": 1, \"lq_vol\": 1, \"tc_vixts\": 1}}",
+  "{\"차트DB_새값\": {\"lq_vol\": 1}}",
   "{\"date\": \"2026-12-10\", \"tc\": 3.1, \"tc_n\": 10, \"lq\": 2.3, \"lq_w\": 100.0, \"board\": false}"
  ],
- "finished": "2026-12-11 09:30:43 KST"
+ "finished": "2026-12-11 18:11:25 KST"
 }

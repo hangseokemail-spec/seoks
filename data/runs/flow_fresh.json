@@ -1,9 +1,8 @@
 {
- "at": "2026-12-12 06:25 KST",
+ "at": "2026-12-12 06:27 KST",
  "last_us_day": "2026-12-11",
  "late": [
   "vixts",
-  "fg",
   "pc"
  ],
  "rows": {
@@ -53,13 +52,13 @@
    "why": "원천 문제(풀·원천 모두 멈춤)"
   },
   "fg": {
-   "obs": "2026-12-10",
-   "gap_days": 1,
+   "obs": "2026-12-11",
+   "gap_days": 0,
    "allow": 0,
-   "ok": false,
+   "ok": true,
    "src": "fg_auto·손 입력(풀 없음)",
    "pool_last": null,
-   "why": "원천 문제(풀·원천 모두 멈춤)"
+   "why": null
   },
   "pc": {
    "obs": "2026-12-10",

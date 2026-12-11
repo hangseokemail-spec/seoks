@@ -383,3 +383,32 @@ def fresh(obs, last):
     with open(p, "w", encoding="utf-8") as f:
         json.dump(out, f, ensure_ascii=False, indent=1)
     return out
+
+
+def vix_one():
+    """12/12 VIX 한 원천(허브 core/data/VIX.md): 허브 통합 자료실 카드 core/series/vix.json(16:15 ET 정산값·CBOE 공식)
+    → ({'YYYY-MM-DD': 종가}, 원천 글) 또는 ({}, None). 카드가 묵었으면 허브 prices.get_daily(정산 기준 같음)로 마지막 날만 보탠다."""
+    card = None
+    h = hub()
+    try:
+        if h:
+            card = json.load(open(os.path.join(h, "core", "series", "vix.json"), encoding="utf-8"))
+        else:
+            card = json.loads(urllib.request.urlopen(RAW + "core/series/vix.json", timeout=20).read().decode("utf-8"))
+    except Exception as ex:  # noqa: BLE001
+        LOG.setdefault("_err", []).append(f"vix.json 읽기 실패: {ex}")
+    out = {r[0]: float(r[1]) for r in (card or {}).get("hist", [])}
+    src = "허브 VIX 한 원천(" + ((card or {}).get("last") or {}).get("src", "") + ")" if out else None
+    P = _mod("prices")
+    if P:
+        try:
+            exp = P.expected_date("^VIX").isoformat()
+            if not out or max(out) < exp:
+                b = P.get_daily(["^VIX"], since=exp, app="seoks", allow_fetch=True).get("^VIX") or []
+                for x in b:
+                    if isinstance(x.get("close"), (int, float)) and x["date"] not in out:
+                        out[x["date"]] = round(float(x["close"]), 2)
+                        src = src or "허브 공동 시세 풀(정산 뒤 값)"
+        except Exception as ex:  # noqa: BLE001
+            LOG.setdefault("_err", []).append(f"VIX 풀 읽기 실패: {ex}")
+    return out, src

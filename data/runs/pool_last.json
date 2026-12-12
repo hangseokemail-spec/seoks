@@ -1,5 +1,5 @@
 {
- "at": "2026-12-12 06:27 KST",
+ "at": "2026-12-12 13:41 KST",
  "hub": true,
  "series": {
   "_direct": [
@@ -34,9 +34,9 @@
    "direct_last": "2026-12-09"
   },
   "RRPONTSYD": {
-   "src": "FRED 직접(풀이 늦음)",
+   "src": "공동 풀",
    "last": "2026-12-11",
-   "pool_last": "2026-12-10",
+   "pool_last": "2026-12-11",
    "direct_last": "2026-12-11"
   },
   "M2SL": {
@@ -46,21 +46,21 @@
    "direct_last": "2026-10-01"
   },
   "EFFR": {
-   "src": "FRED 직접(풀이 늦음)",
+   "src": "공동 풀",
    "last": "2026-12-10",
-   "pool_last": "2026-12-09",
+   "pool_last": "2026-12-10",
    "direct_last": "2026-12-10"
   },
   "BAMLH0A0HYM2": {
-   "src": "FRED 직접(풀이 늦음)",
+   "src": "공동 풀",
    "last": "2026-12-10",
-   "pool_last": "2026-12-09",
+   "pool_last": "2026-12-10",
    "direct_last": "2026-12-10"
   },
   "TOTBKCR": {
-   "src": "FRED 직접(풀이 늦음)",
+   "src": "공동 풀",
    "last": "2026-12-02",
-   "pool_last": "2026-11-25",
+   "pool_last": "2026-12-02",
    "direct_last": "2026-12-02"
   },
   "NFCI": {
@@ -71,15 +71,19 @@
   },
   "DGS10": {
    "src": "공동 풀",
+   "last": "2026-12-11",
+   "pool_last": "2026-12-11",
+   "direct_last": "2026-12-10"
+  },
+  "VIXCLS": {
+   "src": "공동 풀",
    "last": "2026-12-10",
    "pool_last": "2026-12-10",
    "direct_last": "2026-12-10"
   },
-  "VIXCLS": {
-   "src": "FRED 직접(풀이 늦음)",
-   "last": "2026-12-10",
-   "pool_last": "2026-12-09",
-   "direct_last": "2026-12-10"
+  "us10y_last": {
+   "src": "FRED DGS10",
+   "last": "2026-12-11"
   },
   "pc": {
    "src": "공동 풀 us_cboe",
@@ -103,7 +107,9 @@
    "last": "2026-12-11"
   },
   "vixts": {
-   "src": "FRED(풀에 그날 값 없음)"
+   "src": "공동 시세 풀 ^VIX÷^VIX3M",
+   "last": "2026-12-11",
+   "value": 0.96
   }
  }
 }

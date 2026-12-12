@@ -1,12 +1,20 @@
 {
- "at": "2026-12-12 06:27 KST",
+ "at": "2026-12-12 13:41 KST",
  "last_us_day": "2026-12-11",
  "late": [
-  "vixts",
   "pc"
  ],
  "rows": {
   "us10y": {
+   "obs": "2026-12-11",
+   "gap_days": 0,
+   "allow": 1,
+   "ok": true,
+   "src": "공동 풀",
+   "pool_last": "2026-12-11",
+   "why": null
+  },
+  "hy": {
    "obs": "2026-12-10",
    "gap_days": 1,
    "allow": 1,
@@ -15,22 +23,13 @@
    "pool_last": "2026-12-10",
    "why": null
   },
-  "hy": {
-   "obs": "2026-12-10",
-   "gap_days": 1,
-   "allow": 1,
-   "ok": true,
-   "src": "FRED 직접(풀이 늦음)",
-   "pool_last": "2026-12-09",
-   "why": null
-  },
   "lq_hy": {
    "obs": "2026-12-10",
    "gap_days": 1,
    "allow": 1,
    "ok": true,
-   "src": "FRED 직접(풀이 늦음)",
-   "pool_last": "2026-12-09",
+   "src": "공동 풀",
+   "pool_last": "2026-12-10",
    "why": null
   },
   "effr": {
@@ -38,18 +37,18 @@
    "gap_days": 1,
    "allow": 1,
    "ok": true,
-   "src": "FRED 직접(풀이 늦음)",
-   "pool_last": "2026-12-09",
+   "src": "공동 풀",
+   "pool_last": "2026-12-10",
    "why": null
   },
   "vixts": {
-   "obs": "2026-12-10",
-   "gap_days": 1,
+   "obs": "2026-12-11",
+   "gap_days": 0,
    "allow": 0,
-   "ok": false,
-   "src": "FRED(풀에 그날 값 없음)",
-   "pool_last": null,
-   "why": "원천 문제(풀·원천 모두 멈춤)"
+   "ok": true,
+   "src": "공동 시세 풀 ^VIX÷^VIX3M",
+   "pool_last": "2026-12-11",
+   "why": null
   },
   "fg": {
    "obs": "2026-12-11",
@@ -110,8 +109,8 @@
    "gap_days": 9,
    "allow": 17,
    "ok": true,
-   "src": "FRED 직접(풀이 늦음)",
-   "pool_last": "2026-11-25",
+   "src": "공동 풀",
+   "pool_last": "2026-12-02",
    "why": null
   },
   "m2": {

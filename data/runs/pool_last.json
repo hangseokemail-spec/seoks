@@ -1,28 +1,21 @@
 {
- "at": "2026-12-14 22:54 KST",
+ "at": "2026-12-15 06:05 KST",
  "hub": true,
  "series": {
-  "_pool_only": [
+  "_direct": [
    "WALCL",
    "WTREGEN",
    "RRPONTSYD",
    "M2SL",
    "EFFR",
+   "BAMLH0A0HYM2",
    "TOTBKCR",
    "NFCI",
    "DGS10",
-   "VIXCLS"
-  ],
-  "_direct": [
-   "BAMLH0A0HYM2",
+   "VIXCLS",
    "BAA10Y",
-   "NFCI",
    "DTWEXBGS",
    "DGS2",
-   "DGS10",
-   "WALCL",
-   "WTREGEN",
-   "RRPONTSYD",
    "IOER",
    "IORB",
    "SOFR",
@@ -42,9 +35,9 @@
   },
   "RRPONTSYD": {
    "src": "공동 풀",
-   "last": "2026-12-11",
-   "pool_last": "2026-12-11",
-   "direct_last": "2026-12-11"
+   "last": "2026-12-14",
+   "pool_last": "2026-12-14",
+   "direct_last": "2026-12-14"
   },
   "M2SL": {
    "src": "공동 풀",
@@ -54,15 +47,15 @@
   },
   "EFFR": {
    "src": "공동 풀",
-   "last": "2026-12-10",
-   "pool_last": "2026-12-10",
-   "direct_last": "2026-12-10"
+   "last": "2026-12-11",
+   "pool_last": "2026-12-11",
+   "direct_last": "2026-12-11"
   },
   "BAMLH0A0HYM2": {
    "src": "공동 풀",
-   "last": "2026-12-10",
-   "pool_last": "2026-12-10",
-   "direct_last": "2026-12-10"
+   "last": "2026-12-11",
+   "pool_last": "2026-12-11",
+   "direct_last": "2026-12-11"
   },
   "TOTBKCR": {
    "src": "공동 풀",
@@ -78,19 +71,19 @@
   },
   "DGS10": {
    "src": "공동 풀",
+   "last": "2026-12-14",
+   "pool_last": "2026-12-14",
+   "direct_last": "2026-12-10"
+  },
+  "VIXCLS": {
+   "src": "공동 풀",
    "last": "2026-12-11",
    "pool_last": "2026-12-11",
    "direct_last": "2026-12-11"
   },
-  "VIXCLS": {
-   "src": "공동 풀",
-   "last": "2026-12-10",
-   "pool_last": "2026-12-10",
-   "direct_last": "2026-12-10"
-  },
   "us10y_last": {
    "src": "FRED DGS10",
-   "last": "2026-12-11"
+   "last": "2026-12-14"
   },
   "pc": {
    "src": "공동 풀 us_cboe",
@@ -103,6 +96,8 @@
   },
   "_warn": [
    "fg 2026-11-24: 손 17 ≠ 풀 15.0(손 입력 그대로)",
+   "fg 2026-11-25: 손 16 ≠ 풀 15.0(손 입력 그대로)",
+   "fg 2026-11-24: 손 17 ≠ 풀 15.0(손 입력 그대로)",
    "fg 2026-11-25: 손 16 ≠ 풀 15.0(손 입력 그대로)"
   ],
   "aaii": {
@@ -114,9 +109,7 @@
    "last": "2026-12-11"
   },
   "vixts": {
-   "src": "공동 시세 풀 ^VIX÷^VIX3M",
-   "last": "2026-12-11",
-   "value": 0.96
+   "src": "FRED(풀에 그날 값 없음)"
   }
  }
 }

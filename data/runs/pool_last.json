@@ -1,28 +1,21 @@
 {
- "at": "2026-12-15 12:59 KST",
+ "at": "2026-12-15 13:41 KST",
  "hub": true,
  "series": {
-  "_pool_only": [
+  "_direct": [
    "WALCL",
    "WTREGEN",
    "RRPONTSYD",
    "M2SL",
    "EFFR",
+   "BAMLH0A0HYM2",
    "TOTBKCR",
    "NFCI",
    "DGS10",
-   "VIXCLS"
-  ],
-  "_direct": [
-   "BAMLH0A0HYM2",
+   "VIXCLS",
    "BAA10Y",
-   "NFCI",
    "DTWEXBGS",
    "DGS2",
-   "DGS10",
-   "WALCL",
-   "WTREGEN",
-   "RRPONTSYD",
    "IOER",
    "IORB",
    "SOFR",
@@ -80,7 +73,7 @@
    "src": "공동 풀",
    "last": "2026-12-14",
    "pool_last": "2026-12-14",
-   "direct_last": "2026-12-14"
+   "direct_last": "2026-12-11"
   },
   "VIXCLS": {
    "src": "공동 풀",
@@ -94,7 +87,7 @@
   },
   "pc": {
    "src": "공동 풀 us_cboe",
-   "last": "2026-12-11",
+   "last": "2026-12-14",
    "manual_last": "2026-11-23"
   },
   "margin": {

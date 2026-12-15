@@ -415,6 +415,18 @@
   "url": "https://finviz.com/news/413950/waters-corporation-nyse-wat-reports-third-quarter-2026-financial-results",
   "checked": "2026-12-02"
  },
+ "WELL": {
+  "period": "2026년 3분기(9월 마감)",
+  "date": "2026-10-26",
+  "facts": [
+   "정규화 FFO는 주당 1.67달러로 전년 대비 24.6% 늘었다.",
+   "총수익은 약 37.2억 달러로 전년 같은 분기(약 26.9억 달러)보다 약 38% 늘었고, 전체 동일점포 NOI는 15.8%(시니어 주거 운영 부문 21.0%) 증가했다.",
+   "2026년 연간 정규화 FFO 전망을 주당 6.36~6.44달러에서 6.47~6.53달러로 올렸다."
+  ],
+  "src": "Welltower 보도자료(PR Newswire, Morningstar 게재)",
+  "url": "https://www.morningstar.com/news/pr-newswire/20261026cl81246/welltower-reports-third-quarter-2026-results",
+  "checked": "2026-12-15"
+ },
  "WM": {
   "period": "3분기",
   "date": null,

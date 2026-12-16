@@ -1,19 +1,18 @@
 {
- "at": "2026-12-17 06:05 KST",
+ "at": "2026-12-17 06:15 KST",
  "last_us_day": "2026-12-16",
  "late": [
   "vixts",
-  "fg",
   "pc"
  ],
  "rows": {
   "us10y": {
-   "obs": "2026-12-15",
-   "gap_days": 1,
+   "obs": "2026-12-16",
+   "gap_days": 0,
    "allow": 1,
    "ok": true,
    "src": "공동 풀",
-   "pool_last": "2026-12-15",
+   "pool_last": "2026-12-16",
    "why": null
   },
   "hy": {
@@ -39,8 +38,8 @@
    "gap_days": 1,
    "allow": 1,
    "ok": true,
-   "src": "FRED 직접(풀이 늦음)",
-   "pool_last": "2026-12-14",
+   "src": "공동 풀",
+   "pool_last": "2026-12-15",
    "why": null
   },
   "vixts": {
@@ -53,13 +52,13 @@
    "why": "원천 문제(풀·원천 모두 멈춤)"
   },
   "fg": {
-   "obs": "2026-12-15",
-   "gap_days": 1,
+   "obs": "2026-12-16",
+   "gap_days": 0,
    "allow": 0,
-   "ok": false,
+   "ok": true,
    "src": "fg_auto·손 입력(풀 없음)",
    "pool_last": null,
-   "why": "원천 문제(풀·원천 모두 멈춤)"
+   "why": null
   },
   "pc": {
    "obs": "2026-12-15",
@@ -102,8 +101,8 @@
    "gap_days": 5,
    "allow": 14,
    "ok": true,
-   "src": "FRED 직접(풀이 늦음)",
-   "pool_last": "2026-12-04",
+   "src": "공동 풀",
+   "pool_last": "2026-12-11",
    "why": null
   },
   "bank": {

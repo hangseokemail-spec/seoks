@@ -1,21 +1,28 @@
 {
- "at": "2026-12-16 06:25 KST",
+ "at": "2026-12-16 09:46 KST",
  "hub": true,
  "series": {
-  "_direct": [
+  "_pool_only": [
    "WALCL",
    "WTREGEN",
    "RRPONTSYD",
    "M2SL",
    "EFFR",
-   "BAMLH0A0HYM2",
    "TOTBKCR",
    "NFCI",
    "DGS10",
-   "VIXCLS",
+   "VIXCLS"
+  ],
+  "_direct": [
+   "BAMLH0A0HYM2",
    "BAA10Y",
+   "NFCI",
    "DTWEXBGS",
    "DGS2",
+   "DGS10",
+   "WALCL",
+   "WTREGEN",
+   "RRPONTSYD",
    "IOER",
    "IORB",
    "SOFR",
@@ -34,9 +41,9 @@
    "direct_last": "2026-12-09"
   },
   "RRPONTSYD": {
-   "src": "FRED 직접(풀이 늦음)",
+   "src": "공동 풀",
    "last": "2026-12-15",
-   "pool_last": "2026-12-14",
+   "pool_last": "2026-12-15",
    "direct_last": "2026-12-15"
   },
   "M2SL": {
@@ -46,15 +53,15 @@
    "direct_last": "2026-10-01"
   },
   "EFFR": {
-   "src": "FRED 직접(풀이 늦음)",
+   "src": "공동 풀",
    "last": "2026-12-14",
-   "pool_last": "2026-12-11",
+   "pool_last": "2026-12-14",
    "direct_last": "2026-12-14"
   },
   "BAMLH0A0HYM2": {
-   "src": "FRED 직접(풀이 늦음)",
+   "src": "공동 풀",
    "last": "2026-12-14",
-   "pool_last": "2026-12-11",
+   "pool_last": "2026-12-14",
    "direct_last": "2026-12-14"
   },
   "TOTBKCR": {
@@ -73,12 +80,12 @@
    "src": "공동 풀",
    "last": "2026-12-15",
    "pool_last": "2026-12-15",
-   "direct_last": "2026-12-14"
+   "direct_last": "2026-12-15"
   },
   "VIXCLS": {
-   "src": "FRED 직접(풀이 늦음)",
+   "src": "공동 풀",
    "last": "2026-12-14",
-   "pool_last": "2026-12-11",
+   "pool_last": "2026-12-14",
    "direct_last": "2026-12-14"
   },
   "us10y_last": {
@@ -96,8 +103,6 @@
   },
   "_warn": [
    "fg 2026-11-24: 손 17 ≠ 풀 15.0(손 입력 그대로)",
-   "fg 2026-11-25: 손 16 ≠ 풀 15.0(손 입력 그대로)",
-   "fg 2026-11-24: 손 17 ≠ 풀 15.0(손 입력 그대로)",
    "fg 2026-11-25: 손 16 ≠ 풀 15.0(손 입력 그대로)"
   ],
   "aaii": {
@@ -111,7 +116,7 @@
   "vixts": {
    "src": "공동 시세 풀 ^VIX÷^VIX3M",
    "last": "2026-12-15",
-   "value": 0.9837
+   "value": 0.9834
   }
  }
 }

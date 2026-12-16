@@ -1,5 +1,5 @@
 {
- "at": "2026-12-16 06:25 KST",
+ "at": "2026-12-16 09:46 KST",
  "last_us_day": "2026-12-15",
  "late": [
   "pc"
@@ -19,8 +19,8 @@
    "gap_days": 1,
    "allow": 1,
    "ok": true,
-   "src": "FRED 직접(풀이 늦음)",
-   "pool_last": "2026-12-11",
+   "src": "공동 풀",
+   "pool_last": "2026-12-14",
    "why": null
   },
   "lq_hy": {
@@ -28,8 +28,8 @@
    "gap_days": 1,
    "allow": 1,
    "ok": true,
-   "src": "FRED 직접(풀이 늦음)",
-   "pool_last": "2026-12-11",
+   "src": "공동 풀",
+   "pool_last": "2026-12-14",
    "why": null
   },
   "effr": {
@@ -37,8 +37,8 @@
    "gap_days": 1,
    "allow": 1,
    "ok": true,
-   "src": "FRED 직접(풀이 늦음)",
-   "pool_last": "2026-12-11",
+   "src": "공동 풀",
+   "pool_last": "2026-12-14",
    "why": null
   },
   "vixts": {

@@ -1,28 +1,21 @@
 {
- "at": "2026-12-17 22:41 KST",
+ "at": "2026-12-18 06:02 KST",
  "hub": true,
  "series": {
-  "_pool_only": [
+  "_direct": [
    "WALCL",
    "WTREGEN",
    "RRPONTSYD",
    "M2SL",
    "EFFR",
+   "BAMLH0A0HYM2",
    "TOTBKCR",
    "NFCI",
    "DGS10",
-   "VIXCLS"
-  ],
-  "_direct": [
-   "BAMLH0A0HYM2",
+   "VIXCLS",
    "BAA10Y",
-   "NFCI",
    "DTWEXBGS",
    "DGS2",
-   "DGS10",
-   "WALCL",
-   "WTREGEN",
-   "RRPONTSYD",
    "IOER",
    "IORB",
    "SOFR",
@@ -41,10 +34,10 @@
    "direct_last": "2026-12-09"
   },
   "RRPONTSYD": {
-   "src": "공동 풀",
-   "last": "2026-12-16",
+   "src": "FRED 직접(풀이 늦음)",
+   "last": "2026-12-17",
    "pool_last": "2026-12-16",
-   "direct_last": "2026-12-16"
+   "direct_last": "2026-12-17"
   },
   "M2SL": {
    "src": "공동 풀",
@@ -53,16 +46,16 @@
    "direct_last": "2026-10-01"
   },
   "EFFR": {
-   "src": "공동 풀",
-   "last": "2026-12-15",
+   "src": "FRED 직접(풀이 늦음)",
+   "last": "2026-12-16",
    "pool_last": "2026-12-15",
-   "direct_last": "2026-12-15"
+   "direct_last": "2026-12-16"
   },
   "BAMLH0A0HYM2": {
-   "src": "공동 풀",
-   "last": "2026-12-15",
+   "src": "FRED 직접(풀이 늦음)",
+   "last": "2026-12-16",
    "pool_last": "2026-12-15",
-   "direct_last": "2026-12-15"
+   "direct_last": "2026-12-16"
   },
   "TOTBKCR": {
    "src": "공동 풀",
@@ -80,17 +73,13 @@
    "src": "공동 풀",
    "last": "2026-12-16",
    "pool_last": "2026-12-16",
-   "direct_last": "2026-12-16"
-  },
-  "VIXCLS": {
-   "src": "공동 풀",
-   "last": "2026-12-15",
-   "pool_last": "2026-12-15",
    "direct_last": "2026-12-15"
   },
-  "us10y_last": {
-   "src": "FRED DGS10",
-   "last": "2026-12-16"
+  "VIXCLS": {
+   "src": "FRED 직접(풀이 늦음)",
+   "last": "2026-12-16",
+   "pool_last": "2026-12-15",
+   "direct_last": "2026-12-16"
   },
   "pc": {
    "src": "공동 풀 us_cboe",
@@ -107,16 +96,14 @@
   ],
   "aaii": {
    "src": "손 입력(풀 없음)",
-   "last": "2026-12-10"
+   "last": "2026-12-17"
   },
   "fg": {
    "src": "fg_auto·손 입력(풀 없음)",
    "last": "2026-12-16"
   },
   "vixts": {
-   "src": "공동 시세 풀 ^VIX÷^VIX3M",
-   "last": "2026-12-16",
-   "value": 0.9698
+   "src": "FRED(풀에 그날 값 없음)"
   }
  }
 }

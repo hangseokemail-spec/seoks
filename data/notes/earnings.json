@@ -43,6 +43,18 @@
   "url": "https://www.sec.gov/Archives/edgar/data/0000318154/000031815426000153/amgn-20260930earningsrelea.htm",
   "checked": "2026-12-02"
  },
+ "ANET": {
+  "period": "2026년 3분기(9월 마감)",
+  "date": "2026-11-03",
+  "facts": [
+   "3Q 매출 $36.58억 (+58.5%)",
+   "희석 EPS GAAP $1.22·비GAAP $1.20 (전년 GAAP $0.67·비GAAP $0.77)",
+   "4Q 전망 매출 $39~40억, 비GAAP 영업이익률 48~49%, 비GAAP EPS $1.26~1.30"
+  ],
+  "src": "회사 3Q 실적 발표 (11/3, SEC 8-K 첨부 99.1)",
+  "url": "https://www.sec.gov/Archives/edgar/data/0001596532/000159653226000252/ex991q326-earningsrelease.htm",
+  "checked": "2026-12-17"
+ },
  "AVGO": {
   "period": "회계 2026년 4분기(11/1 마감)",
   "date": "2026-12-09",
@@ -263,6 +275,18 @@
   "src": "회사 3Q 실적 발표 (10/29)",
   "url": "https://s25.q4cdn.com/479285134/files/content_files/3Q26-Mastercard-Earnings-Release.pdf",
   "checked": "2026-12-07"
+ },
+ "MRNA": {
+  "period": "2026년 3분기(9월 마감)",
+  "date": "2026-11-06",
+  "facts": [
+   "3Q 매출 $13.13억 (+29%, 전년 $10.16억)",
+   "GAAP 순이익 $1.62억·희석 EPS $0.38로 흑자 전환 (전년 순손실 $2억·EPS -$0.51)",
+   "2026년 연간 매출 전망 전년 대비 +15~25%로 상향 (이전 최대 +10%)"
+  ],
+  "src": "회사 3Q 실적 발표 (11/6, SEC 8-K 첨부 99.1)",
+  "url": "https://www.sec.gov/Archives/edgar/data/0001682852/000168285226000194/exhibit9912026q3pressrelea.htm",
+  "checked": "2026-12-17"
  },
  "MRSH": {
   "period": "3분기",

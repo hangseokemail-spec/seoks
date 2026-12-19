@@ -777,6 +777,19 @@ def main():
             df, obs, info = build_series()
 
     jsave(os.path.join(DATA, "series.json"), series_json(df))
+    if not made_board:   # 12/19 허브 O-hq-편지묶음-1219 ⑤(편지 20261211-0652): 재계산(--no-board)도 그날 숫자판의 점수 두 칸(tc·lq)은 새 값으로 — 해석의 b:lq가 옛 값이 되지 않게
+        bp2 = os.path.join(DATA, "board", f"{last:%Y-%m-%d}.json")
+        try:
+            if os.path.exists(bp2):
+                b2 = json.load(open(bp2, encoding="utf-8"))
+                r2 = df.iloc[-1]
+                nt, nl = rnd(r2["tc"], 1), rnd(r2["lq"], 1)
+                if (b2.get("tc"), b2.get("lq")) != (nt, nl) and nt is not None and nl is not None:
+                    print(f"숫자판 점수 칸 고침 tc {b2.get('tc')}→{nt} · lq {b2.get('lq')}→{nl}")
+                    b2["tc"], b2["lq"] = nt, nl
+                    jsave(bp2, b2)
+        except Exception as ex:  # noqa: BLE001
+            print(f"! 숫자판 점수 칸 고침 실패: {ex}")
     jsave(os.path.join(DATA, "corr.json"), build_corr(df))
     import wind  # 같은 폴더의 scripts/wind.py
     wnow = wind.build()

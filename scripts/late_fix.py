@@ -267,6 +267,16 @@ def main(date):
     except FileNotFoundError as e:
         print(json.dumps({"ok": True, "skip": f"파일 없음: {os.path.basename(e.filename)}"}, ensure_ascii=False))
         return 0
+    # 12/19 허브 O-hq-편지묶음-1219 ⑤(편지 20261217-0635): 06:20 숫자판·재계산 뒤 자료 묶음(r: 자리표 원천 — 풍향계·유동성 값)을 먼저 새로 만든다.
+    # 옛 묶음 그대로 render하면 해석에 풍향계 46.0(새 값 47.0)이 남았다. 첫 숫자판 사본(brief_<날짜>.board.json)은 brief.py가 덮지 않아 옛 값 대조는 그대로.
+    try:
+        import subprocess
+        rb = subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "brief.py"), date],
+                            cwd=ROOT, capture_output=True, text=True, timeout=180)
+        if rb.returncode == 0:
+            brief = jl(os.path.join(raw, f"brief_{date}.json"))
+    except Exception:  # noqa: BLE001 — 못 만들면 옛 묶음으로 계속
+        pass
     # 12/9 수치 코드화: 자리표로 묶인 칸(numbind.py, 코멘트 `_num`)은 코드가 새 숫자판으로 먼저 다시 채운다 — 아래 글 고치기는 나머지만
     nbr = None
     try:

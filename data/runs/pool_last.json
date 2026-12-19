@@ -1,28 +1,21 @@
 {
- "at": "2026-12-19 07:03 KST",
+ "at": "2026-12-19 15:11 KST",
  "hub": true,
  "series": {
-  "_pool_only": [
+  "_direct": [
    "WALCL",
    "WTREGEN",
    "RRPONTSYD",
    "M2SL",
    "EFFR",
+   "BAMLH0A0HYM2",
    "TOTBKCR",
    "NFCI",
    "DGS10",
-   "VIXCLS"
-  ],
-  "_direct": [
-   "BAMLH0A0HYM2",
+   "VIXCLS",
    "BAA10Y",
-   "NFCI",
    "DTWEXBGS",
    "DGS2",
-   "DGS10",
-   "WALCL",
-   "WTREGEN",
-   "RRPONTSYD",
    "IOER",
    "IORB",
    "SOFR",
@@ -66,9 +59,9 @@
   },
   "TOTBKCR": {
    "src": "공동 풀",
-   "last": "2026-12-02",
-   "pool_last": "2026-12-02",
-   "direct_last": "2026-12-02"
+   "last": "2026-12-09",
+   "pool_last": "2026-12-09",
+   "direct_last": "2026-12-09"
   },
   "NFCI": {
    "src": "공동 풀",
@@ -78,8 +71,8 @@
   },
   "DGS10": {
    "src": "공동 풀",
-   "last": "2026-12-17",
-   "pool_last": "2026-12-17",
+   "last": "2026-12-18",
+   "pool_last": "2026-12-18",
    "direct_last": "2026-12-17"
   },
   "VIXCLS": {
@@ -89,9 +82,8 @@
    "direct_last": "2026-12-17"
   },
   "us10y_last": {
-   "src": "공동 시세 풀 ^TNX",
-   "last": "2026-12-18",
-   "value": 4.979
+   "src": "FRED DGS10",
+   "last": "2026-12-18"
   },
   "pc": {
    "src": "공동 풀 us_cboe",
@@ -103,8 +95,6 @@
    "last": "2026-11"
   },
   "_warn": [
-   "fg 2026-11-24: 손 17 ≠ 풀 15.0(손 입력 그대로)",
-   "fg 2026-11-25: 손 16 ≠ 풀 15.0(손 입력 그대로)",
    "fg 2026-11-24: 손 17 ≠ 풀 15.0(손 입력 그대로)",
    "fg 2026-11-25: 손 16 ≠ 풀 15.0(손 입력 그대로)"
   ],
@@ -119,7 +109,7 @@
   "vixts": {
    "src": "공동 시세 풀 ^VIX÷^VIX3M",
    "last": "2026-12-18",
-   "value": 0.852
+   "value": 0.8571
   }
  }
 }

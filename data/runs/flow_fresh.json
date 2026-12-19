@@ -1,5 +1,5 @@
 {
- "at": "2026-12-19 07:03 KST",
+ "at": "2026-12-19 15:11 KST",
  "last_us_day": "2026-12-18",
  "late": [
   "pc"
@@ -11,7 +11,7 @@
    "allow": 1,
    "ok": true,
    "src": "공동 풀",
-   "pool_last": "2026-12-17",
+   "pool_last": "2026-12-18",
    "why": null
   },
   "hy": {
@@ -105,12 +105,12 @@
    "why": null
   },
   "bank": {
-   "obs": "2026-12-02",
-   "gap_days": 16,
+   "obs": "2026-12-09",
+   "gap_days": 9,
    "allow": 17,
    "ok": true,
    "src": "공동 풀",
-   "pool_last": "2026-12-02",
+   "pool_last": "2026-12-09",
    "why": null
   },
   "m2": {

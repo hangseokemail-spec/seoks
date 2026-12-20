@@ -1,28 +1,21 @@
 {
- "at": "2026-12-20 22:55 KST",
+ "at": "2026-12-21 07:02 KST",
  "hub": true,
  "series": {
-  "_pool_only": [
+  "_direct": [
    "WALCL",
    "WTREGEN",
    "RRPONTSYD",
    "M2SL",
    "EFFR",
+   "BAMLH0A0HYM2",
    "TOTBKCR",
    "NFCI",
    "DGS10",
-   "VIXCLS"
-  ],
-  "_direct": [
-   "BAMLH0A0HYM2",
+   "VIXCLS",
    "BAA10Y",
-   "NFCI",
    "DTWEXBGS",
    "DGS2",
-   "DGS10",
-   "WALCL",
-   "WTREGEN",
-   "RRPONTSYD",
    "IOER",
    "IORB",
    "SOFR",
@@ -80,7 +73,7 @@
    "src": "공동 풀",
    "last": "2026-12-18",
    "pool_last": "2026-12-18",
-   "direct_last": "2026-12-18"
+   "direct_last": "2026-12-17"
   },
   "VIXCLS": {
    "src": "공동 풀",
@@ -103,7 +96,8 @@
   },
   "_warn": [
    "fg 2026-11-24: 손 17 ≠ 풀 15.0(손 입력 그대로)",
-   "fg 2026-11-25: 손 16 ≠ 풀 15.0(손 입력 그대로)"
+   "fg 2026-11-25: 손 16 ≠ 풀 15.0(손 입력 그대로)",
+   "fg 2026-12-18: 손 41 ≠ 풀 40.0(손 입력 그대로)"
   ],
   "aaii": {
    "src": "손 입력(풀 없음)",

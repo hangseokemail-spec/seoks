@@ -569,6 +569,11 @@ def cmd_test(path):
     cur = WM.current(W)
     cand = json.load(open(path, encoding="utf-8"))
     level = cand.get("level")
+    # 후보 파일에 그룹 칸(tc·lq·wind)이 통째로 없으면 지금 값으로 채운다 — 빠진 칸 때문에 성적 비교가 통째로 빠지지 않게
+    # (2026-12-20 B 결과 ② 수신기 판정: 유동성 2판 동안 lq는 어차피 바꾸지 않으니 빈 칸=그대로). 일부만 빠진 칸은 그대로 오류.
+    filled = [g for g in ("tc", "lq", "wind") if g in cur and not cand.get(g)]
+    for g in filled:
+        cand[g] = json.loads(json.dumps(cur[g]))
     com = committee_result(level)
     if com.get("adds"):  # 새로 넣는 팩터 점수도 붙여서 비교
         df = load_df([x["key"] for x in com["adds"]])
@@ -583,7 +588,7 @@ def cmd_test(path):
     with open(log, "a", encoding="utf-8") as f:
         f.write(json.dumps({"at": dt.datetime.now().isoformat(timespec="seconds"), "file": path, "ok": ok}, ensure_ascii=False) + "\n")
     lim = ((W["rules"].get("levels") or {}).get(level) or {}).get("후보_시험")
-    out = {"한도검사_통과": ok, "오류": errs, "이번_점검_시험_횟수": n_before + 1, "시험_한도": lim,
+    out = {"한도검사_통과": ok, "오류": errs, "채움(지금 값)": filled, "이번_점검_시험_횟수": n_before + 1, "시험_한도": lim,
            "조정식": lam_info, "λ_적용값": {k: cand.get(k) for k in ("tc", "lq", "wind")} if lam_info.get("λ") is not None else None}
     if lim and n_before + 1 > lim:
         out["경고"] = f"시험 한도({lim}회)를 넘었습니다. 과적합 위험 — 지금까지의 후보 중에서 고르거나 '유지'하세요."

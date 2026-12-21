@@ -134,6 +134,18 @@
   "url": "https://finviz.com/news/395411/costco-wholesale-corporation-reports-fourth-quarter-and-fiscal-year-2026-operating-results",
   "checked": "2026-11-27"
  },
+ "CSCO": {
+  "period": "2027 회계연도 1분기(10월 마감)",
+  "date": "2026-11-12",
+  "facts": [
+   "1분기 매출 $185.17억 (+24%), 네트워킹 제품 매출 +43%",
+   "조정 EPS $1.40 (+40%), GAAP EPS $1.14 (+58%)",
+   "연간 전망 상향: 매출 $748~758억, 조정 EPS $5.47~5.53 · 대형 클라우드 회사 대상 AI 인프라 매출 기대 $90억"
+  ],
+  "src": "회사 1분기 실적 발표 (11/12)",
+  "url": "https://newsroom.cisco.com/c/r/newsroom/en/us/a/y2026/m11/cisco-reports-first-quarter-earnings.html",
+  "checked": "2026-12-21"
+ },
  "DD": {
   "period": "2026년 3분기(9월 마감)",
   "date": "2026-11-03",

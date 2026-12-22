@@ -228,6 +228,18 @@
   "url": "https://www.sec.gov/Archives/edgar/data/0000746515/000119312526444872/expd-ex99_1.htm",
   "checked": "2026-12-02"
  },
+ "FTNT": {
+  "period": "2026년 3분기(9월 마감)",
+  "date": "2026-10-28",
+  "facts": [
+   "매출 20.8억 달러(+20%), 조정 EPS 0.91달러(+23%)",
+   "빌링스(청구액) 23.4억 달러(+29%), 2026년 연간 빌링스 전망을 올해 세 번째로 상향",
+   "12/18 사이버보안주가 침해 사고 보도로 함께 강했고, 12/17 새 제품 FortiAgent를 내놓았다(Benzinga 12/18)"
+  ],
+  "src": "3분기 실적 발표 요약(GuruFocus·Yahoo Finance)",
+  "url": "https://finance.yahoo.com/technology/ai/articles/fortinet-inc-ftnt-q3-2026-050954603.html",
+  "checked": "2026-12-22"
+ },
  "GEN": {
   "period": "2027회계연도 2분기(10/2 마감)",
   "date": "2026-10-28",

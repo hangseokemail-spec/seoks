@@ -38,6 +38,8 @@ ROOT = WM.ROOT
 DATA = os.path.join(ROOT, "data")
 RAW = os.path.join(DATA, "raw")
 HS = (20, 60)
+KOSPI_ENTRY = "same"   # 코스피 성적의 출발 종가: same = 같은 날(옛 기준), next = 점수를 매긴 뒤 처음 끝나는 한국 종가(kospi_next, build_corr와 같음).
+#                         한 달 평가(12/22~1/21) 동안 공식은 same, 두 기준을 kospi_same_*·kospi_next_*로 늘 나란히 적는다. 1/22에 "next"로 바꾼다(12/22 다9)
 IDX = {"spx": "S&P500", "ndx": "나스닥100", "kospi": "코스피"}
 LEVEL_KO = {"weekly": "주간", "monthly": "월간", "quarterly": "분기"}
 TC_NAME = {"fg": "공포탐욕", "aaii": "AAII 강세−약세", "vix": "VIX", "hy": "하이일드 스프레드", "pc": "풋콜 비율",
@@ -101,7 +103,10 @@ def ic(score, ret, nmin=20):
     return r(score[m].corr(ret[m], method="spearman")), n
 
 
-def fwd(df, ix, h):
+def fwd(df, ix, h, entry=None):
+    """h거래일 뒤 수익률. 코스피는 출발 종가가 둘 — entry(없으면 KOSPI_ENTRY)."""
+    if ix == "kospi" and (entry or KOSPI_ENTRY) == "next" and "kospi_next" in df:
+        ix = "kospi_next"
     px = df[ix].astype(float)
     return px.shift(-h) / px - 1
 
@@ -160,6 +165,11 @@ def score_stats(df, sc, sign):
             v26, _ = ic(a[idx[-26:]], b[idx[-26:]], nmin=15)
             out[f"{ix}_{h}"] = {"ic": v, "n주": n, "맞는방향_강도": r(v * sign) if v is not None else None, "유의": sig(v, n, h),
                                 "앞절반": v1, "뒤절반": v2, "최근52주": v52, "최근26주": v26}
+    if "kospi_next" in df:   # 두 기준을 나란히(점검 기록에 남음) — 앞날 관계 숫자만
+        for ent in ("same", "next"):
+            for h in HS:
+                v, n = ic(sc.iloc[wk], fwd(df, "kospi", h, ent).iloc[wk])
+                out[f"kospi_{ent}_{h}"] = {"ic": v, "n주": n, "맞는방향_강도": r(v * sign) if v is not None else None}
     return out
 
 
@@ -218,7 +228,7 @@ def headline(ev):
     """한눈에 비교할 핵심 숫자(맞는 방향 강도, 클수록 좋음). 풍향계는 최근 기간도 함께."""
     out = {}
     for k, sign in (("트렌드캐치", -1), ("유동성", 1), ("풍향계", 1)):
-        d = {kk: (ev[k].get(kk) or {}).get("맞는방향_강도") for kk in ("spx_20", "spx_60", "ndx_60", "kospi_20")}
+        d = {kk: (ev[k].get(kk) or {}).get("맞는방향_강도") for kk in ("spx_20", "spx_60", "ndx_60", "kospi_20", "kospi_same_20", "kospi_next_20")}
         for kk, win in (("spx_20", "최근26주"), ("spx_60", "최근52주")):
             v = (ev[k].get(kk) or {}).get(win)
             d[f"{kk}_{win}"] = r(v * sign) if v is not None else None
@@ -253,6 +263,7 @@ def direction_check(df, w):
                        "방향적중_평균대비": f"{int((up & (bb > avg)).sum() + (dn & (bb < avg)).sum())}/{nd}",
                        "순위상관": ic(aa, bb, nmin=8)[0]}
         out[hn] = res
+    out["_코스피_읽는법"] = "kospi_same = 같은 날 종가에서 출발(밤사이 미국 움직임이 섞여 부풀거나 줄 수 있음), kospi_next = 점수 뒤 첫 한국 종가. 2027-01-21까지 코스피 숫자는 가중치를 바꾸는 근거로 쓰지 않는다"
     # 최근 8주 신호 성적표
     rows = []
     for i in wk[-8:]:

@@ -130,6 +130,11 @@
    "date": "2026-12-21",
    "value": 46,
    "src": "수치 조사_gemini 시트(공동 풀 us_sentiment, 서버 자동)"
+  },
+  {
+   "date": "2026-12-22",
+   "value": 43,
+   "src": "수치 조사_gemini (구글 드라이브)"
   }
  ],
  "aaii": [

@@ -39,7 +39,7 @@ DATA = os.path.join(ROOT, "data")
 RAW = os.path.join(DATA, "raw")
 HS = (20, 60)
 KOSPI_ENTRY = "same"   # 코스피 성적의 출발 종가: same = 같은 날(옛 기준), next = 점수를 매긴 뒤 처음 끝나는 한국 종가(kospi_next, build_corr와 같음).
-#                         한 달 평가(12/22~1/21) 동안 공식은 same, 두 기준을 kospi_same_*·kospi_next_*로 늘 나란히 적는다. 1/22에 "next"로 바꾼다(12/22 다9)
+#                         한 달 평가(12/22~1/21) 동안 공식은 same. 두 기준 비교는 근거 파일에 넣지 않고 data/shadow/kospi_entry.jsonl에만 쌓는다(kospi_shadow). 1/22에 "next"로 바꾼다(12/22 다9)
 IDX = {"spx": "S&P500", "ndx": "나스닥100", "kospi": "코스피"}
 LEVEL_KO = {"weekly": "주간", "monthly": "월간", "quarterly": "분기"}
 TC_NAME = {"fg": "공포탐욕", "aaii": "AAII 강세−약세", "vix": "VIX", "hy": "하이일드 스프레드", "pc": "풋콜 비율",
@@ -105,7 +105,9 @@ def ic(score, ret, nmin=20):
 
 def fwd(df, ix, h, entry=None):
     """h거래일 뒤 수익률. 코스피는 출발 종가가 둘 — entry(없으면 KOSPI_ENTRY)."""
-    if ix == "kospi" and (entry or KOSPI_ENTRY) == "next" and "kospi_next" in df:
+    if ix == "kospi" and (entry or KOSPI_ENTRY) == "next":
+        if "kospi_next" not in df:   # 조용히 같은 날 종가로 되돌아가지 않는다 — 성적은 빈칸
+            return pd.Series(np.nan, index=df.index)
         ix = "kospi_next"
     px = df[ix].astype(float)
     return px.shift(-h) / px - 1
@@ -165,12 +167,34 @@ def score_stats(df, sc, sign):
             v26, _ = ic(a[idx[-26:]], b[idx[-26:]], nmin=15)
             out[f"{ix}_{h}"] = {"ic": v, "n주": n, "맞는방향_강도": r(v * sign) if v is not None else None, "유의": sig(v, n, h),
                                 "앞절반": v1, "뒤절반": v2, "최근52주": v52, "최근26주": v26}
-    if "kospi_next" in df:   # 두 기준을 나란히(점검 기록에 남음) — 앞날 관계 숫자만
-        for ent in ("same", "next"):
-            for h in HS:
-                v, n = ic(sc.iloc[wk], fwd(df, "kospi", h, ent).iloc[wk])
-                out[f"kospi_{ent}_{h}"] = {"ic": v, "n주": n, "맞는방향_강도": r(v * sign) if v is not None else None}
     return out
+
+
+KOSPI_SHADOW = os.path.join(DATA, "shadow", "kospi_entry.jsonl")
+
+
+def kospi_shadow(df, cur, level):
+    """코스피 출발 종가 두 기준의 비교(12/22 다9) — 자료 행 기준 20·60행 뒤 수익률과의 순위상관. 결정 근거(brief)와 따로 쌓는다.
+    '같은표본'은 두 기준의 수익률이 모두 있는 주만. 실패해도 점검은 그대로 간다."""
+    try:
+        c, w = wind_series(df, ver=cur)
+        wk, res = weekly_idx(df), {}
+        for nm, sc, sign in (("트렌드캐치", c["tc"], -1), ("유동성", c["lq"], 1), ("풍향계", w, 1)):
+            for h in HS:
+                f = {e: fwd(df, "kospi", h, e).iloc[wk] for e in ("same", "next")}
+                both = f["same"].notna() & f["next"].notna()
+                for e, x in f.items():
+                    v, n = ic(sc.iloc[wk], x)
+                    v2, n2 = ic(sc.iloc[wk], x.where(both))
+                    res[f"{nm}_{e}_{h}"] = {"강도": r(v * sign) if v is not None else None, "n주": n,
+                                            "같은표본": r(v2 * sign) if v2 is not None else None, "n주_같은표본": n2}
+        row = {"date": today_kst().isoformat(), "level": level, "v": cur["v"], "자료끝": f"{df.index[-1]:%Y-%m-%d}",
+               "오류": None if "kospi_next" in df else "kospi_next 열 없음", "값": res}
+        os.makedirs(os.path.dirname(KOSPI_SHADOW), exist_ok=True)
+        with open(KOSPI_SHADOW, "a", encoding="utf-8") as fp:
+            fp.write(json.dumps(row, ensure_ascii=False) + "\n")
+    except Exception as e:  # noqa: BLE001  비교 기록일 뿐
+        print(f"코스피 비교 기록 실패: {type(e).__name__}: {e}", file=sys.stderr)
 
 
 def same_week(df, sc):
@@ -228,7 +252,7 @@ def headline(ev):
     """한눈에 비교할 핵심 숫자(맞는 방향 강도, 클수록 좋음). 풍향계는 최근 기간도 함께."""
     out = {}
     for k, sign in (("트렌드캐치", -1), ("유동성", 1), ("풍향계", 1)):
-        d = {kk: (ev[k].get(kk) or {}).get("맞는방향_강도") for kk in ("spx_20", "spx_60", "ndx_60", "kospi_20", "kospi_same_20", "kospi_next_20")}
+        d = {kk: (ev[k].get(kk) or {}).get("맞는방향_강도") for kk in ("spx_20", "spx_60", "ndx_60", "kospi_20")}
         for kk, win in (("spx_20", "최근26주"), ("spx_60", "최근52주")):
             v = (ev[k].get(kk) or {}).get(win)
             d[f"{kk}_{win}"] = r(v * sign) if v is not None else None
@@ -263,7 +287,7 @@ def direction_check(df, w):
                        "방향적중_평균대비": f"{int((up & (bb > avg)).sum() + (dn & (bb < avg)).sum())}/{nd}",
                        "순위상관": ic(aa, bb, nmin=8)[0]}
         out[hn] = res
-    out["_코스피_읽는법"] = "kospi_same = 같은 날 종가에서 출발(밤사이 미국 움직임이 섞여 부풀거나 줄 수 있음), kospi_next = 점수 뒤 첫 한국 종가. 2027-01-21까지 코스피 숫자는 가중치를 바꾸는 근거로 쓰지 않는다"
+    out["_코스피_읽는법"] = "코스피 성적은 같은 날 종가에서 출발(밤사이 미국 움직임이 섞여 부풀거나 줄 수 있음). 2027-01-21까지 코스피 숫자는 가중치를 바꾸는 근거로 쓰지 않는다"
     # 최근 8주 신호 성적표
     rows = []
     for i in wk[-8:]:
@@ -569,6 +593,7 @@ def cmd_brief(level):
     os.makedirs(RAW, exist_ok=True)
     p = os.path.join(RAW, "weights_brief.json")
     import jsonfmt
+    kospi_shadow(df, cur, level)
     jsonfmt.dump(out, p)   # 정보는 그대로, 모양만 줄여 저장(효율화 2026-11-26: 위원·결정 모델이 읽는 양 −45%)
     print(json.dumps({"brief": os.path.relpath(p, ROOT), "단계": LEVEL_KO[level], "기간": out["자료기간"],
                       "방향점검": check_summary(dc), "지금_핵심": out["지금_가중치_핵심"]["풍향계"]}, ensure_ascii=False))

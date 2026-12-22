@@ -328,6 +328,8 @@ def main():
             e = {"이름": nm, "종가": r.get("close"), "등락%": r.get("chg"), "최근6일": sp}
             if k == "us10y":
                 e = {"이름": nm, "금리%": r.get("close"), "전일대비_bp": r.get("chg_bp"), "최근6일": sp, "비고": r.get("obs_note")}
+            if r.get("closed"):
+                e["비고"] = "한국 휴장 — 종가는 기준일 값, 등락 없음"
             if r.get("asof"):
                 e["기준일"] = r["asof"]   # 실제 관측일(O-hq-12월2일준비 ③)
             if k == "vix" and r.get("final") is False:

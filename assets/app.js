@@ -367,10 +367,10 @@
   function windCards(b, i) {
     const tcv = at("tc", i), lqv = at("lq", i);
     const ix = (k) => { const p = lastN(k, i, 2); return p.length < 2 ? null : (p[1].v / p[0].v - 1) * 100; };
-    const spx = ix("spx"), ndx = ix("ndx"), kospi = ix("kospi");
+    const spx = ix("spx"), ndx = ix("ndx"), hasK = C("kospi_chg").length > 0, kospi = hasK ? at("kospi_chg", i) : ix("kospi");
     const tone = (g) => g == null ? "flat" : g > 0 ? "up" : g < 0 ? "down" : "flat";
     const cards = [];
-    cards.push({ go: "board", tone: tone(spx == null ? null : Math.abs(spx) < 0.25 ? 0 : spx), tag: "오늘 시장", title: `S&P500 ${sgn(spx, 2, "%")}`, sub: `나스닥100 ${sgn(ndx, 2, "%")} · 코스피 ${sgn(kospi, 2, "%")}` });
+    cards.push({ go: "board", tone: tone(spx == null ? null : Math.abs(spx) < 0.25 ? 0 : spx), tag: "오늘 시장", title: `S&P500 ${sgn(spx, 2, "%")}`, sub: `나스닥100 ${sgn(ndx, 2, "%")} · 코스피 ${hasK && kospi == null ? "휴장" : sgn(kospi, 2, "%")}` });
     const tl = labelTC(tcv);
     cards.push({ go: "tc", tone: tcv == null ? "flat" : tcv <= 2.5 ? "up" : tcv >= 3.5 ? "down" : "flat", tag: "심리 (트렌드캐치)", title: `${tcv ?? "—"} ${tl || ""}`,
       sub: tcv == null ? "" : tcv <= 2.5 ? "겁이 많은 때 → 역발상 매수 기회 쪽" : tcv >= 3.5 ? "달아오른 때 → 추격 매수 조심" : "과열도 공포도 아닌 보통 상태" });
@@ -687,9 +687,10 @@
     const mk = (k, nm, goodUp, dec, big, unit = "") => {
       const p = lastN(k, i, 6); if (p.length < 2) return `<div class="card ${big ? "" : "mini"}">${nm} —</div>`;
       const last = p[p.length - 1].v, prev = p[p.length - 2].v;
-      const isY = k === "us10y", chg = isY ? (last - prev) * 100 : (last / prev - 1) * 100;
-      const good = chg === 0 ? null : (goodUp ? chg > 0 : chg < 0), cc = good == null ? "flat" : good ? "up" : "down";
-      const ct = isY ? sgn(chg, 0, "bp") : sgn(chg, 2, "%");
+      const isY = k === "us10y", kr = k === "kospi" && C("kospi_chg").length > 0;   // 코스피는 한국 거래일끼리 비교한 등락(그날 쉬었으면 휴장)
+      const chg = kr ? at("kospi_chg", i) : isY ? (last - prev) * 100 : (last / prev - 1) * 100;
+      const good = !chg ? null : (goodUp ? chg > 0 : chg < 0), cc = good == null ? "flat" : good ? "up" : "down";
+      const ct = kr && chg == null ? "휴장" : isY ? sgn(chg, 0, "bp") : sgn(chg, 2, "%");
       const fmt = (x) => n2(x, dec) + unit;
       if (big) return `<div class="card click" data-info="board:index" data-db="${k}"><div class="idx"><span class="nm">${nm}</span><span class="pct num ${cc}">${ct}</span></div><div class="cl num">${fmt(last)}</div>${idxChart(p, goodUp, fmt)}</div>`;
       return `<div class="card mini click" data-info="board:index" data-db="${k}"><span class="nm">${nm}</span><span class="v num">${fmt(last)} <small class="${cc}">${ct}</small></span>${idxChart(p, goodUp, fmt)}</div>`;

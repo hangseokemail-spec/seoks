@@ -107,7 +107,7 @@ def main():
         wd = DOW[dt.date.fromisoformat(d).weekday()]
         rows.append([f"{d} ({wd})", w, zone, W_ACT.get(zone, ""), wc.get("verdict"), g.get("buy"), g.get("hold"), g.get("watch"),
                      wc.get("headline") or cm.get("oneliner"),
-                     col("spx", i), chg("spx", i), col("ndx", i), chg("ndx", i), chg("ixic", i), chg("dji", i), col("kospi", i), chg("kospi", i),
+                     col("spx", i), chg("spx", i), col("ndx", i), chg("ndx", i), chg("ixic", i), chg("dji", i), col("kospi", i), col("kospi_chg", i) if "kospi_chg" in c else chg("kospi", i),
                      col("vix", i), col("dxy", i), col("us10y", i), tc, label(tc, TC_CUT) if tc is not None else "", lq, label(lq, LQ_CUT) if lq is not None else "", w0,
                      b.get("adv"), b.get("dec"), b.get("nh"), b.get("nl"), b.get("above50"), b.get("above200"),
                      a50.get(d, b.get("sp500_above50")), a200.get(d, b.get("sp500_above200")),

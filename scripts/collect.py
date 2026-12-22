@@ -149,6 +149,7 @@ def vix_final_ts(day):
     return dt.datetime(d.year, d.month, d.day, 16, 15, tzinfo=dt.timezone(dt.timedelta(hours=off))).timestamp()
 
 
+KOSPI = {}      # 한국 거래일 그대로의 코스피 종가(숫자판 표시용)
 VIX_INFO = {}   # 숫자판 표시용: 마지막 날 VIX가 최종값(16:15 ET 뒤)인가·원천
 
 
@@ -204,6 +205,26 @@ def naver_kospi():
     x = http("https://fchart.stock.naver.com/sise.nhn?symbol=KOSPI&timeframe=day&count=1500&requestType=0").decode("euc-kr")
     rows = re.findall(r'data="(\d{8})\|[^|]*\|[^|]*\|[^|]*\|([^|]*)\|', x)
     return pd.Series({pd.Timestamp(a): float(b) for a, b in rows}).sort_index()
+
+
+def kospi_day_chg(kospi, dates):
+    """미국 판 날짜마다 그날 한국 장의 하루 등락 %(한국 거래일끼리 비교). 그날 한국이 쉬었으면 NaN — 화면은 '휴장'.
+    12/22 — 미국 날짜에 맞춘 줄끼리 비교해 미국만 쉰 다음 날은 이틀치가, 한국만 쉰 날은 0.00%가 하루 등락으로 나오던 것."""
+    c = (kospi / kospi.shift(1) - 1) * 100
+    return pd.Series([c.get(d, np.nan) for d in dates], index=dates)
+
+
+def kospi_board(kospi, date):
+    """숫자판 코스피 칸 — 종가·선은 한국 거래일 그대로, 판 날짜에 쉬었으면 등락을 비우고 closed."""
+    k = kospi.loc[:date].dropna()
+    if len(k) < 2:
+        return None
+    opened = k.index[-1] == date
+    out = {"close": rnd(k.iloc[-1], 2), "chg": rnd((k.iloc[-1] / k.iloc[-2] - 1) * 100, 2) if opened else None,
+           "spark": [rnd(x, 2) for x in k.iloc[-6:].values], "asof": f"{k.index[-1]:%Y-%m-%d}"}
+    if not opened:
+        out["closed"] = True
+    return out
 
 
 def finviz_quote(t):
@@ -423,6 +444,8 @@ def build_series():
         col[k] = idx[k].reindex(dates).ffill(limit=2)
     # 코스피: 같은 날짜 종가 + 미국 t일 다음 한국 거래일 종가(상관용)
     col["kospi"] = kospi.reindex(dates, method="ffill")
+    col["kospi_chg"] = kospi_day_chg(kospi, dates)   # 화면 표시용 하루 등락(점수·상관은 위아래 열 그대로)
+    KOSPI["s"] = kospi
     nxt = kospi.index.searchsorted(dates, side="right")
     col["kospi_next"] = pd.Series([kospi.iloc[i] if i < len(kospi) else np.nan for i in nxt], index=dates)
     col["us10y"], obs["us10y"] = asof(F["DGS10"], dates, LAG["DGS10"], 7)
@@ -740,7 +763,7 @@ def build_board(date, df):
                     "src_time": VIX_INFO.get("market_time")})
     board = {
         "date": key, "generated": dt.datetime.now(dt.timezone(dt.timedelta(hours=9))).strftime("%Y-%m-%d %H:%M KST"),
-        "indices": {"spx": ix("spx"), "ixic": ix("ixic"), "dji": ix("dji"), "ndx": ix("ndx"), "kospi": ix("kospi"),
+        "indices": {"spx": ix("spx"), "ixic": ix("ixic"), "dji": ix("dji"), "ndx": ix("ndx"), "kospi": kospi_board(KOSPI["s"], date) if KOSPI.get("s") is not None else ix("kospi"),
                     "vix": vix, "dxy": ix("dxy", 3), "us10y": us10y},
         "breadth": breadth, "prev": prev, "nh_total": len(nh), "excluded": excl,
         "top40": top, "sectors": sectors, "features": feats, "nh_sp500": sum(1 for r in clean if r["sp"]), "nh_list": nh_list,

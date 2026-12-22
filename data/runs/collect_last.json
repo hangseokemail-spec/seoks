@@ -1,6 +1,8 @@
 {
- "started": "2026-12-23 06:10:07 KST",
- "args": [],
+ "started": "2026-12-23 06:24:45 KST",
+ "args": [
+  "--force-board"
+ ],
  "collect_rc": 0,
  "result": {
   "date": "2026-12-22",
@@ -41,14 +43,14 @@
  "log_tail": [
   "[1/4] 시세·거시 데이터 수집",
   "[2/4] 점수 계산",
-  "  유동성 2판 관측일: BAA10Y 12/18, NFCI 12/11, DTWEXBGS 12/18, DGS2 12/18, DGS10 12/18, WALCL 12/16, WTREGEN 12/16, RRPONTSYD 12/22",
+  "  유동성 2판 관측일: BAA10Y 12/18, NFCI 12/11, DTWEXBGS 12/18, DGS2 12/21, DGS10 12/21, WALCL 12/16, WTREGEN 12/16, RRPONTSYD 12/22",
   "[4/4] 현황판 2026-12-22 (finviz)",
   "[1/4] 시세·거시 데이터 수집",
   "[2/4] 점수 계산",
-  "  유동성 2판 관측일: BAA10Y 12/18, NFCI 12/11, DTWEXBGS 12/18, DGS2 12/18, DGS10 12/18, WALCL 12/16, WTREGEN 12/16, RRPONTSYD 12/22",
+  "  유동성 2판 관측일: BAA10Y 12/18, NFCI 12/11, DTWEXBGS 12/18, DGS2 12/21, DGS10 12/21, WALCL 12/16, WTREGEN 12/16, RRPONTSYD 12/22",
   "[3/4] 지수 상관 계산",
   "풍향계 {\"date\": \"2026-12-22\", \"wind\": 45.0, \"zone\": \"역풍\"}",
-  "{\"차트DB_새값\": {\"spx\": 1, \"ixic\": 1, \"dji\": 1, \"ndx\": 1, \"kospi\": 1, \"vix\": 1, \"dxy\": 1, \"us10y\": 2, \"tc\": 1, \"lq\": 1, \"tc_vix\": 1, \"tc_hy\": 1, \"tc_rsi\": 1, \"tc_dev\": 1, \"tc_a200\": 1, \"tc_fg\": 1, \"tc_pc\": 1, \"tc_aaii\": 1, \"tc_margin\": 1, \"lq_fed\": 1, \"lq_nl\": 1, \"lq_m2\": 1, \"lq_effr\": 1, \"lq_hy\": 1, \"lq_dxy\": 1, \"lq_margin\": 1, \"lq_bank\": 1, \"lq_vol\": 1, \"lq_nfci\": 1, \"lq_y10\": 2, \"tc_vixts\": 2, \"adv\": 1, \"dec\": 1, \"nh\": 1, \"nl\": 1, \"above50\": 1, \"above200\": 1, \"sp500_above50\": 1, \"sp500_above200\": 1, \"sectors\": 1}}",
+  "{\"차트DB_새값\": {\"dxy\": 1, \"tc_rsi\": 1, \"tc_dev\": 1, \"lq_dxy\": 1, \"lq_vol\": 1, \"adv\": 1, \"dec\": 1, \"nh\": 1, \"nl\": 1, \"sp500_above50\": 1}}",
   "{\"date\": \"2026-12-22\", \"tc\": 3.2, \"tc_n\": 10, \"lq\": 2.8, \"lq_w\": 100.0, \"board\": true}"
  ],
  "analyze_rc": 0,
@@ -62,5 +64,5 @@
   "tc         2023-09-22 w= 171 IC4=-0.212 IC13=-0.553 past13=0.67 선행 (약함) · 후행 · 표본 3년 점수 높을 때 이후 수익률 ↓",
   "lq         2023-01-06 w= 208 IC4=-0.061 IC13=-0.171 past13=0.13 선행 (약함) · 표본 4년 점수 높을 때 이후 수익률 ↓"
  ],
- "finished": "2026-12-23 06:13:28 KST"
+ "finished": "2026-12-23 06:26:41 KST"
 }

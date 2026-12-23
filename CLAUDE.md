@@ -10,6 +10,7 @@ https://hangseokemail-spec.github.io/seoks/ — 생각의 층 ② '정량 수치
 - `GUIDE.md`(원칙·역할·일정), `FABLE.md`(해석 담당 지침), `README.md`(파일 구조)
 
 ## 꼭 지킬 것
+- **글은 처음부터 경제지 말투로**(12/23 석스님) — 쓰기 전에 허브 `core/polish/STYLE.md`(사실은 기사체, 총평은 한 사람이 쓴 사설체), 쓴 뒤 허브 `python3 core/polish/plain.py --warn-only <파일>`에 걸린 문장은 쓴 사람이 고친다. 발행 시각은 이 검사 때문에 늦추지 않는다.
 - 한국어로만 — 보고·진행 설명·커밋 메시지·하위 에이전트 지시까지.
 - 키·비밀번호·보유 종목은 어디에도 쓰지 않는다(키는 GitHub 비밀값에만, 키가 필요한 일은 `.github/triggers/<일>`로 keys-work 액션에).
 - 올리기 전 `git pull --rebase`(keys-work 액션이 하루 몇 번 data를 커밋). 신원 `hangseokemail-spec` / `hangseokemail-spec@users.noreply.github.com`.

@@ -98,7 +98,7 @@
     const full = d.toISOString().slice(0, 10) >= S.wind.start;
     return `${full ? "최근 3년" : `기록 시작(${S.wind.start.slice(2, 7).replace("-", ".")}) 이후`} 중 ${p}백분위`;
   }
-  const PCT_TIP = "지난 3년 동안 매일의 풍향계 값을 줄 세웠을 때 이날보다 낮았던 날의 비율입니다. 50이면 한가운데, 90이면 3년 중 위쪽 10%입니다. 점수 계산과 구간은 바뀌지 않습니다.";
+  const PCT_TIP = "지난 3년 동안의 풍향계 점수 가운데 이날보다 점수가 낮았던 날의 비율입니다. 50이면 한가운데, 90이면 3년 중 상위 10%입니다. 점수 계산과 구간은 바뀌지 않습니다.";
 
   // ---------------------------------------------------------------- 상태·URL
   function readURL() {
@@ -197,7 +197,7 @@
   function pointsBlock(title, pts, kind) {
     if (!pts || !pts.length) return "";
     return `<div class="card sec pts ${kind || ""}"><h3>${title}</h3><ol>${pts.map((p, n) => `<li class="${TONE_NM[p.tone] ? "t-" + p.tone : ""}"><span class="no">${n + 1}</span><div>${p.h ? `<b>${toneTag(p.tone)}${esc(p.h)}</b>` : ""}<p>${esc(p.t)}</p></div></li>`).join("")}</ol>
-      <div class="note">숫자에 근거한 판단 보조입니다. 투자 권유가 아니며, 결정은 각자 하셔야 합니다.</div></div>`;
+      <div class="note">숫자를 바탕으로 판단을 돕는 자료입니다. 투자 권유가 아니며, 결정은 각자 하셔야 합니다.</div></div>`;
   }
   function scenarioBlock(sc, title = "앞으로 이렇게 되면") {
     if (!sc || !sc.length) return "";
@@ -206,7 +206,7 @@
   }
   const icWords = (ic) => { if (ic == null) return "자료 없음"; const a = Math.abs(ic), w = (M.EXPLAIN.ic_words.find(([lim]) => a < lim) || [0, ""])[1];
     // 12/11 외부 검수 — 순위상관이 음수면 '맞음'이 아니라 역관계로 읽는다(예 −0.18 → 약한 역관계가 관찰됨)
-    return ic < 0 && a >= 0.1 ? ({ "약하게 맞음": "약한 역관계가 관찰됨", "어느 정도 맞음": "어느 정도 역관계가 관찰됨", "꽤 잘 맞음": "꽤 뚜렷한 역관계가 관찰됨", "아주 잘 맞음": "아주 뚜렷한 역관계가 관찰됨" }[w] || w) : w; };
+    return ic < 0 && a >= 0.1 ? ({ "약하게 맞음": "약한 역관계가 보임", "어느 정도 맞음": "어느 정도 역관계가 보임", "꽤 잘 맞음": "꽤 뚜렷한 역관계가 보임", "아주 잘 맞음": "아주 뚜렷한 역관계가 보임" }[w] || w) : w; };
   function rankCorr(a, b) {
     const pr = []; a.forEach((x, k) => { if (x != null && b[k] != null) pr.push([x, b[k]]); });
     if (pr.length < 30) return null;
@@ -232,7 +232,7 @@
   }
 
   // ---------------------------------------------------------------- 사분면 (트렌드캐치·풍향계 탭)
-  const QZ = { "기회": "분할 매수 검토", "과열 주의": "추격 매수 자제", "위험": "비중 점검·현금 여유", "바닥 탐색": "돈 풀림 신호 기다리기" };
+  const QZ = { "기회": "분할 매수 검토", "과열 주의": "추격 매수 자제", "위험": "비중 점검·현금 여유", "바닥 탐색": "유동성 완화 신호 기다리기" };
   // 문장 단위로 나누기(영문 약어 Wall St. 같은 곳에서는 나누지 않음)
   const splitSent = (t) => String(t || "").split(/(?<![A-Za-z][.])(?<=[.?!])\s+(?=\S)/).map((x) => x.trim()).filter(Boolean);
   const numList = (v) => { const a = Array.isArray(v) ? v.filter(Boolean) : splitSent(v); return `<ol class="nlist">${a.map((x) => `<li>${esc(x)}</li>`).join("")}</ol>`; };
@@ -241,10 +241,10 @@
     const cur = pts[pts.length - 1]; if (!cur) return "";
     const old = pts[Math.max(0, pts.length - 5)], dx = cur.x - old.x, dy = cur.y - old.y, nm = quadName(cur);
     const base = {
-      "기회": "돈은 넉넉한데 심리는 식어 있는 자리입니다. 겁이 많을 때가 오히려 분할 매수에 유리했던 구간입니다.",
-      "과열 주의": "돈도 넉넉하고 심리도 달아오른 자리입니다. 보유는 유지하되 추격 매수는 줄이고, 심리가 4(과열)를 넘으면 이익 일부 확정을 검토할 때입니다.",
-      "위험": "돈은 줄어드는데 심리는 뜨거운 자리입니다. 가장 조심할 구간이라 비중을 점검하고 현금 여유를 두는 쪽이 낫습니다.",
-      "바닥 탐색": "돈도 줄고 심리도 식은 자리입니다. 급하게 팔기보다 유동성이 3 위로 돌아서는 신호를 기다리며 분할 매수를 준비할 때입니다.",
+      "기회": "유동성은 넉넉한데 심리는 식어 있는 상황입니다. 투자심리가 위축된 때가 오히려 분할 매수에 유리했던 구간입니다.",
+      "과열 주의": "유동성도 넉넉하고 심리도 달아오른 상황입니다. 보유는 유지하되 추격 매수는 줄이고, 심리가 4(과열)를 넘으면 일부 차익 실현을 검토할 때입니다.",
+      "위험": "유동성은 줄어드는데 심리는 달아오른 상황입니다. 가장 조심할 구간이라 비중을 점검하고 현금 여유를 두는 쪽이 낫습니다.",
+      "바닥 탐색": "유동성도 줄고 심리도 식은 상황입니다. 급하게 팔기보다 유동성이 3 위로 올라서는 신호를 기다리며 분할 매수를 준비할 때입니다.",
     }[nm];
     let mv = "";
     if (Math.abs(dx) >= 0.2 || Math.abs(dy) >= 0.2) {
@@ -373,7 +373,7 @@
     cards.push({ go: "board", tone: tone(spx == null ? null : Math.abs(spx) < 0.25 ? 0 : spx), tag: "오늘 시장", title: `S&P500 ${sgn(spx, 2, "%")}`, sub: `나스닥100 ${sgn(ndx, 2, "%")} · 코스피 ${hasK && kospi == null ? "휴장" : sgn(kospi, 2, "%")}` });
     const tl = labelTC(tcv);
     cards.push({ go: "tc", tone: tcv == null ? "flat" : tcv <= 2.5 ? "up" : tcv >= 3.5 ? "down" : "flat", tag: "심리 (트렌드캐치)", title: `${tcv ?? "—"} ${tl || ""}`,
-      sub: tcv == null ? "" : tcv <= 2.5 ? "겁이 많은 때 → 역발상 매수 기회 쪽" : tcv >= 3.5 ? "달아오른 때 → 추격 매수 조심" : "과열도 공포도 아닌 보통 상태" });
+      sub: tcv == null ? "" : tcv <= 2.5 ? "공포가 큰 때 → 역발상 매수 기회 쪽" : tcv >= 3.5 ? "달아오른 때 → 추격 매수 조심" : "과열도 공포도 아닌 보통 상태" });
     const ll = labelLQ(lqv);
     cards.push({ go: "lq", tone: lqv == null ? "flat" : lqv >= 3.5 ? "up" : lqv <= 2.5 ? "down" : "flat", tag: "유동성 (돈의 흐름)", title: `${lqv ?? "—"} ${ll || ""}`,
       sub: lqv == null ? "" : `주식에 ${M.LQ_STANCE[ll]}` });
@@ -394,12 +394,12 @@
     if (!verdict && !rows.length) return "";
     return `<div class="verdict" style="border-color:${z.color}"><div class="vh" style="color:${z.color}">총평</div><div class="vt">${esc(verdict)}</div>
       ${rows.length ? `<div class="vg">${rows.map(([k, v]) => `<div class="vr"><span>${k}</span><b>${esc(v)}</b></div>`).join("")}</div>` : ""}
-      <div class="vn">지표에 근거한 판단 보조이며 투자 권유가 아닙니다.</div></div>`;
+      <div class="vn">지표를 바탕으로 판단을 돕는 자료이며 투자 권유가 아닙니다.</div></div>`;
   }
   function windMeaning(cur) {
     const E = M.EXPLAIN, st = S.wind.stats.spx["60"] || {}, nd = (S.wind.stats.ndx || {})["60"] || {};
     const bd = zoneBounds(), rows = S.wind.zones.map((z, k) => ({ z, lo: bd[k][0], hi: bd[k][1] })).reverse();
-    const past = (r, nm) => r ? `<b class="num ${cls(r.mean)}">${sgn(r.mean, 1, "%")}</b><span>오른 경우 ${n2(r.win, 0)}% · 관측일 ${r.n}일(겹침)</span>` : `<b class="muted">사례 없음</b><span>아직 이 구간에 온 적이 없음</span>`;
+    const past = (r, nm) => r ? `<b class="num ${cls(r.mean)}">${sgn(r.mean, 1, "%")}</b><span>오른 경우 ${n2(r.win, 0)}% · 관측일 ${r.n}일(겹침)</span>` : `<b class="muted">사례 없음</b><span>아직 이 구간에 들어온 적이 없음</span>`;
     return `<div class="card sec wmean"><h3>역풍·순풍이 뭔가요?</h3><p class="wi">${esc(E.wind_intro)}</p>
       <div class="zl"><div class="zr zh"><span>구간 (점수)</span><span>뜻</span><span>새로 사기 · 갖고 있는 주식</span><span>과거 3개월 뒤 S&P500</span></div>
       ${rows.map(({ z, lo, hi }) => { const Z = E.zones[z.name] || {};
@@ -423,7 +423,7 @@
       const L = f.group === "tc" ? M.TC_LABELS : M.LQ_LABELS;
       const m = { key: k, name: f.name, short: f.short || f.name, unit: f.unit || "", dec: f.dec ?? 2, cat: f.cat || "E", isNew: true,
         desc: f.desc || f.why, freq: f.freq || "",
-        formula: `${tr}을 씁니다. 그날까지 공개된 최근 3년 값 중 지금 값이 어디쯤인지를 5등분해 1~5점을 매깁니다(값이 ${up ? "높을수록" : "낮을수록"} 점수가 높습니다).`,
+        formula: `${tr}을 씁니다. 그날까지 공개된 최근 3년 값을 5등분해, 지금 값이 어느 구간에 있는지에 따라 1~5점을 매깁니다(값이 ${up ? "높을수록" : "낮을수록"} 점수가 높습니다).`,
         bins: [["최근 3년 중 상위 20%", up ? 5 : 1], ["상위 20~40%", up ? 4 : 2], ["중간", 3], ["하위 20~40%", up ? 2 : 4], ["하위 20%", up ? 1 : 5]],
         up: `값이 ${up ? "오르면 점수가 오릅니다" : "오르면 점수가 내립니다"} (점수 5 = ${L[5]}).`, down: `값이 ${up ? "내리면 점수가 내립니다" : "내리면 점수가 오릅니다"} (점수 1 = ${L[1]}).`,
         evidence: `${f.activated || ""}부터 위원회(Fable 2 · Opus 3) 합의로 넣은 새 팩터입니다. ${f.why || ""}`,
@@ -508,7 +508,7 @@
     const dec = (W.rules && W.rules.decider) || {};
     const chk = last && last.check ? Object.entries(last.check).map(([k, c]) => `<span class="wtag">${esc(k.replace(/최근(\d+)주·/, "최근 $1주 신호의 "))} 성적: 순풍 ${esc(String(c["순풍"]).replace("평균 None%", "—"))} · 역풍 ${esc(String(c["역풍"]).replace("평균 None%", "—"))} · 같은 기간 평균 ${c["같은기간_평균%"]}% · 맞힌 횟수(평균 대비) ${esc(c["방향적중_평균대비"])}</span>`).join("") : "";
     return `<div class="card sec wts"><h3>가중치 점검 <span class="muted" style="font-weight:600;font-size:13px">· 매주 일요일 (주간 점검 · 월 1회 조정 · 분기 구조)</span> <button id="wlockout" type="button" class="muted" style="float:right;border:0;background:none;font-size:12px;cursor:pointer">잠그기</button></h3>
-      <div class="cap">풍향계는 증시의 방향을 미리 맞히려는 지표입니다. 매주 일요일 풍향계가 가리킨 방향이 실제로 맞았는지 확인합니다. 주간은 바꾸지 않고 목표만 그림자로 기록하고, 가중치는 매달 첫 일요일 한 번 목표 쪽으로 λ=n÷(n+20)만큼만 옮깁니다(관문 셋을 모두 넘을 때만). 지표를 넣고 빼는 것은 분기(1·4·7·10월 첫 일요일)에만 합니다. 결정은 가장 최신 Claude 모델${dec.name ? `(지금 ${esc(dec.name)})` : ""}이, 적용은 Claude Opus가 합니다. 새 팩터를 넣거나 빼는 일은 Fable 2명·Opus 3명 위원회가 합의한 것만 반영합니다. 바뀌면 다음 거래일부터 적용되고, 이미 나온 과거 점수는 그대로입니다.</div>
+      <div class="cap">풍향계는 증시의 방향을 미리 맞히려는 지표입니다. 매주 일요일 풍향계가 가리킨 방향이 실제로 맞았는지 확인합니다. 주간 점검에서는 바꾸지 않고 목표치만 따로 기록해 두며, 가중치는 매달 첫 일요일에 한 번 목표 쪽으로 λ=n÷(n+20)만큼만 옮깁니다(세 가지 기준을 모두 넘을 때만). 지표를 넣고 빼는 것은 분기(1·4·7·10월 첫 일요일)에만 합니다. 결정은 가장 최신 Claude 모델${dec.name ? `(지금 ${esc(dec.name)})` : ""}이, 적용은 Claude Opus가 합니다. 새 팩터를 넣거나 빼는 것은 Fable 2명·Opus 3명 위원회가 합의한 경우에만 반영합니다. 바뀌면 다음 거래일부터 적용되고, 이미 나온 과거 점수는 그대로입니다.</div>
       <div class="wvh"><span class="pill" style="background:#3b5b99">버전 ${v.v}</span><span>${v.from}부터 적용${pending ? " (다음 거래일부터)" : ""} · ${esc(v.by || "")}</span>${last ? `<span class="muted">최근 점검 ${last.date} (${lv(last.level)} · ${last.decision})</span>` : `<span class="muted">아직 점검 전</span>`}${sch && sch.next ? `<span class="muted">다음 점검 ${sch.next} (${lv(sch.next_level)})</span>` : ""}</div>
       ${last && last.direction_note ? `<div class="wsum"><b>방향 점검 (${last.date})</b> ${esc(last.direction_note)}</div>` : ""}
       ${chk ? `<div class="wtags" style="margin:4px 0 6px">${chk}</div>` : ""}
@@ -532,7 +532,7 @@
     const part = (nm, val, col, note) => `<div class="wp"><div class="wpn">${nm}<span class="num">${val == null ? "—" : n2(val, 0)}</span></div><div class="wpb"><i style="width:${val ?? 0}%;background:${col}"></i></div><div class="wpt">${note}</div></div>`;
     const tcv = at("tc", i), lqv = at("lq", i), E = M.EXPLAIN;
     const autoPts = [
-      { h: `풍향계 ${v ?? "—"}점, '${z.name}'`, t: `${z.act} 구간입니다. 높을수록(순풍) 이후 지수가 좋았고, 낮을수록(역풍) 조심할 때였습니다.` },
+      { h: `풍향계 ${v ?? "—"}점, '${z.name}'`, t: `${z.act} 구간입니다. 높을수록(순풍) 이후 지수 흐름이 좋았고, 낮을수록(역풍) 조심해야 할 때였습니다.` },
       { h: `심리 ${tcv ?? "—"} ${labelTC(tcv) || ""}`, t: (cm.tc_summary || (typeof cm.tc === "string" ? cm.tc : "")) || "트렌드캐치 탭에서 지표별로 볼 수 있습니다." },
       { h: `유동성 ${lqv ?? "—"} ${labelLQ(lqv) || ""}${lqExt(i) ? ` · ${lqExt(i)}` : ""}`, t: (cm.lq_summary || (typeof cm.lq === "string" ? cm.lq : "")) || "유동성 탭에서 지표별로 볼 수 있습니다." },
     ];
@@ -561,7 +561,7 @@
         <div class="card"><h3>${esc(E.track_title)}</h3><div class="cap">${esc(E.track_cap)}</div>
           <div class="chartbox"><canvas id="wtrack"></canvas></div></div></div>
       ${weightsCard(i)}
-      <div class="note">풍향계는 2023-09부터 계산됩니다(트렌드캐치 지표가 5개 이상 모이는 시점). 기간이 3년 남짓이라 매일 쌓이면서 검증이 계속됩니다. 과거 관계가 앞으로도 같다는 보장은 없습니다.</div>`;
+      <div class="note">풍향계는 2023-09부터 계산됩니다(트렌드캐치 지표가 5개 이상 모이는 시점). 기간이 3년 남짓이어서, 자료가 매일 쌓이는 대로 검증을 계속합니다. 과거 관계가 앞으로도 같다는 보장은 없습니다.</div>`;
     $("#view").innerHTML = html;
     bindInfo(); bindGo(); bindQuad(i, cm);
     $("#view").querySelectorAll("[data-jump]").forEach((x) => x.onclick = (e) => { e.stopPropagation(); const t = document.getElementById(x.dataset.jump); if (t) t.scrollIntoView({ behavior: "smooth", block: "start" }); });
@@ -614,7 +614,7 @@
         scales: { x: axisX(7), y: yW, y2: { position: "right", min: -R, max: R, ticks: { color: "#98acd0", callback: (x) => x + "%" }, grid: { display: false }, title: { display: true, text: `${hn} 뒤 수익률`, color: "#98acd0" } } } } });
     const ic = rankCorr(wv, fwd);
     $("#wlinecap").textContent = `금색 = 풍향계(왼쪽) · 흰색 = 그날 S&P500을 샀다면 ${hn} 뒤 수익률(오른쪽) · 가운데 점선 = 풍향계 50 / 수익률 0%`;
-    $("#wlinen").textContent = E.forward.split("{h}").join(hn) + (ic == null ? "" : ` 이 화면 기간의 같은 방향 정도: ${ic > 0 ? "+" : ""}${ic.toFixed(2)} (${icWords(ic)}).`);
+    $("#wlinen").textContent = E.forward.split("{h}").join(hn) + (ic == null ? "" : ` 이 화면 기간에 같은 방향으로 움직인 정도: ${ic > 0 ? "+" : ""}${ic.toFixed(2)} (${icWords(ic)}).`);
   }
   function drawWindLead(z, v) {
     killChart("wlead"); const el = $("#wlead"); if (!el) return;
@@ -628,7 +628,7 @@
     const f = (x) => (x > 0 ? "+" : "") + x.toFixed(2);
     const st60 = (S.wind.stats.spx["60"] || {})[z.name];
     $("#wleadn").innerHTML = `<div><b>한 줄 요약</b>풍향계는 바로 다음 주보다 <b>1~3개월 뒤</b>를 더 잘 맞혔습니다. S&P500 기준 1주 뒤 ${f(L.spx.fwd["5"])}(${icWords(L.spx.fwd["5"])}) → 3개월 뒤 ${f(L.spx.fwd["60"])}(${icWords(L.spx.fwd["60"])}), 나스닥100 3개월 뒤 ${f(L.ndx.fwd["60"])}(${icWords(L.ndx.fwd["60"])}).</div>
-      ${st60 && v != null ? `<div><b>지금에 대입하면</b>풍향계 ${v}(${z.name})와 같은 구간이었던 관측일 ${st60.n}일(구간이 겹쳐 독립 사례는 더 적음) 동안, 3개월 뒤 S&P500은 평균 ${sgn(st60.mean, 1, "%")}였고 ${n2(st60.win, 0)}%의 경우 올랐습니다.</div>` : ""}
+      ${st60 && v != null ? `<div><b>지금에 적용하면</b>풍향계 ${v}(${z.name})와 같은 구간이었던 관측일 ${st60.n}일(구간이 겹쳐 독립 사례는 더 적음) 동안, 3개월 뒤 S&P500은 평균 ${sgn(st60.mean, 1, "%")}였고, 오른 경우가 ${n2(st60.win, 0)}%였습니다.</div>` : ""}
       <div><b>왜 같은 날엔 반대로 보이나</b>주가가 많이 빠진 뒤에 풍향계가 올라가는 구조라, 지난 3개월 수익률과는 ${f(L.spx.past["60"])}로 반대 방향입니다. 그래서 같은 날 그래프에서는 지수와 엇갈려 보입니다. 관측일 ${L.spx.n["60"]}거래일(3개월 구간이 겹쳐 독립 사례는 더 적음).</div>`;
   }
   function drawWindTrack() {
@@ -707,7 +707,7 @@
       return `<tr class="click" data-info="board:${k}" data-db="${k}"><td>${nm}</td><td class="num">${fmt(was)}</td><td class="num now">${fmt(now)}</td><td class="num ${ch == null ? "flat" : ch * good > 0 ? "up" : ch * good < 0 ? "down" : "flat"}">${chs}</td></tr>`;
     }).join("");
     return `<div class="card"><h3>시장 체력 (Breadth)</h3>
-      <div class="cap"><b>기준</b> 미국 상장 주식 ${br.universe.toLocaleString()}종목(ETF 제외)과 S&P500 503종목 · ${short(b.date)} 종가 · 항목을 누르면 지난 값 차트와 설명</div>
+      <div class="cap"><b>기준</b> 미국 상장 주식 ${br.universe.toLocaleString()}종목(ETF 제외)과 S&P500 503종목 · ${short(b.date)} 종가 · 항목을 누르면 과거 추이 차트와 설명</div>
       <table class="bt"><tr><th>항목</th><th>${pv ? short(pv.date) : "전날"}</th><th>${short(b.date)}</th><th>변화</th></tr>
         ${grp(`미국 전체 ${br.universe.toLocaleString()}종목`, [["adv", "오른 종목", 0, 1], ["dec", "내린 종목", 0, -1], ["nh", "52주 신고가", 0, 1], ["nl", "52주 신저가", 0, -1], ["above50", "50일선 위", 1, 1], ["above200", "200일선 위", 1, 1]])}
         ${grp("S&P500 503종목", [["sp500_above50", "50일선 위", 1, 1], ["sp500_above200", "200일선 위", 1, 1]])}</table>
@@ -816,12 +816,12 @@
   // 점수는 수준 구간만 본다 → 수준은 무난해도 방향·속도가 위험 쪽인 지표는 점수와 따로 빨간 줄로 알린다(점수 규칙 고치기는 시험 뒤 — 허브 B 일감 풍향계-판정-맞추기).
   const WARN = {
     hy: (kind, i) => { const c = C(kind === "tc" ? "tc_hy" : "lq_hy"), v = c[i], v0 = c[i - 63]; if (v == null || v0 == null) return "";
-      const ch = (v - v0) * 100; return ch >= 50 ? `3개월 +${Math.round(ch)}bp — 빠르게 벌어지는 중(돈줄이 조이는 신호)` : ""; },
-    vix: (kind, i) => { const v = C("tc_vix")[i]; return v != null && v >= 25 ? `${v.toFixed(1)} — 평소(17 안팎)보다 높다. 점수 '중립'이지만 겁이 커진 상태` : ""; },
+      const ch = (v - v0) * 100; return ch >= 50 ? `3개월 +${Math.round(ch)}bp — 빠르게 벌어지는 중(돈줄이 마르는 신호)` : ""; },
+    vix: (kind, i) => { const v = C("tc_vix")[i]; return v != null && v >= 25 ? `${v.toFixed(1)} — 평소(17 안팎)보다 높다. 점수는 '중립'이지만 불안이 커진 상태` : ""; },
     vol: (kind, i) => { const v = C("lq_vol")[i], a = C("spx"), d1 = a[i] != null && a[i - 1] != null ? (a[i] / a[i - 1] - 1) * 100 : null;
-      return v != null && v >= 110 && d1 != null && d1 < -0.5 ? `지수가 ${d1.toFixed(1)}% 내린 날 거래량이 늘었다 — 돈이 들어온 게 아니라 파는 물량(분산)` : ""; },
+      return v != null && v >= 110 && d1 != null && d1 < -0.5 ? `지수가 ${d1.toFixed(1)}% 내린 날 거래량이 늘었다 — 자금이 들어온 게 아니라 매도 물량이 나온 것(분산)` : ""; },
     margin: (kind, i) => { const c = C(kind === "tc" ? "tc_margin" : "lq_margin"), v = c[i], v0 = c[i - 63]; if (v == null || v0 == null) return "";
-      return v0 - v >= 10 ? `3개월 새 ${v0.toFixed(0)}% → ${v.toFixed(0)}% — 빚투 증가세가 빠르게 식는 중` : ""; },
+      return v0 - v >= 10 ? `3개월 새 ${v0.toFixed(0)}% → ${v.toFixed(0)}% — 빚투 증가세가 빠르게 둔화하는 중` : ""; },
   };
   function dirWarn(kind, key, i) { const f = WARN[key], t = f ? f(kind, i) : "";
     return t ? `<div class="hyw" style="margin-top:4px;font-size:12.5px;font-weight:800;color:#b42318">⚠ ${t}</div>` : ""; }
@@ -892,7 +892,7 @@
           <div class="note">${esc(E.corr_sign)}</div>
           <div class="ctitle" style="margin-top:10px">점수(왼쪽 축)와 <span id="clname"></span>(오른쪽 축) 흐름</div><div class="chartbox sm"><canvas id="cline"></canvas></div>
           <div class="ctitle" style="margin-top:10px">시기마다 관계가 같았나 <small>(최근 26주씩 끊어서 · 점수 vs 4주 뒤 수익률)</small></div><div class="chartbox sm"><canvas id="croll"></canvas></div><div class="note">${esc(E.corr_roll)}</div></div></div>
-      <div class="note">${kind === "tc" ? "트렌드캐치 과거값은 웹에서 확인하는 4개 지표(F&G·AAII·풋콜·신용융자)의 과거 기록이 부족해 대부분 5~6개 지표로 계산됐습니다. 매일 쌓이면서 정확해집니다." : "유동성은 신용융자 과거 기록이 부족한 기간은 나머지 지표 가중치로 다시 나눠 계산했습니다."} 코스피는 미국 t일 다음 한국 거래일 종가로 맞췄습니다. 과거 관계가 앞으로도 같다는 보장은 없습니다.</div></div>`;
+      <div class="note">${kind === "tc" ? "트렌드캐치 과거값은 웹에서 확인하는 4개 지표(F&G·AAII·풋콜·신용융자)의 과거 기록이 부족해 대부분 5~6개 지표로 계산됐습니다. 기록이 매일 쌓이면서 더 정확해집니다." : "유동성은 신용융자 과거 기록이 부족한 기간에는 그 가중치를 나머지 지표에 다시 나눠 계산했습니다."} 코스피는 미국 t일 다음 한국 거래일 종가로 맞췄습니다. 과거 관계가 앞으로도 같다는 보장은 없습니다.</div></div>`;
   }
   function drawMini(kind, i) {
     killChart("cmini"); const el = $("#cmini"); if (!el) return;
@@ -912,9 +912,9 @@
     let tn = 0, tm = 0; Object.values(bk).forEach((r) => { tn += r.n; tm += r.mean * r.n; });
     const avg = tn ? tm / tn : null, cb = bk[lab];
     $("#cnow").innerHTML = v == null ? "이 날짜의 점수가 없습니다." : cb
-      ? `<b>지금 ${nm} ${v} = '${lab}' 구간</b><div>과거 ${nm}가 '${lab}'였던 <b>${cb.n}주</b> 동안, 그때 ${ix}를 샀다면 <b>${hn}</b> 평균 <b class="num ${cls(cb.mean)}">${sgn(cb.mean, 1, "%")}</b>였고, <b>${n2(cb.win, 0)}%</b>의 경우 올랐습니다.
+      ? `<b>지금 ${nm} ${v} = '${lab}' 구간</b><div>과거 ${nm}가 '${lab}'였던 <b>${cb.n}주</b> 동안, 그때 ${ix}를 샀다면 <b>${hn}</b> 평균 <b class="num ${cls(cb.mean)}">${sgn(cb.mean, 1, "%")}</b>였고, 오른 경우가 <b>${n2(cb.win, 0)}%</b>였습니다.
         ${avg != null ? `모든 주 평균(${sgn(avg, 1, "%")})보다 ${cb.mean > avg + 0.5 ? "<b class='up'>좋았습니다</b>" : cb.mean < avg - 0.5 ? "<b class='down'>나빴습니다</b>" : "비슷했습니다"}.` : ""}${cb.n < 8 ? " <span class='muted'>(표본이 적어 참고만 하세요)</span>" : ""}</div>`
-      : `<b>지금 ${nm} ${v} = '${lab}' 구간</b><div>과거에 '${lab}' 구간이었던 주가 없어 비교할 수 없습니다. 아래 막대에서 다른 구간을 참고하세요.</div>`;
+      : `<b>지금 ${nm} ${v} = '${lab}' 구간</b><div>과거에 '${lab}' 구간이었던 적이 한 주도 없어 비교할 수 없습니다. 아래 막대에서 다른 구간을 참고하세요.</div>`;
     $("#cstat").innerHTML = Object.entries(IDX_NAME).map(([k, inm]) => { const ic = all[k] && all[k].ic[S.h];
       return `<button class="cs ${k === S.idx ? "on" : ""}" data-v="${k}"><span>${inm} · ${hn}</span><b class="num ${ic == null ? "" : ic < 0 ? "down" : "up"}">${ic == null ? "—" : (ic > 0 ? "+" : "") + ic.toFixed(2)}</b><em>${icWord(ic)}</em></button>`; }).join("");
     $("#cstat").querySelectorAll(".cs").forEach((x) => x.onclick = () => { S.idx = x.dataset.v; $("#segIdx").querySelectorAll("button").forEach((y) => y.classList.toggle("on", y.dataset.v === S.idx)); drawCorr(kind, i); });
@@ -927,7 +927,7 @@
         tooltip: { callbacks: { label: (c) => { const b = bk[Z[c.dataIndex]]; return b ? ` 평균 ${b.mean}% · 오른 경우 ${b.win}% · ${b.n}주` : " 표본 없음"; } } } },
         scales: { x: { ticks: { color: "#dfe7f7", font: { size: 13 } }, grid: { display: false } }, y: { ticks: { color: "#98acd0", callback: (x) => x + "%" }, grid: { color: "#3a5890" } } } } });
     const ic = cr.ic[S.h];
-    $("#cnote").innerHTML = `막대 = 그 구간일 때 샀다면 ${hn} 평균 수익률 · 금색 테두리 = 지금 구간. ${ix} ${hn} 기준 맞힌 정도 <b>${ic == null ? "—" : (ic > 0 ? "+" : "") + ic.toFixed(2)}</b> → ${ic == null ? "" : ic < -0.1 ? "점수가 높을수록(" + (kind === "tc" ? "들뜰수록" : "돈이 넉넉할수록") + ") 그 뒤 수익이 낮은 편이었습니다." : ic > 0.1 ? "점수가 높을수록 그 뒤 수익도 높은 편이었습니다." : "점수와 그 뒤 수익 사이에 뚜렷한 관계가 없었습니다."} 막대를 누르면 오른 비율과 표본 수가 보입니다.`;
+    $("#cnote").innerHTML = `막대 = 그 구간에서 샀을 때 ${hn} 평균 수익률 · 금색 테두리 = 지금 구간. ${ix} ${hn} 기준 맞힌 정도 <b>${ic == null ? "—" : (ic > 0 ? "+" : "") + ic.toFixed(2)}</b> → ${ic == null ? "" : ic < -0.1 ? "점수가 높을수록(" + (kind === "tc" ? "달아오를수록" : "돈이 넉넉할수록") + ") 그 뒤 수익이 낮은 편이었습니다." : ic > 0.1 ? "점수가 높을수록 그 뒤 수익도 높은 편이었습니다." : "점수와 그 뒤 수익 사이에 뚜렷한 관계가 없었습니다."} 막대를 누르면 오른 비율과 표본 수가 보입니다.`;
     const ds = D(), we = weekEnds(i, S.range === "1y" ? 53 : 160);
     charts.cline = new Chart($("#cline"), { type: "line", plugins: [bandPlugin(CC)],
       data: { labels: we.map((k) => ds[k]), datasets: [
@@ -977,7 +977,7 @@
       const c = F[f.t], sk = f.spark || [], r3 = sk.length > 1 ? (sk[sk.length - 1] / sk[0] - 1) * 100 : null;
       // 왜 신고가인가(12/2 20:34 선생님 "왜 이게 신고가인지 포인트를 2~3줄") — 해석 담당이 쓴 why, 없으면 가격 자료로 두 줄
       const mx = sk.length > 2 ? Math.max(...sk.slice(0, -1)) : null, ov = mx ? (sk[sk.length - 1] / mx - 1) * 100 : null;
-      const auto = r3 == null ? "" : `석 달 ${sgn(r3, 1, "%")} 오른 끝에${ov != null && ov > 0 ? ` 석 달 고점(${n2(mx, 2)}달러)을 ${n2(ov, 1)}% 넘어섰습니다` : ov != null ? ` 장중 52주 고점을 새로 썼습니다(종가는 석 달 고점보다 ${n2(-ov, 1)}% 아래)` : " 52주 고점에 닿았습니다"}. 오늘 ${sgn(f.chg, 2, "%")}.`;
+      const auto = r3 == null ? "" : `석 달 ${sgn(r3, 1, "%")} 오른 끝에${ov != null && ov > 0 ? ` 석 달 고점(${n2(mx, 2)}달러)을 ${n2(ov, 1)}% 넘어섰습니다` : ov != null ? ` 장중 52주 고점을 새로 썼습니다(종가는 석 달 고점보다 ${n2(-ov, 1)}% 아래)` : " 52주 고점에 도달했습니다"}. 오늘 ${sgn(f.chg, 2, "%")}.`;
       const why = (c && c.why) || auto;
       const whyB = why ? `<div class="why"><div class="k">왜 신고가인가</div>${esc(why)}</div>` : "";
       const body = c ? `${whyB}<div><div class="k">무슨 회사 (BM)</div>${esc(c.bm)}</div><div class="hr"></div>
@@ -994,7 +994,7 @@
     // 신고가 TOP40 표
     html += `<div class="card sec"><h3>신고가 TOP${top} 종목</h3><div class="cap">제목(티커·섹터·시총·등락)을 누르면 오름차순·내림차순으로 정렬 · S&P = S&P500 구성종목 · 회사 설명은 Claude 작성</div>
       <div class="t40w" id="t40">${t40Tables(b)}</div></div>
-      <div class="note">미국 ${short(b.date)} 정규장 기준 · 실적은 그날 상승의 단일 원인으로 단정하지 않음 · 생성 ${esc(b.generated)}</div>`;
+      <div class="note">미국 ${short(b.date)} 정규장 기준 · 실적 하나 때문에 그날 올랐다고 단정하지 않음 · 생성 ${esc(b.generated)}</div>`;
     $("#view").innerHTML = html;
     killChart("donut");
     charts.donut = new Chart($("#donut"), { type: "doughnut",
@@ -1026,7 +1026,7 @@
     const i = idxOf(S.date), cm = (await comments(D()[i])) || {};
     $("#view").innerHTML = `${inputHealth("tc", i)}<div class="grid g2">${compositeCard("tc", i, cm)}${quadrant(i, cm)}</div>
       ${pointsBlock("트렌드캐치 코멘트", asPoints(cm.tc_points, cm.tc), "tc")}
-      <div class="card sec"><h3 class="tch">${M.tc.length}개 지표</h3><div class="cap">타일을 누르면 지난 값 차트와 계산 방법·의미가 나옵니다 · 점수 5 = 광기, 1 = 공포</div>
+      <div class="card sec"><h3 class="tch">${M.tc.length}개 지표</h3><div class="cap">타일을 누르면 과거 추이 차트와 계산 방법·의미가 나옵니다 · 점수 5 = 광기, 1 = 공포</div>
         <div class="grid tg" style="margin-top:8px">${tiles("tc", M.tc, i)}</div></div>
       <div class="sec">${heatmap("tc", M.tc, i)}</div>${corrBlock("tc")}${analysisBlock("tc")}`;
     bindInfo(); bindQuad(i, cm); bindHeat(); bindCorr("tc", i); drawMini("tc", i); bindAnalysis("tc");
@@ -1097,7 +1097,7 @@
       return `${esc(x.name)} <b class="num">${v}</b>${c}${x.note ? ` <span class="w">${esc(x.note)}</span>` : ""}${x.date ? ` <span class="w">${String(x.date).length === 10 ? short(String(x.date)) : +String(x.date).slice(5, 7) + "월"}</span>` : ""}`;
     }).join(" · ");
     box.innerHTML = `<h3 class="lqh">매크로 보조판 — 점수에는 안 들어갑니다</h3>
-      <div class="cap">채권 변동성·VIX 기간구조·기대인플레·성장 실시간 추정·선물 포지션·은행 지준·세계 중앙은행·국채 공급을 한눈에. 값 · 1주 변화 · 최근 3년 중 위치(100에 가까울수록 3년 중 높은 쪽). 풍향계 점수에 넣을지는 미리 정한 잣대로 시험해서 통과한 것만 — 12/3 시험에서는 통과한 지표가 없어 모두 참고용입니다(${esc(b.updated || "")}).</div>
+      <div class="cap">채권 변동성·VIX 기간구조·기대인플레·성장 실시간 추정·선물 포지션·은행 지준·세계 중앙은행·국채 공급을 한눈에. 값 · 1주 변화 · 최근 3년 중 위치(100에 가까울수록 3년 중 높은 쪽). 풍향계 점수에는 미리 정한 기준으로 시험해서 통과한 것만 넣는데, 12/3 시험에서는 통과한 지표가 없어 모두 참고용입니다(${esc(b.updated || "")}).</div>
       <div class="grid tg" style="margin-top:8px">${(b.cards || []).map(tile).join("")}</div>
       ${cm ? `<div class="note" style="margin-top:8px"><b>원자재</b> · ${cm}</div>` : ""}
       ${mb ? `<div class="note" style="margin-top:8px"><b>시장 폭·신용·옵션</b> <span class="w">표시 전용</span> · ${mb}</div>` : ""}
@@ -1114,9 +1114,9 @@
     let before = 0; for (let k = 1; k < d.getDate(); k++) if (bd(d.getFullYear(), d.getMonth(), k)) before++;
     const me = left <= 1 || before === 0;
     return `<div class="card" style="margin:0 0 10px"><div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
-      <b>자금시장 경보 SOFR−IORB</b><span class="pill ${tone[1]}">${tone[0]}</span>${me ? `<span class="pill nodata">월말 효과 가능</span>` : ""}
+      <b>자금시장 경보 SOFR−IORB</b><span class="pill ${tone[1]}">${tone[0]}</span>${me ? `<span class="pill nodata">월말 영향일 수 있음</span>` : ""}
       <span class="num" title="TGCR−IORB ${tg == null ? "—" : sgn(tg, 1, "bp")}">5일 평균 <b>${sgn(v5, 1, "bp")}</b> · 오늘 ${sgn(v, 0, "bp")}</span></div>
-      <div class="cap">레포 금리(SOFR)가 지준부리(IORB)보다 높으면 은행 돈이 빠듯하다는 뜻 · 0 아래 평온 · 0~10bp 빠듯 · 10bp 넘게 며칠 이어지면 경색 신호 · 점수에는 안 들어감(표시만)</div>
+      <div class="cap">레포 금리(SOFR)가 지급준비금 이자(IORB)보다 높으면 은행 자금이 빠듯하다는 뜻 · 0 아래 평온 · 0~10bp 빠듯 · 10bp 넘게 며칠 이어지면 경색 신호 · 점수에는 안 들어감(표시만)</div>
       <div style="height:90px;margin-top:6px"><canvas id="mmline"></canvas></div></div>`;
   }
   // 12번째 지표 타일: SOFR − IORB(2026-12-02 선생님 "12개 지표로") — 점수 밖, 5일 평균으로 평온·빠듯·경색 신호
@@ -1125,12 +1125,12 @@
     if (v == null) return "";
     const b = v5 ?? v, lv = b < 0 ? 0 : b < 10 ? 1 : 2, cls = ["lq4", "lq2", "lq1"][lv], nm = ["평온", "빠듯", "경색 신호"][lv];
     const d = new Date(D()[i] + "T00:00:00"), dm = d.getDate(), last = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
-    const edge = dm <= 1 || dm >= last - 2 ? `<span class="ob">월말 효과 가능</span>` : "";
+    const edge = dm <= 1 || dm >= last - 2 ? `<span class="ob">월말 영향일 수 있음</span>` : "";
     const arrow = v0 == null ? "—" : v > v0 ? `<span class="up">▲${Math.round(v - v0)}</span>` : v < v0 ? `<span class="down">▼${Math.round(v0 - v)}</span>` : `<span class="flat">-</span>`;
     return `<div class="catlb">E. 은행 단기자금 — 점수에는 안 들어가고 경보로만 봅니다</div><div class="grid tg"><div class="tile band ${cls}">
       <div class="n">SOFR − IORB (bp)</div><div class="v num">${v > 0 ? "+" : ""}${Math.round(v)}${edge}</div>
       <div class="f"><span class="pill ${cls}">${nm}</span><span>5일 평균 ${v5 == null ? "—" : (v5 > 0 ? "+" : "") + v5.toFixed(1)} · 1주 전 ${arrow}</span></div>
-      <div class="cap" style="margin-top:6px">레포 금리(SOFR)가 은행이 연준에 맡겨 받는 이자(IORB)보다 높으면 은행 현금이 빠듯하다는 뜻입니다. 0 아래면 넉넉, 10bp 넘게 며칠 이어지면 경고.</div></div></div>`;
+      <div class="cap" style="margin-top:6px">레포 금리(SOFR)가 은행이 연준에 돈을 맡기고 받는 이자(IORB)보다 높으면 은행 현금이 빠듯하다는 뜻입니다. 0 아래면 넉넉, 10bp 넘게 며칠 이어지면 경고.</div></div></div>`;
   }
   function drawMM(i) {
     killChart("mmline"); const el = $("#mmline"); if (!el) return;
@@ -1152,7 +1152,7 @@
       ${on ? `<div class="note" style="margin-top:8px">참고(구버전) 1판 11지표 종합: <b>${at("lq_old", i) ?? "—"}</b> · 공식 유동성(2판): <b>${at("lq", i) ?? "—"}</b></div>` : ""}</details>
       <div class="sec">${heatmap("lq", M.lq, i)}</div>`;
     const p2 = at("lq2_pct", i);
-    const top = on ? `<div class="note" style="margin:0 2px 10px"><b>2026-12-03부터 유동성은 '지금 돈이 풀리는 쪽으로 가나'를 3개월 변화로 봅니다(2판).</b> 6개 지표의 3개월 변화가 최근 3년 중 어디쯤인지(백분위)를 평균해 1~5로 바꿉니다.${lqExt(i) ? ` 오늘은 ${lqExtLine(i)}.` : p2 == null ? "" : ` 오늘 종합(평균)은 최근 3년 중 하위 ${n2(p2, 0)}% 자리입니다.`}</div>` : "";
+    const top = on ? `<div class="note" style="margin:0 2px 10px"><b>2026-12-03부터 유동성은 '지금 돈이 풀리는 쪽으로 가나'를 3개월 변화로 봅니다(2판).</b> 6개 지표의 3개월 변화가 최근 3년 중 어디쯤인지(백분위)를 평균해 1~5로 바꿉니다.${lqExt(i) ? ` 오늘은 ${lqExtLine(i)}.` : p2 == null ? "" : ` 오늘 종합(평균)은 최근 3년 중 하위 ${n2(p2, 0)}%에 해당합니다.`}</div>` : "";
     const newBlock = on ? `<div class="card sec"><h3 class="lqh">2판 6지표 — 공식 유동성 점수</h3><div class="cap">값 = 3개월(60영업일) 사이 변화 · 점수 1~5 = 그 변화가 최근 3년 중 어디쯤인가(돈이 풀리는 쪽이 5) · 비중은 모두 같음(16.7%) · 자료: FRED</div><div class="grid tg">${lq2Tiles(i)}</div></div>` : "";
     $("#view").innerHTML = `${inputHealth("lq", i)}${top}<div class="grid g2">${compositeCard("lq", i, cm)}${catCards(i)}</div>
       ${pointsBlock("유동성 코멘트", asPoints(cm.lq_points, cm.lq), "lq")}
@@ -1181,7 +1181,7 @@
     if (mv == null) return cats;
     const b = m5 ?? mv, lv = b < 0 ? 0 : b < 10 ? 1 : 2, cls = ["lq4", "lq2", "lq1"][lv];
     const dd = new Date(D()[i] + "T00:00:00"), last = new Date(dd.getFullYear(), dd.getMonth() + 1, 0).getDate();
-    const edge = dd.getDate() <= 1 || dd.getDate() >= last - 2 ? `<span class="ob">월말 효과 가능</span>` : "";
+    const edge = dd.getDate() <= 1 || dd.getDate() >= last - 2 ? `<span class="ob">월말 영향일 수 있음</span>` : "";
     const md = m0 == null ? null : mv - m0, mchg = md == null ? "—" : md === 0 ? "변화 없음" : `<span class="${md > 0 ? "down" : "up"}">${sgn(md, 0)}bp</span>`;
     return cats + `<div class="catlb">E. 은행 단기자금 — 점수에는 안 들어가고 경보로만 봅니다</div><div class="grid lqcg"><div class="tile lqcc band ${cls}">
       <div class="lqh4">SOFR − IORB <span class="w">bp · 점수 밖</span></div><div class="lqmean">${MM_DESC}</div>
@@ -1258,7 +1258,7 @@
       <div class="ctl"><div class="seg" id="segA">${[["spx", "S&P500"], ["ndx", "나스닥100"]].map(([k, v]) => `<button data-v="${k}" class="${S.aidx === k ? "on" : ""}">${v}</button>`).join("")}</div></div>
       <div style="overflow-x:auto"><table class="st at" id="atable"></table></div>
       <div class="note" id="asum"></div>
-      <div class="note">읽는 법: 'N주 뒤'가 크면 앞으로를 설명하는 <b>선행</b> 지표, '지난 13주 반영'이 크면 이미 지나간 흐름을 비추는 <b>후행</b> 지표입니다. 분석 기간 ${S.analysis.start} ~ ${S.analysis.end}, 공개 지연을 반영해 그 시점에 알 수 있던 값만 썼습니다. 과거 관계가 앞으로도 같다는 보장은 없습니다.</div></div>`;
+      <div class="note">읽는 법: 'N주 뒤'가 크면 앞으로의 흐름을 미리 보여 주는 <b>선행</b> 지표, '지난 13주 반영'이 크면 이미 지나간 흐름을 반영하는 <b>후행</b> 지표입니다. 분석 기간 ${S.analysis.start} ~ ${S.analysis.end}, 공개 지연을 반영해 그 시점에 알 수 있던 값만 썼습니다. 과거 관계가 앞으로도 같다는 보장은 없습니다.</div></div>`;
   }
   function drawAnalysis(kind) {
     const el = $("#atable"); if (!el || !S.analysis) return;
@@ -1274,7 +1274,7 @@
     const hv = (r) => r.sig["13"] ? ["13", r.ic["13"]] : ["4", r.ic["4"]];
     const lead = ok.filter((x) => x.r.sig["13"] || x.r.sig["4"]).sort((a, b) => Math.abs(hv(b.r)[1]) - Math.abs(hv(a.r)[1]));
     const lag = ok.filter((x) => Math.abs(x.r.past13 || 0) >= 0.3).map((x) => x.n);
-    $("#asum").innerHTML = `요약 (${S.aidx === "spx" ? "S&P500" : "나스닥100"}, 6년 이상 자료만): 통계적으로 의미 있는 선행 지표는 ${lead.length ? lead.map((x) => { const [h, v] = hv(x.r); return `${x.n}(${h}주 뒤 ${v > 0 ? "+" : ""}${v})`; }).join(", ") : "없음"}입니다. 지난 흐름을 크게 반영하는 후행 성격은 ${lag.length ? lag.join(", ") : "없음"}입니다.`;
+    $("#asum").innerHTML = `요약 (${S.aidx === "spx" ? "S&P500" : "나스닥100"}, 6년 이상 자료만): 통계적으로 의미 있는 선행 지표는 ${lead.length ? lead.map((x) => { const [h, v] = hv(x.r); return `${x.n}(${h}주 뒤 ${v > 0 ? "+" : ""}${v})`; }).join(", ") : "없음"}입니다. 지난 흐름을 크게 반영하는 후행 지표는 ${lag.length ? lag.join(", ") : "없음"}입니다.`;
   }
   function bindAnalysis(kind) {
     if (!$("#segA")) return;
@@ -1291,7 +1291,7 @@
       <div class="ctl" style="margin-top:8px"><div class="seg" id="segA2">${[["spx", "S&P500"], ["ndx", "나스닥100"]].map(([k, v]) => `<button data-v="${k}" class="${S.aidx === k ? "on" : ""}">${v}</button>`).join("")}</div></div>
       <div class="chartbox" style="height:230px"><canvas id="aprof"></canvas></div>
       <p id="atext" style="margin-top:8px"></p>
-      <h4>그래프 읽는 법</h4><p>막대 하나는 '이 지표 값'과 '어느 시점에 끝나는 4주 수익률'의 순위상관입니다. 왼쪽(−)은 지표보다 먼저 일어난 수익률, 오른쪽(+)은 지표 이후의 수익률입니다. 왼쪽이 길면 지난 흐름을 따라가는 후행 지표, 오른쪽이 길면 앞으로를 설명하는 선행 지표입니다. 부호는 점수 방향 기준입니다(+ = 점수가 높을 때 수익률도 높음).</p>`;
+      <h4>그래프 읽는 법</h4><p>막대 하나는 '이 지표 값'과 '어느 시점에 끝나는 4주 수익률'의 순위상관입니다. 왼쪽(−)은 지표보다 앞선 기간의 수익률, 오른쪽(+)은 지표 이후의 수익률입니다. 왼쪽이 길면 지난 흐름을 따라가는 후행 지표, 오른쪽이 길면 앞으로의 흐름을 미리 보여 주는 선행 지표입니다. 부호는 점수 방향 기준입니다(+ = 점수가 높을 때 수익률도 높음).</p>`;
     $("#modal").classList.add("on"); $("#mbox .x").onclick = closeInfo;
     const draw = () => {
       const r = it[S.aidx]; killChart("aprof");
@@ -1374,7 +1374,7 @@
       h = `<h2>증시 풍향계</h2><div class="cur"><span class="v num" style="color:${z.color}">${v ?? "—"}</span><span class="pill" style="background:${z.color}">${z.name} · ${z.act}</span>${pctText(i) ? `<span class="wpct">${pctText(i)}</span>` : ""}<span class="muted">${short(d)} 기준</span></div>
         <h4>무엇인가요</h4><p>${M.WIND.desc}</p><h4>계산 방법</h4><p>${windFormulaText(i)}</p>
         <h4>구간</h4><table>${S.wind.zones.slice().reverse().map((x, k, arr) => `<tr class="${x.name === z.name ? "hit" : ""}"><td><span class="sw" style="background:${x.color}"></span>${x.name}</td><td>${x.from} ~ ${k === 0 ? 100 : arr[k - 1].from}</td><td style="text-align:right">${x.act}</td></tr>`).join("")}</table>
-        <h4>'최근 3년 중 ○○백분위'</h4><p>${PCT_TIP} 3년이 안 되는 날은 기록을 시작한 2023년 9월 뒤의 값으로 셉니다.</p>
+        <h4>'최근 3년 중 ○○백분위'</h4><p>${PCT_TIP} 3년이 안 되는 날은 기록을 시작한 2023년 9월 이후 값으로 계산합니다.</p>
         <h4>이렇게 정한 이유</h4><p>${M.WIND.why}</p><p style="margin-top:6px">${esc(weightsNote(i))}</p>
         <h4>한계</h4><p>계산 가능한 기간이 2023-09 이후라 상승장 위주의 표본입니다. 큰 하락장에서는 공포가 계속 깊어질 수 있어 '공포 = 기회'가 늦게 맞을 수 있습니다. 그래서 유동성을 함께 봅니다.</p>`;
     } else if (kind === "tc" || kind === "lq") {
@@ -1384,7 +1384,7 @@
         const s = at((kind === "tc" ? "s_tc_" : "s_lq_") + key, i), L = kind === "tc" ? M.TC_LABELS : M.LQ_LABELS, col = kind === "tc" ? TCC : LQC;
         const obs = obsFor(kind, key, i);
         h = `<h2>${m.name}</h2><div class="sub">${kind === "tc" ? "트렌드캐치" : "유동성 · " + M.LQ_CAT_EASY[m.cat].name + " · 가중치 " + fmtW(wOf("lq", m.key, i)) + "%"}</div>
-          <div class="cur"><span class="v num">${rawFmt(kind, m, i)}</span>${s ? `<span class="pill ${kind}${s}">${s}점 · ${L[s]}</span>` : pill(null)}<span class="muted">${short(d)} 기준${obs ? ` · 관측일 ${obs}` : ""}</span></div>${dirWarn(kind, key, i)}${key === "hy" ? `<p class="muted" style="margin-top:6px">점수는 수준만 본다 — 3~4%는 지난 20년 평균(약 5%)보다 낮아 '${L[4]}' 쪽으로 매겨지지만, 빠르게 벌어지는 속도는 점수에 안 들어간다. 3개월에 0.5%p 넘게 벌어지면 위 빨간 줄로 따로 알린다.</p>` : ""}
+          <div class="cur"><span class="v num">${rawFmt(kind, m, i)}</span>${s ? `<span class="pill ${kind}${s}">${s}점 · ${L[s]}</span>` : pill(null)}<span class="muted">${short(d)} 기준${obs ? ` · 관측일 ${obs}` : ""}</span></div>${dirWarn(kind, key, i)}${key === "hy" ? `<p class="muted" style="margin-top:6px">점수는 수준만 봅니다. 3~4%는 지난 20년 평균(약 5%)보다 낮아 '${L[4]}' 쪽으로 매겨지지만, 빠르게 벌어지는 속도는 점수에 안 들어갑니다. 3개월에 0.5%p 넘게 벌어지면 위 빨간 줄로 따로 알립니다.</p>` : ""}
           <h4>무엇인가요</h4><p>${m.desc}</p><h4>계산 방법</h4><p>${m.formula}</p>
           <h4>점수 구간</h4><table>${m.bins.map(([r, sc]) => `<tr class="${sc === s ? "hit" : ""}"><td>${r}</td><td style="text-align:right">${sc == null ? "" : sc + "점 · " + L[sc]}</td></tr>`).join("")}</table>
           ${m.evidence ? `<div class="ev">${m.evidence}</div>` : ""}
@@ -1464,7 +1464,7 @@
     const L = o.d.slice(st), few = L.length < 40, selIx = S.date === last ? -1 : L.indexOf(S.date);
     const dd = (x) => x.slice(0, 4) === last.slice(0, 4) ? short(x) : `${x.slice(2, 4)}.${+x.slice(5, 7)}.${+x.slice(8, 10)}`;   // 다른 해면 연도까지
     const grid = { color: "#3a589066" }, tcol = "#98acd0";
-    const building = e.n < 130 ? `<br><span class="muted">${short(e.first)}부터 쌓는 중 — 매일 새 값이 하나씩 더해집니다.</span>` : "";
+    const building = e.n < 130 ? `<br><span class="muted">${short(e.first)}부터 모으는 중 — 매일 새 값이 하나씩 추가됩니다.</span>` : "";
     const srcNote = `<span class="muted">저장된 차트 자료 ${e.first} ~ ${e.last} · ${e.n.toLocaleString()}개${selIx >= 0 ? ` · 노란 점선 = 보고 있는 날(${dd(S.date)})` : ""}</span>`;
     if (e.multi) {   // 섹터: 기간 누적 등락
       const names = Object.keys(o.cols), cum = {};
@@ -1523,16 +1523,16 @@
       const rows = `<tr><td class="muted">지표</td><td class="muted" style="text-align:right">가중치</td><td class="muted" style="text-align:right">점수</td></tr>` + M.tc.map((m) => { const s = at("s_tc_" + m.key, i); return `<tr><td>${m.name}</td><td style="text-align:right">${fmtW(wOf("tc", m.key, i))}%</td><td style="text-align:right">${s ?? "—"}</td></tr>`; }).join("");
       const eq = M.tc.every((m) => Math.abs(wOf("tc", m.key, i) - wOf("tc", M.tc[0].key, i)) < 0.05);
       return `<h2>트렌드캐치 종합</h2><div class="cur"><span class="v num">${v ?? "—"}</span>${pill(labelTC(v))}<span class="muted">${short(D()[i])} 기준</span></div>
-        <h4>무엇인가요</h4><p>시장 심리가 얼마나 달아올랐는지(광기) 또는 얼어붙었는지(공포)를 ${tcTotal()}개 지표로 잰 점수입니다. 역발상으로 읽습니다: 공포일 때 사고, 광기일 때 파는 쪽이 과거에 유리했습니다.</p>
+        <h4>무엇인가요</h4><p>시장 심리가 얼마나 달아올랐는지(광기) 또는 얼어붙었는지(공포)를 ${tcTotal()}개 지표로 계산한 점수입니다. 역발상으로 읽습니다: 공포일 때 사고, 광기일 때 파는 쪽이 과거에 유리했습니다.</p>
         <h4>계산 방법</h4><p>${tcTotal()}개 지표 점수(1~5)의 ${eq ? "단순평균(가중치가 모두 같음)" : "가중평균"}, 소수 첫째 자리 반올림. 값이 있는 지표가 5개 이상일 때만 계산하고, 값이 없는 지표는 빼고 나머지 가중치로 다시 나눕니다. 가중치는 매주 토요일 점검합니다(풍향계 탭 아래 '가중치 점검').</p>
         <table>${rows}</table><h4>판단 구간</h4><table>${[["4.5 ~ 5.0", "광기"], ["3.5 ~ 4.5", "과열"], ["2.5 ~ 3.5", "중립"], ["1.5 ~ 2.5", "불안"], ["1.0 ~ 1.5", "공포"]].map(([r, l]) => `<tr class="${l === labelTC(v) ? "hit" : ""}"><td>${r}</td><td>${l}</td><td style="text-align:right">${M.TC_ACTION[l]}</td></tr>`).join("")}</table>`;
     }
     const rows = M.lq.map((m) => { const s = at("s_lq_" + m.key, i); return `<tr><td>${m.cat}. ${m.name}</td><td style="text-align:right">${fmtW(wOf("lq", m.key, i))}%</td><td style="text-align:right">${s ?? "—"}</td></tr>`; }).join("");
     const catP = lqCats().map((c) => `${c} ${M.LQ_CAT_EASY[c].name} ${Math.round(M.lq.filter((m) => m.cat === c).reduce((a, m) => a + wOf("lq", m.key, i), 0))}%`).join(" · ");
     return `<h2>유동성 종합</h2><div class="cur"><span class="v num">${v ?? "—"}</span>${pill(labelLQ(v))}<span class="muted">${short(D()[i])} 기준</span></div>
-      <h4>무엇인가요</h4><p>주식시장에 돈이 얼마나 넉넉하게 돌고 있는지를 11개 지표로 잰 점수입니다. 넉넉할수록(풍부) 주식에 순풍, 빠듯할수록(경색) 역풍입니다.</p>
+      <h4>무엇인가요</h4><p>주식시장에 돈이 얼마나 넉넉하게 돌고 있는지를 11개 지표로 계산한 점수입니다. 넉넉할수록(풍부) 주식에 순풍, 빠듯할수록(경색) 역풍입니다.</p>
       <h4>계산 방법</h4><p>11개 지표 점수의 가중평균 (${catP}). 값이 없는 지표는 빼고 나머지 가중치로 다시 나눕니다 (전체 가중치의 70% 이상 있을 때만 계산). 가중치는 매주 토요일 점검합니다(풍향계 탭 아래 '가중치 점검').</p>
-      <p class="sub" style="margin-top:6px">원본 시트 대비 변경: VIX 제외(그 몫은 D 안에서 비례 배분), 10년물을 5점 척도로 바꿔 D에 편입, DXY·10년물·EFFR 기준 재설정.</p>
+      <p class="sub" style="margin-top:6px">원본 시트 대비 변경: VIX 제외(그 비중은 D 안에서 비례 배분), 10년물을 5점 척도로 바꿔 D에 편입, DXY·10년물·EFFR 기준 재설정.</p>
       <table><tr><td class="muted">지표</td><td class="muted" style="text-align:right">가중치</td><td class="muted" style="text-align:right">점수</td></tr>${rows}</table>
       <h4>판단 구간</h4><table>${[["4.5 ~ 5.0", "풍부"], ["3.5 ~ 4.5", "우호"], ["2.5 ~ 3.5", "중립"], ["1.5 ~ 2.5", "긴축"], ["1.0 ~ 1.5", "경색"]].map(([r, l]) => `<tr class="${l === labelLQ(v) ? "hit" : ""}"><td>${r}</td><td>${l}</td><td style="text-align:right">${M.LQ_STANCE[l]}</td></tr>`).join("")}</table>`;
   }

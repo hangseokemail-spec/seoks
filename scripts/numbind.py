@@ -23,6 +23,7 @@ import datetime as dt
 import json
 import os
 import re
+import subprocess
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -374,6 +375,19 @@ def bind(date, path=None, dry=False):
             "unbound": unbound}
 
 
+def published(cp):
+    """한 번이라도 커밋된 코멘트인가 — 첫 발행 전이면 '수정판' 줄을 적지 않는다(허브 편지 20261223-1800-a-takeover-수정판줄).
+    저장소 밖 파일(시험)이나 git을 못 쓰면 예전처럼 적는다."""
+    ap = os.path.abspath(cp)
+    if not ap.startswith(ROOT + os.sep):
+        return True
+    try:
+        x = subprocess.run(["git", "-C", ROOT, "log", "-1", "--format=%h", "--", ap], capture_output=True, text=True, timeout=20)
+        return x.returncode != 0 or bool(x.stdout.strip())
+    except Exception:
+        return True
+
+
 def render(date, path=None, note=None, dry=False):
     cp = path or os.path.join(DATA, "comments", f"{date}.json")
     cm = jl(cp)
@@ -404,11 +418,12 @@ def render(date, path=None, note=None, dry=False):
             v = get(b if m.group(1) == "b" else (r or {}), m.group(2))
             if v is not None:
                 nb["vals"][tok] = v
-    if changed:
+    pub = published(cp)
+    if changed and pub:
         rv = cm.setdefault("revised", [])
         rv.append({"at": now().strftime("%H:%M"), "what": note or f"수치 다시 채움 — 숫자판 새 값으로 {len(changed)}칸(코드, numbind)"})
     if (changed or note) and not dry:
-        if note and not changed:
+        if note and not changed and pub:
             cm.setdefault("revised", []).append({"at": now().strftime("%H:%M"), "what": note})
         wj(cp, cm)
     return {"ok": not miss_all, "changed": len(changed), "detail": changed, "stale": stale, "missing": miss_all}

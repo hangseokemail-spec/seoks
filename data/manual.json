@@ -226,6 +226,13 @@
    "bear": 40.2,
    "spread": -1.0,
    "src": "AAII 공식 Sentiment Survey (12/16 마감 주간 — 강세 39.2%·중립 20.6%·약세 40.2%)"
+  },
+  {
+   "date": "2026-12-24",
+   "bull": 41.5,
+   "bear": 33.2,
+   "spread": 8.3,
+   "src": "AAII Sentiment Survey (aaii.com, 12/23 마감 주간)"
   }
  ],
  "pc": [

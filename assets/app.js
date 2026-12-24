@@ -980,7 +980,7 @@
       const auto = r3 == null ? "" : `석 달 ${sgn(r3, 1, "%")} 오른 끝에${ov != null && ov > 0 ? ` 석 달 고점(${n2(mx, 2)}달러)을 ${n2(ov, 1)}% 넘어섰습니다` : ov != null ? ` 장중 52주 고점을 새로 썼습니다(종가는 석 달 고점보다 ${n2(-ov, 1)}% 아래)` : " 52주 고점에 도달했습니다"}. 오늘 ${sgn(f.chg, 2, "%")}.`;
       const why = (c && c.why) || auto;
       const whyB = why ? `<div class="why"><div class="k">왜 신고가인가</div>${esc(why)}</div>` : "";
-      const body = c ? `${whyB}<div><div class="k">무슨 회사 (BM)</div>${esc(c.bm)}</div><div class="hr"></div>
+      const body = c ? `${whyB}<div><div class="k">무슨 회사(사업 모델)</div>${esc(c.bm)}</div><div class="hr"></div>
           <div><div class="k2">최근 실적·신고가 배경</div>${esc(c.e1)}<br><span class="sub">${esc(c.e2 || "")}</span></div><div class="hr"></div>
           <div class="pt"><b>포인트</b>${esc(c.point)}</div><div class="ct"><b>주의</b>${esc(c.caution)}</div>`
         : `${whyB}<div class="pend">코멘트 준비 중</div><div class="sub">${esc(descOf(f))} · 시총 $${n2(f.mcap / 1000, 1)}B</div>`;
@@ -1017,7 +1017,7 @@
     if (i === D().length - 1 && S.latest && S.latest.asof) {
       const t0 = Date.parse(D()[i]);
       (STALE_TAB[kind] || []).forEach((k) => { const a = S.latest.asof[k], mx = STALE_MAX[k]; if (!a || !mx || !Number.isFinite(t0)) return;
-        const age = Math.round((t0 - Date.parse(a)) / 86400000); if (age > mx[0]) old.push(`${mx[1]} ${short(a)}(${age}일 전, 기대 ${mx[0]}일 안)`); });
+        const age = Math.round((t0 - Date.parse(a)) / 86400000); if (age > mx[0]) old.push(`${mx[1]} ${short(a)}(${age}일 전, 정상은 ${mx[0]}일 이내)`); });
     }
     const ok = !miss.length && !old.length;
     return `<div class="note inh" style="margin:0 2px 10px;${ok ? "" : "border-left:3px solid #b42318;color:#b42318;font-weight:700"}">입력 점검 · 빠진 지표: <b>${miss.length ? miss.join(" · ") : "없음"}</b> · 오래된 입력: <b>${old.length ? old.join(" · ") : "없음"}</b></div>`;
@@ -1079,7 +1079,7 @@
         body = `<div class="v num">${sgn(l.value, 1, "%")}</div>`;
         sub = `헤지펀드 순포지션(미결제약정 대비)${pos(l.pos_3y)} · 운용사 ${sgn(a.value, 1, "%")}${pos(a.pos_3y)}`;
       }
-      if (c.id === "us_liq.srf") { body = `<div class="v num">${val(c.value, "")}</div>`; sub = `60일 최대 ${n2(c.max_60d, 1)} · 20일 중 ${c.days_used_20d ?? "—"}일 사용`; }
+      if (c.id === "us_liq.srf") { body = `<div class="v num">${val(c.value, "")}</div>`; sub = `최근 60일 최대 ${n2(c.max_60d, 1)} · 최근 20일 중 은행이 돈을 빌린 날 ${c.days_used_20d ?? "—"}일`; }
       if (c.chg_13w_pct != null) sub += ` · 13주 ${sgn(c.chg_13w_pct, 1, "%")}`;
       if (c.id === "us_treasury.auctions") {
         const rows = (c.items || []).slice(0, 4).map((x) => `${esc(x.term)} ${x.bid_to_cover == null ? "—" : n2(x.bid_to_cover, 2) + "배"}${x.high_yield == null ? "" : " · " + n2(x.high_yield, 3) + "%"}`).join("<br>");
@@ -1524,14 +1524,14 @@
       const eq = M.tc.every((m) => Math.abs(wOf("tc", m.key, i) - wOf("tc", M.tc[0].key, i)) < 0.05);
       return `<h2>트렌드캐치 종합</h2><div class="cur"><span class="v num">${v ?? "—"}</span>${pill(labelTC(v))}<span class="muted">${short(D()[i])} 기준</span></div>
         <h4>무엇인가요</h4><p>시장 심리가 얼마나 달아올랐는지(광기) 또는 얼어붙었는지(공포)를 ${tcTotal()}개 지표로 계산한 점수입니다. 역발상으로 읽습니다: 공포일 때 사고, 광기일 때 파는 쪽이 과거에 유리했습니다.</p>
-        <h4>계산 방법</h4><p>${tcTotal()}개 지표 점수(1~5)의 ${eq ? "단순평균(가중치가 모두 같음)" : "가중평균"}, 소수 첫째 자리 반올림. 값이 있는 지표가 5개 이상일 때만 계산하고, 값이 없는 지표는 빼고 나머지 가중치로 다시 나눕니다. 가중치는 매주 토요일 점검합니다(풍향계 탭 아래 '가중치 점검').</p>
+        <h4>계산 방법</h4><p>${tcTotal()}개 지표 점수(1~5)의 ${eq ? "단순평균(가중치가 모두 같음)" : "가중평균"}, 소수 첫째 자리 반올림. 값이 있는 지표가 5개 이상일 때만 계산하고, 값이 없는 지표는 빼고 나머지 가중치로 다시 나눕니다. 가중치는 매주 일요일 점검합니다(풍향계 탭 아래 '가중치 점검').</p>
         <table>${rows}</table><h4>판단 구간</h4><table>${[["4.5 ~ 5.0", "광기"], ["3.5 ~ 4.5", "과열"], ["2.5 ~ 3.5", "중립"], ["1.5 ~ 2.5", "불안"], ["1.0 ~ 1.5", "공포"]].map(([r, l]) => `<tr class="${l === labelTC(v) ? "hit" : ""}"><td>${r}</td><td>${l}</td><td style="text-align:right">${M.TC_ACTION[l]}</td></tr>`).join("")}</table>`;
     }
     const rows = M.lq.map((m) => { const s = at("s_lq_" + m.key, i); return `<tr><td>${m.cat}. ${m.name}</td><td style="text-align:right">${fmtW(wOf("lq", m.key, i))}%</td><td style="text-align:right">${s ?? "—"}</td></tr>`; }).join("");
     const catP = lqCats().map((c) => `${c} ${M.LQ_CAT_EASY[c].name} ${Math.round(M.lq.filter((m) => m.cat === c).reduce((a, m) => a + wOf("lq", m.key, i), 0))}%`).join(" · ");
     return `<h2>유동성 종합</h2><div class="cur"><span class="v num">${v ?? "—"}</span>${pill(labelLQ(v))}<span class="muted">${short(D()[i])} 기준</span></div>
-      <h4>무엇인가요</h4><p>주식시장에 돈이 얼마나 넉넉하게 돌고 있는지를 11개 지표로 계산한 점수입니다. 넉넉할수록(풍부) 주식에 순풍, 빠듯할수록(경색) 역풍입니다.</p>
-      <h4>계산 방법</h4><p>11개 지표 점수의 가중평균 (${catP}). 값이 없는 지표는 빼고 나머지 가중치로 다시 나눕니다 (전체 가중치의 70% 이상 있을 때만 계산). 가중치는 매주 토요일 점검합니다(풍향계 탭 아래 '가중치 점검').</p>
+      <h4>무엇인가요</h4><p>주식시장에 돈이 얼마나 넉넉하게 돌고 있는지를 계산한 점수입니다. 넉넉할수록(풍부) 주식에 순풍, 빠듯할수록(경색) 역풍입니다. 2026-12-03부터는 6개 지표의 3개월 변화로 계산하고(2판), 그 전에는 11개 지표의 가중평균(1판)이었습니다.</p>
+      <h4>계산 방법</h4><p>2판은 6개 지표의 3개월 변화가 최근 3년 중 어디쯤인지(백분위)를 같은 비중으로 평균해 1~5로 바꿉니다. 아래 표는 1판으로, 11개 지표 점수의 가중평균입니다 (${catP}). 값이 없는 지표는 빼고 나머지 가중치로 다시 나눕니다 (전체 가중치의 70% 이상 있을 때만 계산). 1판 가중치는 2판으로 바꾼 뒤 더 조정하지 않습니다.</p>
       <p class="sub" style="margin-top:6px">원본 시트 대비 변경: VIX 제외(그 비중은 D 안에서 비례 배분), 10년물을 5점 척도로 바꿔 D에 편입, DXY·10년물·EFFR 기준 재설정.</p>
       <table><tr><td class="muted">지표</td><td class="muted" style="text-align:right">가중치</td><td class="muted" style="text-align:right">점수</td></tr>${rows}</table>
       <h4>판단 구간</h4><table>${[["4.5 ~ 5.0", "풍부"], ["3.5 ~ 4.5", "우호"], ["2.5 ~ 3.5", "중립"], ["1.5 ~ 2.5", "긴축"], ["1.0 ~ 1.5", "경색"]].map(([r, l]) => `<tr class="${l === labelLQ(v) ? "hit" : ""}"><td>${r}</td><td>${l}</td><td style="text-align:right">${M.LQ_STANCE[l]}</td></tr>`).join("")}</table>`;

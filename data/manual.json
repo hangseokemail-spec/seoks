@@ -375,6 +375,11 @@
    "date": "2026-12-23",
    "value": 0.72,
    "src": "CBOE 일별 옵션 통계(공동 풀 us_cboe)"
+  },
+  {
+   "date": "2026-12-24",
+   "value": 0.61,
+   "src": "CBOE 일별 옵션 통계(공동 풀 us_cboe)"
   }
  ],
  "margin": [

@@ -1,9 +1,9 @@
 {
- "started": "2026-12-26 06:22:27 KST",
+ "started": "2026-12-26 06:42:36 KST",
  "slot": "예약",
  "us_date": "2026-12-25",
  "calendar": "core/calendar.json (2026-12-23 판)",
  "action": "skip",
  "reason": "미국 휴장(Christmas Day)",
- "finished": "2026-12-26 06:22:27 KST"
+ "finished": "2026-12-26 06:42:36 KST"
 }
